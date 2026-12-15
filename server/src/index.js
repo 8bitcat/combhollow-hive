@@ -243,6 +243,19 @@ a.lank{color:#7fb069;font-size:15px}</style></head><body><main>
 </main></body></html>`;
 }
 
+// ---------- App Store Server Notifications V2 ----------
+const b64url = (s) => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0))); };
+const jwsBody = (jws) => { const p = String(jws || '').split('.'); if (p.length !== 3) return null; try { return JSON.parse(b64url(p[1])); } catch { return null; } };
+function asnLas(text) {
+  let d; try { d = JSON.parse(text); } catch { return null; }
+  const p = jwsBody(d && d.signedPayload);
+  if (!p || typeof p.notificationType !== 'string') return null;
+  const tr = jwsBody(p.data && p.data.signedTransactionInfo) || {};
+  const s = (v, n = 80) => (v == null ? null : String(v).slice(0, n));
+  return { uuid: s(p.notificationUUID), typ: s(p.notificationType, 40), sub: s(p.subtype, 40), miljo: s(p.data && p.data.environment, 20),
+    produkt: s(tr.productId), trans: s(tr.transactionId), orig: s(tr.originalTransactionId), pris: Number.isFinite(+tr.price) ? +tr.price : null, valuta: s(tr.currency, 3), land: s(tr.storefront, 3) };
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), C = cors(req), sok = url.pathname.replace(/\/+$/, '') || '/';
@@ -266,6 +279,22 @@ export default {
       return svar({ ok: false, fel: 'okänd adress' }, 404);
     }
     if (req.method !== 'POST') return svar({ ok: false, fel: 'metod' }, 405);
+
+    // App Store Server Notifications V2 (G6): köp och återbetalningar loggas. Signaturkedjan verifieras inte än,
+    // därför ger raden aldrig något i spelet – den är bara bokföring (BESLUT.md).
+    if (sok === '/asn') {
+      const t = await req.text();
+      if (t.length > 60000) return svar({ ok: false }, 413);
+      const n = asnLas(t);
+      if (!n) return svar({ ok: false }, 400);
+      await hub.asn(n, nu);
+      return svar({ ok: true });
+    }
+    if (sok === '/test/asn') {
+      let k = {}; try { k = JSON.parse(await req.text()); } catch { /* tomt */ }
+      if (!env.TEST_NYCKEL || k.nyckel !== env.TEST_NYCKEL) return svar({ ok: false, fel: 'fel nyckel' }, 403);
+      return svar({ ok: true, rader: await hub.asnLista() });
+    }
 
     let d;
     try { const t = await req.text(); if (t.length > 4000) return svar({ ok: false, fel: 'för stort' }, 413); d = JSON.parse(t); } catch { return svar({ ok: false, fel: 'trasig JSON' }, 400); }
@@ -361,7 +390,17 @@ export class Hub extends DurableObject {
     // nv = 1 när «en ny äng har öppnat» skickats (1.1)
     for (const k of ['nv INTEGER NOT NULL DEFAULT 0', 'kupa TEXT', 'gavor INTEGER NOT NULL DEFAULT 0']) { try { this.sql.exec(`ALTER TABLE spelare ADD COLUMN ${k}`); } catch { /* finns redan */ } }
     this.sql.exec('CREATE TABLE IF NOT EXISTS svarm (fran TEXT NOT NULL, till TEXT NOT NULL, dag TEXT NOT NULL, PRIMARY KEY (fran, till, dag))');
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS kop (uuid TEXT PRIMARY KEY, t INTEGER NOT NULL, typ TEXT, sub TEXT, miljo TEXT, produkt TEXT,
+      trans TEXT, orig TEXT, pris REAL, valuta TEXT, land TEXT)`);
   }
+  async asn(n, nu) {
+    this.sql.exec('INSERT OR IGNORE INTO kop (uuid, t, typ, sub, miljo, produkt, trans, orig, pris, valuta, land) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+      n.uuid || ('x' + nu), nu, n.typ, n.sub, n.miljo, n.produkt, n.trans, n.orig, n.pris, n.valuta, n.land);
+    // håll tabellen liten: högst 5000 rader
+    this.sql.exec('DELETE FROM kop WHERE uuid IN (SELECT uuid FROM kop ORDER BY t DESC LIMIT -1 OFFSET 5000)');
+    return true;
+  }
+  async asnLista() { return this.rader('SELECT * FROM kop ORDER BY t DESC LIMIT 50'); }
   // kom tillbaka-push var 20:e minut via Durable Objects alarm (i stället för cron)
   async vakt() { if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + MIN); return true; }
   async alarm() {

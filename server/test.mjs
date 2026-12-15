@@ -150,6 +150,16 @@ try {
   const o3 = await fetch(`${URL_}/vanner?id=${A.id}`, { headers: { origin: 'https://exempel.se' } });
   check(!o3.headers.get('access-control-allow-origin'), 'CORS: annan avsändare släpps inte in');
   check((await post('/finnsinte', { id: A.id })).status === 404, 'okänd adress → 404');
+  // App Store Server Notifications V2: en påhittad (osignerad) återbetalning i sandlådan loggas
+  const b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const uuid = 'test-' + Date.now();
+  const tr = `${b({ alg: 'ES256' })}.${b({ productId: 'io.eightbitcat.combhollowhive.nectar', transactionId: 't1', originalTransactionId: 't1', price: 990, currency: 'USD', storefront: 'SWE' })}.x`;
+  const jws = `${b({ alg: 'ES256' })}.${b({ notificationType: 'REFUND', notificationUUID: uuid, data: { environment: 'Sandbox', signedTransactionInfo: tr } })}.x`;
+  check((await post('/asn', { signedPayload: jws })).ok === true, 'ASN: återbetalning tas emot');
+  check((await post('/asn', { signedPayload: 'skräp' })).status === 400, 'ASN: trasig signedPayload → 400');
+  const la = await post('/test/asn', { nyckel });
+  check(la.ok && la.rader.some((r) => r.uuid === uuid && r.typ === 'REFUND' && r.produkt.endsWith('.nectar') && r.land === 'SWE'), 'ASN: raden syns i köploggen');
+  check((await post('/test/asn', { nyckel: 'fel' })).status === 403, 'ASN: köploggen kräver testnyckeln');
 } catch (e) { check(false, 'testet kraschade: ' + (e?.stack || e)); }
 
 // ---- städning ----

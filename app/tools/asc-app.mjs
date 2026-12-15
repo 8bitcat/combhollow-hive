@@ -140,7 +140,7 @@ async function info() {
   await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
   console.log('✓ innehållsrättigheter: inget tredjepartsinnehåll');
   await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_SIMULATION'), primarySubcategoryTwo: rel('appCategories', 'GAMES_STRATEGY') } } });
-  console.log('✓ kategori: Games → Puzzle, Adventure');
+  console.log('✓ kategori: Games → Simulation, Strategy');
   const lok = await alla(`/v1/appInfos/${i.id}/appInfoLocalizations`);
   for (const [loc, T] of Object.entries(SPRAK)) {
     const finns = lokal(lok, loc);
@@ -409,6 +409,14 @@ async function inskick() {
   }
 }
 
-const K = { inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
+// App Store Server Notifications V2 → vår server (G6, köp och återbetalningar loggas i server/src/index.js /asn)
+async function asn() {
+  const app = await appen(), u = 'https://combhollow.8bitcat.io/asn';
+  const p = await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { subscriptionStatusUrl: u, subscriptionStatusUrlVersion: 'V2', subscriptionStatusUrlForSandbox: u, subscriptionStatusUrlVersionForSandbox: 'V2' } } });
+  const a = p?.data?.attributes || {}; if (!a.subscriptionStatusUrl) console.log(JSON.stringify(p).slice(0, 600));
+  console.log(`✓ serveraviseringar: ${a.subscriptionStatusUrl} (${a.subscriptionStatusUrlVersion}), sandlåda ${a.subscriptionStatusUrlForSandbox}`);
+}
+
+const K = { asn, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

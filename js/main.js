@@ -19,6 +19,9 @@ import { VERSION, STATS_APP } from './config.js';
 
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false, ...(S.t0 ? { forsta: new Date(S.t0).toISOString().slice(0, 10) } : {}) }); } catch { /* ingen statistik */ }
 startaAppuppdatering();
+// G4: A/B-variant per installation (b erbjuder nektardroppen tidigare); skickas en gång till statistiken
+if (S.ab !== 'a' && S.ab !== 'b') { S.ab = Math.random() < 0.5 ? 'a' : 'b'; persist(); }
+if (!S.seen.ab) { S.seen.ab = 1; persist(); try { window.stats8?.h('ab_' + S.ab); } catch { /* ingen statistik */ } }
 const visaInfo = () => appinfo().then((i) => { G.appinfo = [i.app && `app ${i.app}`, i.vantar && `→ ${i.vantar}`].filter(Boolean).join(' '); }).catch(() => {});
 visaInfo(); vidAppinfo(visaInfo);
 
@@ -53,7 +56,7 @@ const rang = () => S.year * 100 + level();   // talet blir text på läsarens sp
 // en droppe nektar: en gång per år, på hösten, när förrådet rymmer målet och honungen nästan räcker
 function maybeNectar() {
   const need = winterNeed(), f = S.res.honey / need;
-  if (season() === 2 && f >= 0.75 && f < 1 && caps().honey >= need && S.seen.nectar !== S.year) { S.seen.nectar = S.year; persist(); G.show('nectar'); G.st8('erbjudande_visat'); }
+  if (season() === 2 && f >= (S.ab === 'b' ? 0.6 : 0.75) && f < 1 && caps().honey >= need && S.seen.nectar !== S.year) { S.seen.nectar = S.year; persist(); G.show('nectar'); G.st8('erbjudande_visat'); }
 }
 
 // ---------- start ----------
