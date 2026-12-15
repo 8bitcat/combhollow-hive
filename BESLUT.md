@@ -15,3 +15,5 @@
 - 2026-12-15 Skärmbilder: alla 15 språk × iPhone 6,9", 6,5" och iPad 13" (bygget har UIDeviceFamily 1,2), sex bilder ur riktigt spel år 2 (kupan, ängen, bygga, vintermålet, vänner, butiken).
 - 2026-12-15 Startskärmens bakgrund #3a2414 (mallen hade Hollowmeres mörka färg).
 - 2026-12-15 Game Center-rättigheten borttagen ur App.entitlements (profilen saknar den och 1.0 har inget Game Center; bygge 1 stoppade i paketera.sh).
+- 2026-12-15 Inskick utan att vänta (Appvakten 09:05, «stanna inte»): skärmbilder uppladdade för en-US, sv, de-DE och fr-FR. Övriga 11 språk visar de engelska bilderna i App Store tills 1.0.1, där de laddas upp med `node app/tools/asc-app.mjs bilder` (bilderna finns redan i app/store/skarmbilder/).
+- 2026-12-15 Inskickad 1.0 bygge 1 med alla 5 köp i samma reviewSubmission cd978954-c6d0-48d3-9f31-2d98f0865ce2, AFTER_APPROVAL. AI-ljudet (gpu-kön, ch_kedja.sh) släpps som självuppdatering när det är klart.
