@@ -2,3 +2,9 @@
 
 ## 15 dec
 - 2026-12-15 Namnet «Combhollow Hive» var ledigt och är reserverat i App Store Connect: bundle-id io.eightbitcat.combhollowhive, Apple ID 6847474246, App ID 5MGMU9SWJY. Codemagic-delen av ny-app.mjs kördes inte (vi bygger hemma). DSA satt (traderAppOverride = false). Apple-sessionen förnyades tyst (INLOGGAD).
+- 2026-12-15 Pixelgrafiken ritas i kod med ARK-kitet (Drömgården-stilen), inte med bildmodeller på grafikkortet: pixelstil.md förbjuder bildmodeller, så «grafik via GPU-kön» gäller bara ljudet.
+- 2026-12-15 Ljud: musik och effekter görs av ACE-Step/Stable Audio via GPU-kön (ai-ljud/ch_kedja.sh, rad «Combhollow-ljud» i KO.md). Kön är lång, så 1.0 skickas in med syntljud som reserv (sound.js) och AI-ljudet släpps som OTA när kedjan är klar. Drottningens röst (Orpheus) blir textbubblor i 1.0.
+- 2026-12-15 Priser: 12 kr → $0.99, 25 kr → $1.99, 59 kr → $4.99, 119 kr → $9.99, 249 kr → $19.99 (närmaste Apple-nivå; 25 kr ligger närmare 29 kr än 19 kr).
+- 2026-12-15 Game Center tas inte med i 1.0 (bonusregel, inget krav); kan läggas till senare.
+- 2026-12-15 Balans (tools/balans.mjs): vintermål 450/1100/1900/3200/5200/8000, sedan ×1,4 per år; byggkostnad 18·1,09^(n−4); honungsförråd 200; förstärkning ×1,75/×2,5. En aktiv bot klarar år 1–3 på 3/7/16 min, en lat (in var 3:e min) år 1–2.
+- 2026-12-15 Vännerna: kupkoden (sex siffror) + svärmbi en gång per vän och dag (30 pollen + 1 bi hos mottagaren, högst 20 väntande, push «X skickade dig ett svärmbi» 08–21). Rang skickas som tal (år·100 + nivå) och blir text på läsarens språk.

@@ -53,70 +53,70 @@ export function scroll(c, id, x, y, w, h, contentH) {
   s.off = Math.max(0, Math.min(max, s.off));
   c.save(); c.beginPath(); c.rect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); c.clip();
   clipStack.push({ x, y, w, h });
-  if (max > 0) { const bh = Math.max(8, Math.round(h * h / contentH)); rect(c, x + w - 2, y + Math.round((h - bh) * s.off / max), 2, bh, 'rgba(143,181,138,0.6)'); }
+  if (max > 0) { const bh = Math.max(8, Math.round(h * h / contentH)); rect(c, x + w - 2, y + Math.round((h - bh) * s.off / max), 2, bh, 'rgba(124,74,42,0.6)'); }
   return Math.round(s.off);
 }
 export function endScroll(c) { clipStack.pop(); c.restore(); }
 export function resetScroll(id) { scrolls.delete(id); }
 export function scrollTo(id, off) { const s = scrolls.get(id) || { off: 0, v: 0 }; s.off = off; scrolls.set(id, s); }
 
-// knapp i motellets stil: mässingsbricka (brass), skärmgrön (crt), röd (red), mörk plåt (dark) eller papper (paper).
-// o: { kind, icon, disabled, small, dot }
+// knappar i kupans stil: rundade plattor med en «läpp» (mörkare underkant) som försvinner när man trycker.
+// kind: 'honey' (vax/honung), 'leaf' (äng, det viktigaste), 'wood', 'paper', 'red', 'dark' (avstängd). o: { kind, icon, disabled, dot, quiet }
 const KINDS = {
-  brass: { top: PAL.brass0, mid: PAL.brass, low: PAL.brass2, edge: PAL.ink, ink: PAL.ink, ic: PAL.ink },
-  crt: { top: PAL.crt1, mid: PAL.crt2, low: PAL.crt3, edge: PAL.ink, ink: PAL.crt0, ic: PAL.crt0 },
-  red: { top: PAL.red0, mid: PAL.red, low: PAL.red2, edge: PAL.ink, ink: PAL.white, ic: PAL.white },
-  dark: { top: PAL.moss, mid: PAL.d3, low: PAL.d1, edge: PAL.ink, ink: PAL.pale, ic: PAL.pale },
-  paper: { top: PAL.white, mid: PAL.pale, low: PAL.pale2, edge: PAL.ink, ink: PAL.ink, ic: PAL.ink },
+  honey: { e: PAL.g6, f: PAL.g2, l: PAL.g0, m: PAL.g4, ink: PAL.bk5 },
+  leaf: { e: '#26421e', f: PAL.gr3, l: PAL.gr1, m: PAL.gr5, ink: PAL.cream },
+  wood: { e: PAL.bk5, f: PAL.tr1, l: PAL.tr0, m: PAL.tr3, ink: PAL.cream },
+  paper: { e: PAL.ppEdge, f: PAL.pp1, l: PAL.pp0, m: PAL.pp3, ink: PAL.bk4 },
+  red: { e: PAL.r3, f: PAL.r1, l: PAL.r0, m: PAL.r2, ink: PAL.cream },
+  dark: { e: PAL.bk5, f: PAL.bk3, l: PAL.bk2, m: PAL.bk4, ink: PAL.pp3 },
 };
+export function plate(c, x, y, w, h, K, down) {
+  const lip = down ? 0 : 2, dy = down ? 2 : 0;
+  rect(c, x + 1, y + h, w - 2, 1, PAL.shade);
+  rect(c, x + 1, y + dy, w - 2, h - dy, K.e); rect(c, x, y + 1 + dy, w, h - 2 - dy, K.e);
+  rect(c, x + 1, y + 1 + dy, w - 2, h - 2 - dy, K.f);
+  rect(c, x + 2, y + 1 + dy, w - 4, 1, K.l); rect(c, x + 1, y + 2 + dy, 1, h - 4 - dy - lip, K.l);
+  if (lip) rect(c, x + 1, y + h - 1 - lip, w - 2, lip, K.m);
+}
 export function button(c, x, y, w, h, label, fn, o = {}) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-  const K = KINDS[o.disabled ? 'dark' : o.kind || 'brass'];
+  const K = KINDS[o.disabled ? 'dark' : o.kind || 'honey'];
   const down = hit(x, y, w, h, o.disabled ? o.onDisabled || null : fn, { quiet: o.quiet || (o.disabled && !o.onDisabled) }) && !o.disabled;
-  const dy = down ? 1 : 0;
-  rect(c, x + 1, y + h - 1, w - 1, 2, 'rgba(0,0,0,0.55)');
-  rect(c, x, y + dy, w, h - 1, K.edge);
-  rect(c, x + 1, y + 1 + dy, w - 2, h - 3, K.mid);
-  rect(c, x + 1, y + 1 + dy, w - 2, 1, K.top);
-  rect(c, x + 1, y + h - 3 + dy, w - 2, 1, K.low);
-  // nitar i hörnen, som en nyckelbricka
-  if (h >= 18 && w >= 40) { rect(c, x + 3, y + 3 + dy, 1, 1, K.low); rect(c, x + w - 4, y + 3 + dy, 1, 1, K.low); }
-  const tw = textW(label) + (o.icon ? 17 : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 9) / 2) + dy;
+  plate(c, x, y, w, h, K, down);
+  const dy = down ? 2 : 0;
+  const tw = textW(label) + (o.icon ? (label ? 18 : 16) : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 9) / 2) + dy - 1;
   if (globalThis.__ovf && tw > w - 4) globalThis.__ovf.add(`knapp ${w}px: «${label}» ${tw}px`); // provspelet: texten får inte gå utanför knappen
-  if (o.icon) icon(c, o.icon, tx - 1, y + Math.round((h - 15) / 2) + dy, o.disabled ? PAL.sage : K.ic, K.mid);
-  text(c, label, tx + (o.icon ? 17 : 0), ty, { color: o.disabled ? PAL.sage : K.ink });
-  if (o.dot) dot(c, x + w - 5, y - 1);
+  if (o.icon) icon(c, o.icon, tx, y + Math.round((h - 16) / 2) + dy - 1, o.disabled);
+  if (label) text(c, label, tx + (o.icon ? 18 : 0), ty, { color: K.ink });
+  if (o.dot) dot(c, x + w - 5, y - 2);
 }
-export function dot(c, x, y) { rect(c, x, y, 6, 6, PAL.ink); rect(c, x + 1, y + 1, 4, 4, PAL.red0); rect(c, x + 1, y + 1, 2, 1, PAL.white); }
-// fyrkantig ikonknapp (en liten plåtbricka) 22×22
+export function dot(c, x, y) { rect(c, x, y, 7, 7, PAL.ink); rect(c, x + 1, y + 1, 5, 5, PAL.r1); rect(c, x + 1, y + 1, 2, 2, PAL.r0); }
+// fyrkantig ikonknapp 24×24
 export function iconButton(c, x, y, name, fn, o = {}) {
   x = Math.round(x); y = Math.round(y);
-  const s = o.size || 22, down = hit(x - 3, y - 3, s + 6, s + 6, fn), dy = down ? 1 : 0;
-  rect(c, x + 1, y + s - 1, s - 1, 2, 'rgba(0,0,0,0.55)');
-  rect(c, x, y + dy, s, s - 1, PAL.ink);
-  rect(c, x + 1, y + 1 + dy, s - 2, s - 3, o.on ? PAL.crt2 : PAL.d3);
-  rect(c, x + 1, y + 1 + dy, s - 2, 1, o.on ? PAL.crt1 : PAL.moss);
-  icon(c, name, x + ((s - 16) >> 1), y + ((s - 17) >> 1) + dy, o.col || (o.on ? PAL.crt0 : PAL.pale), o.on ? PAL.crt2 : PAL.d3);
-  if (o.dot) dot(c, x + s - 5, y - 2);
-  if (o.badge != null) { const tw = textW(String(o.badge)); rect(c, x + s - tw - 3, y + s - 9, tw + 3, 9, PAL.ink); text(c, String(o.badge), x + s - tw - 1, y + s - 8, { color: PAL.brass }); }
+  const s = o.size || 24, down = hit(x - 3, y - 3, s + 6, s + 6, fn);
+  plate(c, x, y, s, s, KINDS[o.kind || (o.on ? 'leaf' : 'wood')], down);
+  icon(c, name, x + ((s - 16) >> 1), y + ((s - 16) >> 1) - 1 + (down ? 2 : 0));
+  if (o.dot) dot(c, x + s - 5, y - 3);
+  if (o.badge != null) { const tw = textW(String(o.badge)); rect(c, x + s - tw - 3, y + s - 10, tw + 4, 10, PAL.ink); text(c, String(o.badge), x + s - tw - 1, y + s - 9, { color: PAL.g1 }); }
 }
-// mörk slöja + ruta (gästbokspapper eller plåt). → { x, y, w, h } för innehållet
-export function modal(c, w, h, title, onClose, kind = 'metal') {
-  rect(c, 0, 0, V.W, V.H, 'rgba(8,12,12,0.78)');
+// slöja + ruta. → { x, y, w, h } för innehållet. Rubriken står på ett träband.
+export function modal(c, w, h, title, onClose, kind = 'paper') {
+  rect(c, 0, 0, V.W, V.H, PAL.veil);
   block();
   hit(0, 0, V.W, V.H, onClose || null, { quiet: true });
-  w = Math.min(w, V.cw - 8); h = Math.min(h, V.H - V.top - V.bot - 16);
-  const x = Math.round((V.W - w) / 2), y = Math.round(V.top + (V.H - V.top - V.bot - h) / 2);
+  w = Math.min(w, V.cw - 8); h = Math.min(h, V.H - V.top - V.bot - 20);
+  const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 6 + (V.H - V.top - V.bot - h) / 2);
   hit(x, y, w, h, null, { quiet: true });
   panel(c, x, y, w, h, kind);
   if (title) {
-    // rubriken som en emaljskylt med röd kant
-    const tw = textW(title) + 18, tx = Math.round(V.W / 2 - tw / 2);
+    const tw = textW(title) + 20, tx = Math.round(V.W / 2 - tw / 2);
     if (globalThis.__ovf && tw > w - 30) globalThis.__ovf.add(`rubrik ${w}px: «${title}» ${tw}px`);
-    rect(c, tx, y - 7, tw, 16, PAL.ink); rect(c, tx + 1, y - 6, tw - 2, 14, PAL.red2); rect(c, tx + 2, y - 5, tw - 4, 12, PAL.red);
-    rect(c, tx + 2, y - 5, tw - 4, 1, PAL.red0);
-    text(c, title, V.W / 2, y - 3, { align: 'c', color: PAL.white });
+    rect(c, tx - 3, y - 4, 3, 12, PAL.tr3); rect(c, tx + tw, y - 4, 3, 12, PAL.tr3);
+    rect(c, tx, y - 8, tw, 16, PAL.bk5); rect(c, tx + 1, y - 7, tw - 2, 14, PAL.tr1);
+    rect(c, tx + 1, y - 7, tw - 2, 1, PAL.tr0); rect(c, tx + 1, y + 5, tw - 2, 1, PAL.tr3);
+    text(c, title, V.W / 2, y - 4, { align: 'c', color: PAL.cream, outline: PAL.tr4 });
   }
-  if (onClose) iconButton(c, x + w - 16, y - 8, 'close', onClose, { size: 18 });
-  return { x: x + 7, y: y + 13, w: w - 14, h: h - 20 };
+  if (onClose) iconButton(c, x + w - 18, y - 9, 'close', onClose, { size: 20, kind: 'paper' });
+  return { x: x + 8, y: y + 14, w: w - 16, h: h - 21 };
 }

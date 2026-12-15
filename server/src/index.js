@@ -1,15 +1,17 @@
 // Combhollow Hive – servern (Cloudflare Worker + en SQLite-Durable Object + en cron, gratisnivån).
-// Kompisar via sexsiffrig kod, dagens resultat, kompispush och kom tillbaka-push. Inget konto, ingen inloggning.
+// Kompisar via sexsiffrig kod, kompisens kupa, svärmbin (gåva + push) och kom tillbaka-push. Inget konto, ingen inloggning.
 // Hela kontraktet står i README.md. Kort:
 //   POST /reg       {id, namn, sprak, tz, token?, rang?, streak?}            → {kod}
 //   POST /van       {id, kod}                                               → {ok, vanner} | {ok:false, fel:'kod'|'egen'|'full'|'id'}
 //   POST /van/bort  {id, kod}                                               → {ok}
-//   GET  /vanner?id=&dag=                                                   → {kod, vanner:[{kod, namn, rang, streak, idag, inne}]}
-//   POST /dag       {id, dag, stjarnor, tips, ledtradar, streak, rang}      → {ok}   (+ push till kompisarna)
+//   GET  /vanner?id=&dag=                                                   → {kod, gavor, vanner:[{kod, namn, rang, streak, kupa, inne}]}
+//   POST /dag       {id, dag, streak, rang, kupa}                           → {ok}
+//   POST /svarm     {id, kod}                                               → {ok} | {ok:false, fel:'kod'|'idag'|'id'}  (+ push till kompisen)
+//   POST /svarm/ta  {id}                                                    → {ok, n}
 //   POST /bort      {id}                                                    → {ok}   (tar bort allt om installationen)
 //   GET  /v/<kod>   landningssida för en delad kompislänk          GET /   → en rad text
 //   POST /test/skicka {nyckel, token} · POST /test/tillbaka {nyckel, nu, koder:[]}   (bara med TEST_NYCKEL)
-// Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang, streak, dagens resultat och när appen senast hördes av.
+// Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang, streak, kupans celler, väntande svärmbin och när appen senast hördes av.
 // Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
 
@@ -32,23 +34,23 @@ const MAX_VANNER = 30, INNE = 5 * MIN;
 const TB1 = 3 * DAG, TB2 = 7 * DAG, GLOM = 180 * DAG;
 const PER_VARV = 40; // gratisnivån: högst 50 utgående anrop per körning
 
-const TITEL = 'Combhollow Hive Motel';
+const TITEL = 'Combhollow Hive';
 const TEXT = {
-  van: {
-    en: (n, t) => `${n} survived night ${t} at the desk. Will you last until dawn?`,
-    sv: (n, t) => `${n} klarade natt ${t} vid disken. Håller du till gryningen?`,
+  svarm: {
+    en: (n) => `${n} sent you a swarm bee with pollen!`,
+    sv: (n) => `${n} skickade dig ett svärmbi med pollen!`,
   },
   tillbaka: {
-    en: () => 'The bell rings at the desk. A new guest is waiting in the fog.',
-    sv: () => 'Det ringer i klockan vid disken. En ny gäst väntar i dimman.',
+    en: () => 'The bees are buzzing at the entrance. The meadow is in bloom.',
+    sv: () => 'Bina surrar vid ingången. Ängen blommar.',
   },
   // utbyggnaden 1.1 (grundreglerna E6): en gång till spelare som slutat, när 1.1 ligger i App Store
   nyvarld: {
-    en: () => 'The Lake Wing is open! Eight new nights on the ice are waiting at Combhollow Hive.',
-    sv: () => 'Sjöflygeln har öppnat! Åtta nya nätter på isen väntar på Combhollow Hive.',
+    en: () => 'A new meadow is open! New flowers are waiting for your bees in Combhollow Hive.',
+    sv: () => 'En ny äng har öppnat! Nya blommor väntar på dina bin i Combhollow Hive.',
   },
 };
-// «Ny värld öppen»-pushen går ut först när App Store visar version NY_VARLD eller senare (kollas högst var 6:e timme)
+// «Ny äng öppen»-pushen går ut först när App Store visar version NY_VARLD eller senare (kollas högst var 6:e timme)
 const NY_VARLD = '1.1', APP_ID = '6847474246';
 let butik = { t: 0, ute: false };
 const verNr = (v) => String(v || '0').split('.').map((x) => +x || 0);
@@ -60,72 +62,72 @@ async function nyVarldUte(nu, env) {
   try { const j = await (await fetch(`https://itunes.apple.com/lookup?id=${APP_ID}&country=us`)).json(); butik.ute = minst(j?.results?.[0]?.version, NY_VARLD); } catch { /* försök igen senare */ }
   return butik.ute;
 }
-// 1.2: pushen på de övriga 13 språken (tools/i18n/butik-<id>.json, {0} = namn, {1} = natt)
+// pushen på de övriga 13 språken ({0} = namn)
 const PUSH13 = {
  "de": {
-  "van": "{0} hat Nacht {1} am Tresen überstanden. Hältst du bis zum Morgengrauen durch?",
-  "tillbaka": "Die Glocke am Tresen klingelt. Ein neuer Gast wartet im Nebel.",
-  "nyvarld": "Der Seeflügel ist offen! Acht neue Nächte auf dem Eis warten in Combhollow Hive."
+  "svarm": "{0} hat dir eine Schwarmbiene mit Pollen geschickt!",
+  "tillbaka": "Die Bienen summen am Flugloch. Die Wiese blüht.",
+  "nyvarld": "Eine neue Wiese ist offen! Neue Blumen warten in Combhollow Hive auf deine Bienen."
  },
  "fr": {
-  "van": "{0} a survécu à la nuit {1} au comptoir. Tiendras-tu jusqu'à l'aube ?",
-  "tillbaka": "La cloche sonne au comptoir. Un nouveau client attend dans le brouillard.",
-  "nyvarld": "L'aile du lac est ouverte ! Huit nouvelles nuits sur la glace t'attendent à Combhollow Hive."
+  "svarm": "{0} t'a envoyé une abeille d'essaim chargée de pollen !",
+  "tillbaka": "Les abeilles bourdonnent à l'entrée. La prairie est en fleurs.",
+  "nyvarld": "Une nouvelle prairie est ouverte ! De nouvelles fleurs attendent tes abeilles dans Combhollow Hive."
  },
  "es": {
-  "van": "{0} sobrevivió a la noche {1} en el mostrador. ¿Aguantarás hasta el amanecer?",
-  "tillbaka": "El timbre suena en el mostrador. Un huésped nuevo espera en la niebla.",
-  "nyvarld": "¡El Ala del Lago está abierta! Ocho noches nuevas sobre el hielo te esperan en Combhollow Hive."
+  "svarm": "¡{0} te ha enviado una abeja de enjambre con polen!",
+  "tillbaka": "Las abejas zumban en la entrada. El prado está en flor.",
+  "nyvarld": "¡Hay un prado nuevo abierto! Flores nuevas esperan a tus abejas en Combhollow Hive."
  },
  "it": {
-  "van": "{0} ha superato la notte {1} al banco. Resisterai fino all'alba?",
-  "tillbaka": "Il campanello suona al banco. Un nuovo ospite aspetta nella nebbia.",
-  "nyvarld": "L'Ala del Lago è aperta! Otto nuove notti sul ghiaccio aspettano a Combhollow Hive."
+  "svarm": "{0} ti ha mandato un'ape dello sciame con del polline!",
+  "tillbaka": "Le api ronzano all'ingresso. Il prato è in fiore.",
+  "nyvarld": "Un nuovo prato è aperto! Nuovi fiori aspettano le tue api in Combhollow Hive."
  },
  "pt": {
-  "van": "{0} sobreviveu à noite {1} no balcão. E você, aguenta até o amanhecer?",
-  "tillbaka": "A campainha toca no balcão. Um hóspede novo espera na neblina.",
-  "nyvarld": "A Ala do Lago está aberta! Oito noites novas no gelo esperam no Combhollow Hive."
+  "svarm": "{0} enviou-lhe uma abelha de enxame com pólen!",
+  "tillbaka": "As abelhas zumbem na entrada. O prado está florido.",
+  "nyvarld": "Um novo prado está aberto! Novas flores esperam as suas abelhas em Combhollow Hive."
  },
  "nl": {
-  "van": "{0} overleefde nacht {1} aan de balie. Hou jij het vol tot de dageraad?",
-  "tillbaka": "De bel gaat aan de balie. Een nieuwe gast wacht in de mist.",
-  "nyvarld": "De Meervleugel is open! Acht nieuwe nachten op het ijs wachten in Combhollow Hive."
+  "svarm": "{0} heeft je een zwermbij met stuifmeel gestuurd!",
+  "tillbaka": "De bijen zoemen bij de ingang. De weide staat in bloei.",
+  "nyvarld": "Er is een nieuwe weide open! Nieuwe bloemen wachten op je bijen in Combhollow Hive."
  },
  "nb": {
-  "van": "{0} klarte natt {1} ved skranken. Holder du ut til daggry?",
-  "tillbaka": "Klokka ringer ved skranken. En ny gjest venter i tåka.",
-  "nyvarld": "Sjøfløyen er åpen! Åtte nye netter på isen venter på Combhollow Hive."
+  "svarm": "{0} sendte deg en sverm-bie med pollen!",
+  "tillbaka": "Biene surrer ved inngangen. Enga blomstrer.",
+  "nyvarld": "En ny eng er åpen! Nye blomster venter på biene dine i Combhollow Hive."
  },
  "da": {
-  "van": "{0} klarede nat {1} ved disken. Holder du til daggry?",
-  "tillbaka": "Klokken ringer ved disken. En ny gæst venter i tågen.",
-  "nyvarld": "Søfløjen er åben! Otte nye nætter på isen venter på Combhollow Hive."
+  "svarm": "{0} har sendt dig en sværmbi med pollen!",
+  "tillbaka": "Bierne summer ved indgangen. Engen blomstrer.",
+  "nyvarld": "En ny eng er åben! Nye blomster venter på dine bier i Combhollow Hive."
  },
  "fi": {
-  "van": "{0} selvisi yöstä {1} pöydän ääressä. Kestätkö aamuun?",
-  "tillbaka": "Pöydän kello soi. Uusi vieras odottaa sumussa.",
-  "nyvarld": "Järvisiipi on auki! Kahdeksan uutta yötä jäällä odottaa Combhollow Hivella."
+  "svarm": "{0} lähetti sinulle parvimehiläisen ja siitepölyä!",
+  "tillbaka": "Mehiläiset surisevat lentoaukolla. Niitty kukkii.",
+  "nyvarld": "Uusi niitty on auki! Uudet kukat odottavat mehiläisiäsi Combhollow Hivessa."
  },
  "pl": {
-  "van": "{0} ma za sobą noc {1} przy ladzie. Dotrwasz do świtu?",
-  "tillbaka": "Dzwonek przy ladzie dzwoni. We mgle czeka nowy gość.",
-  "nyvarld": "Skrzydło Jeziora jest otwarte! W Combhollow Hive czeka osiem nowych nocy na lodzie."
+  "svarm": "{0} wysłał(a) ci pszczołę z roju z pyłkiem!",
+  "tillbaka": "Pszczoły brzęczą przy wylocie. Łąka kwitnie.",
+  "nyvarld": "Nowa łąka jest otwarta! Nowe kwiaty czekają na twoje pszczoły w Combhollow Hive."
  },
  "tr": {
-  "van": "{0}, masada {1}. geceden sağ çıktı. Sen şafağa kadar dayanır mısın?",
-  "tillbaka": "Masadaki zil çalıyor. Sisin içinde yeni bir misafir bekliyor.",
-  "nyvarld": "Göl Kanadı açık! Combhollow Hive'de buzun üstünde sekiz yeni gece seni bekliyor."
+  "svarm": "{0} sana polenli bir oğul arısı gönderdi!",
+  "tillbaka": "Arılar girişte vızıldıyor. Çayır çiçek açtı.",
+  "nyvarld": "Yeni bir çayır açıldı! Combhollow Hive'da yeni çiçekler arılarını bekliyor."
  },
  "id": {
-  "van": "{0} selamat melewati malam {1} di meja. Kuatkah kamu sampai fajar?",
-  "tillbaka": "Bel di meja berdering. Tamu baru menunggu di dalam kabut.",
-  "nyvarld": "Sayap Danau terbuka! Delapan malam baru di atas es menunggu di Combhollow Hive."
+  "svarm": "{0} mengirimimu seekor lebah kawanan berisi serbuk sari!",
+  "tillbaka": "Lebah berdengung di pintu sarang. Padang sedang berbunga.",
+  "nyvarld": "Padang baru terbuka! Bunga-bunga baru menunggu lebahmu di Combhollow Hive."
  },
  "cs": {
-  "van": "{0}: noc {1} u pultu přežita. Vydržíš až do svítání?",
-  "tillbaka": "U pultu zvoní zvonek. V mlze čeká nový host.",
-  "nyvarld": "Jezerní křídlo je otevřené! V Combhollow Hive na ledě čeká osm nových nocí."
+  "svarm": "{0} ti poslal(a) včelu z roje s pylem!",
+  "tillbaka": "Včely bzučí u česna. Louka kvete.",
+  "nyvarld": "Nová louka je otevřená! V Combhollow Hive čekají na tvé včely nové květy."
  }
 };
 const SPRAKEN = ['sv', 'en', ...Object.keys(PUSH13)];
@@ -135,6 +137,7 @@ const text = (typ, sprak, ...a) => (TEXT[typ][sprak] ? TEXT[typ][sprak](...a) : 
 // ---------- tvätt av indata ----------
 const heltal = (v, min, max) => Math.max(min, Math.min(max, Math.round(+v || 0)));
 const namnRen = (v) => String(v ?? '').replace(/[^\p{L}\p{N} '.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+const kupaRen = (v) => (/^[0-9A-Z]{0,400}$/.test(String(v ?? '')) ? String(v) : null);
 function rangRen(v) {
   if (typeof v === 'number' && Number.isFinite(v)) return heltal(v, 0, 9999);
   if (typeof v === 'string') return namnRen(v) || null;
@@ -188,7 +191,7 @@ async function skickaPush(env, token, body, typ) {
         authorization: `bearer ${await apnsJwt(env)}`, 'apns-topic': env.TOPIC, 'apns-push-type': 'alert', 'apns-priority': '5',
         'apns-expiration': String(Math.floor(Date.now() / 1000) + 6 * 3600), 'apns-collapse-id': typ, 'content-type': 'application/json',
       },
-      body: JSON.stringify({ aps: { alert: { title: TITEL, body }, sound: 'default' }, djup: 'dagens', typ }),
+      body: JSON.stringify({ aps: { alert: { title: TITEL, body }, sound: 'default' }, djup: 'kupa', typ }),
     });
     if (r.status === 200) return { status: 200 };
     const f = await r.json().catch(() => ({}));
@@ -199,12 +202,11 @@ const borta = (r) => r.status === 410 || /BadDeviceToken|DeviceTokenNotForTopic|
 
 const hubOf = (env) => env.HUB.get(env.HUB.idFromName('hub'));
 
-// kompispush: listan kommer från hubben (som redan bokfört «en per mottagare och dag»)
-async function kompisPush(env, namn, tips, lista) {
-  const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, text('van', p.sprak, namn, tips), 'van')));
-  const bort = lista.filter((p, i) => borta(res[i])).map((p) => p.token);
-  if (bort.length) await hubOf(env).glomToken(bort);
-  return res;
+// svärmbi-push till en kompis (hubben har redan bokfört «en per mottagare och dag» och tysta timmar)
+async function svarmPush(env, namn, p) {
+  const r = await skickaPush(env, p.token, text('svarm', p.sprak, namn), 'svarm');
+  if (borta(r)) await hubOf(env).glomToken([p.token]);
+  return r;
 }
 // kom tillbaka-push (cron): en gång efter 3 dagar utan besök, en gång efter 7, sedan tyst
 // (Cloudflares gratisnivå har bara 5 cron per konto, så hubben väcker sig själv med ett alarm var 20:e minut och anropar
@@ -215,7 +217,7 @@ async function tillbaka(env, nu, hub = hubOf(env)) {
   const res = await Promise.all(lista.map((p) => skickaPush(env, p.token, text('tillbaka', p.sprak), 'tillbaka')));
   await hub.tbKlart(lista.filter((p, i) => res[i].status === 200).map((p) => ({ kod: p.kod, steg: p.steg })), nu);
   const bort = lista.filter((p, i) => borta(res[i])).map((p) => p.token);
-  // Sjöflygeln har öppnat: en push till dem som inte spelat på 3 dagar (högst en gång per spelare, inom gratisnivåns anrop)
+  // en ny äng har öppnat: en push till dem som inte spelat på 3 dagar (högst en gång per spelare, inom gratisnivåns anrop)
   const plats = PER_VARV - lista.length - 1;
   if (plats > 0 && await nyVarldUte(nu, env)) {
     const ny = (await hub.planNy(nu)).filter((p) => !lista.some((q) => q.kod === p.kod)).slice(0, plats);
@@ -228,13 +230,13 @@ async function tillbaka(env, nu, hub = hubOf(env)) {
 
 function landning(kod) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="apple-itunes-app" content="app-id=6847474246"><meta name="robots" content="noindex"><title>Combhollow Hive Motel</title>
-<style>html,body{height:100%;margin:0}body{background:#0f1416;color:#d9e3c9;font:17px/1.5 ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center;text-align:center}
-main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#8a9a88}
-.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#c8b45a;margin:0 0 28px}
-a.knapp{display:block;background:#c8b45a;color:#0f1416;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
-a.lank{color:#d6544a;font-size:15px}</style></head><body><main>
-<h1>Combhollow Hive Motel</h1><p>A fellow night porter wants to compare nights at the desk.</p>
+<meta name="apple-itunes-app" content="app-id=6847474246"><meta name="robots" content="noindex"><title>Combhollow Hive</title>
+<style>html,body{height:100%;margin:0}body{background:#3a2414;color:#fbe7a1;font:17px/1.5 ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center;text-align:center}
+main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#d9b77a}
+.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f2b134;margin:0 0 28px}
+a.knapp{display:block;background:#f2b134;color:#3a2414;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
+a.lank{color:#7fb069;font-size:15px}</style></head><body><main>
+<h1>Combhollow Hive</h1><p>A friend wants you to visit their bee hive and trade swarm bees.</p>
 <div class="kod">${kod}</div>
 <a class="knapp" href="combhollow://v/${kod}">Open Combhollow Hive</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
@@ -250,7 +252,7 @@ export default {
     if (req.method === 'POST') ctx.waitUntil(hub.vakt().catch(() => {}));
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Combhollow Hive Motel – the night desk is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Combhollow Hive – the hive is humming.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -284,7 +286,7 @@ export default {
         await hub.tbKlart(lista.map((p) => ({ kod: p.kod, steg: p.steg })), vid);
         return svar({ ok: true, plan: lista.map((p) => ({ kod: p.kod, steg: p.steg, text: text('tillbaka', p.sprak) })) });
       }
-      // torrkörning av «Sjöflygeln har öppnat» för testkoderna (skickar inget, men bokför)
+      // torrkörning av «en ny äng har öppnat» för testkoderna (skickar inget, men bokför)
       if (sok === '/test/nyvarld') {
         const koder = (Array.isArray(d.koder) ? d.koder : []).map(String).filter((k) => KOD_RE.test(k));
         const vid = +d.nu || nu, lista = koder.length ? await hub.planNy(vid, koder) : [];
@@ -321,16 +323,19 @@ export default {
     if (sok === '/dag') {
       const dag = String(d.dag || '');
       if (!dagOk(dag, nu)) return svar({ ok: false, fel: 'dag' });
-      const p = {
-        dag, stjarnor: heltal(d.stjarnor, 0, 9), tips: heltal(d.tips, 0, 99), ledtradar: heltal(d.ledtradar, 0, 99),
-        streak: d.streak == null ? null : heltal(d.streak, 0, 99999), rang: d.rang == null ? null : rangRen(d.rang),
-      };
-      const r = await hub.dag(id, p, nu);
+      const p = { dag, streak: d.streak == null ? null : heltal(d.streak, 0, 99999), rang: d.rang == null ? null : rangRen(d.rang), kupa: d.kupa == null ? null : kupaRen(d.kupa) };
+      return svar(await hub.dag(id, p, nu));
+    }
+    if (sok === '/svarm') {
+      const kod = String(d.kod ?? '').replace(/\D/g, '');
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+      const r = await hub.svarm(id, kod, nu);
       if (!r.ok) return svar(r);
-      if (test && d.torr) return svar({ ok: true, push: r.push.map((x) => ({ kod: x.kod, text: text('van', x.sprak, r.namn, p.tips) })) });
-      if (r.push.length) ctx.waitUntil(kompisPush(env, r.namn, p.tips, r.push));
+      if (test && d.torr) return svar({ ok: true, push: r.push ? text('svarm', r.push.sprak, r.namn) : null });
+      if (r.push) ctx.waitUntil(svarmPush(env, r.namn, r.push));
       return svar({ ok: true });
     }
+    if (sok === '/svarm/ta') return svar(await hub.taSvarm(id, nu));
     if (sok === '/bort') return svar(await hub.bort(id));
     return svar({ ok: false, fel: 'okänd adress' }, 404);
   },
@@ -339,9 +344,10 @@ export default {
 
 // ---------- Hubben: allt i en SQLite-Durable Object ----------
 // spelare  id (installationens uuid), kod (sex siffror), namn, sprak, tz, token, rang, streak,
-//          sedd (ms, senast hörd), dag + stjarnor/tips/ledtradar/dag_t (senaste dagens fall),
-//          vpush (lokalt datum för senaste kompispush), tb (0/1/2 = skickade kom tillbaka-push), tb_t
+//          sedd (ms, senast hörd), dag (senast rapporterad), kupa (cellerna som text), gavor (väntande svärmbin),
+//          vpush (lokalt datum för senaste svärmbi-push), tb (0/1/2 = skickade kom tillbaka-push), tb_t
 // vanner   (a, b) = två koder, en rad åt varje håll
+// svarm    (fran, till, dag) = ett svärmbi per avsändare, mottagare och dag
 export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -352,8 +358,9 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS spelare_sedd ON spelare (sedd);
       CREATE INDEX IF NOT EXISTS spelare_token ON spelare (token);
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));`);
-    // nv = 1 när «Sjöflygeln har öppnat» skickats (1.1)
-    try { this.sql.exec('ALTER TABLE spelare ADD COLUMN nv INTEGER NOT NULL DEFAULT 0'); } catch { /* finns redan */ }
+    // nv = 1 när «en ny äng har öppnat» skickats (1.1)
+    for (const k of ['nv INTEGER NOT NULL DEFAULT 0', 'kupa TEXT', 'gavor INTEGER NOT NULL DEFAULT 0']) { try { this.sql.exec(`ALTER TABLE spelare ADD COLUMN ${k}`); } catch { /* finns redan */ } }
+    this.sql.exec('CREATE TABLE IF NOT EXISTS svarm (fran TEXT NOT NULL, till TEXT NOT NULL, dag TEXT NOT NULL, PRIMARY KEY (fran, till, dag))');
   }
   // kom tillbaka-push var 20:e minut via Durable Objects alarm (i stället för cron)
   async vakt() { if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + MIN); return true; }
@@ -383,7 +390,7 @@ export class Hub extends DurableObject {
     if (!r) {
       r = { kod: this.nyKod() };
       this.sql.exec('INSERT INTO spelare (id, kod, namn, sprak, tz, rang, streak, sedd) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        id, r.kod, p.namn || 'Night Porter', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
+        id, r.kod, p.namn || 'Busy Bee', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
     } else {
       this.sql.exec(`UPDATE spelare SET namn = COALESCE(?, namn), sprak = COALESCE(?, sprak), tz = COALESCE(?, tz), rang = COALESCE(?, rang),
         streak = COALESCE(?, streak), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, nu, id);
@@ -396,17 +403,16 @@ export class Hub extends DurableObject {
   }
   antal(kod) { return this.rad('SELECT COUNT(*) AS n FROM vanner WHERE a = ?', kod).n; }
   lista(kod, dag, nu) {
-    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd
+    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.kupa, s.sedd
       FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
-      kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak,
-      idag: s.dag && s.dag === dag ? { stjarnor: s.stjarnor, tips: s.tips, ledtradar: s.ledtradar, t: s.dag_t } : null,
+      kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak, kupa: s.kupa || '',
       inne: nu - s.sedd < INNE,
     }));
   }
   vanner(id, dag, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id', kod: null, vanner: [] };
-    return { kod: jag.kod, vanner: this.lista(jag.kod, dag || lokal(nu, jag.tz).dag, nu) };
+    return { kod: jag.kod, gavor: jag.gavor | 0, vanner: this.lista(jag.kod, dag || lokal(nu, jag.tz).dag, nu) };
   }
   van(id, kod, nu) {
     const jag = this.jag(id, nu);
@@ -425,28 +431,40 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', jag.kod, kod, kod, jag.kod);
     return { ok: true };
   }
-  // sparar dagens resultat (första gången per dag) och svarar med vilka kompisar som ska få push
+  // senaste läget: rang, streak och kupans celler (kompisarna ritar kupan)
   dag(id, p, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
-    this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang) WHERE id = ?', p.streak, p.rang, id);
-    if (jag.dag && p.dag <= jag.dag) return { ok: true, namn: jag.namn, push: [] };
-    this.sql.exec('UPDATE spelare SET dag = ?, stjarnor = ?, tips = ?, ledtradar = ?, dag_t = ? WHERE id = ?', p.dag, p.stjarnor, p.tips, p.ledtradar, nu, id);
-    const push = [];
-    for (const f of this.rader(`SELECT s.id, s.kod, s.token, s.sprak, s.tz, s.dag, s.vpush FROM vanner v JOIN spelare s ON s.kod = v.b
-      WHERE v.a = ? AND s.token IS NOT NULL`, jag.kod)) {
-      if (f.dag && f.dag >= p.dag) continue;          // har redan klarat natten i dag
+    this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang), kupa = COALESCE(?, kupa), dag = ? WHERE id = ?', p.streak, p.rang, p.kupa, p.dag, id);
+    return { ok: true };
+  }
+  // ett svärmbi till en kompis: ett per avsändare, mottagare och dag. Mottagaren får högst 20 väntande och en push per dag.
+  svarm(id, kod, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'kod' };
+    const dag = lokal(nu, jag.tz).dag;
+    if (this.rad('SELECT 1 AS x FROM svarm WHERE fran = ? AND till = ? AND dag = ?', jag.kod, kod, dag)) return { ok: false, fel: 'idag' };
+    this.sql.exec('INSERT INTO svarm (fran, till, dag) VALUES (?, ?, ?)', jag.kod, kod, dag);
+    this.sql.exec('DELETE FROM svarm WHERE dag < ?', new Date(nu - 3 * DAG).toISOString().slice(0, 10));
+    this.sql.exec('UPDATE spelare SET gavor = MIN(20, gavor + 1) WHERE kod = ?', kod);
+    const f = this.rad('SELECT id, token, sprak, tz, vpush FROM spelare WHERE kod = ?', kod);
+    let push = null;
+    if (f?.token) {
       const l = lokal(nu, f.tz);
-      if (l.h < 8 || l.h >= 22) continue;             // tysta timmar 22–08 hos mottagaren
-      if (f.vpush === l.dag) continue;                // högst en kompispush per mottagare och dag
-      this.sql.exec('UPDATE spelare SET vpush = ? WHERE id = ?', l.dag, f.id);
-      push.push({ kod: f.kod, token: f.token, sprak: f.sprak });
+      if (l.h >= 8 && l.h < 21 && f.vpush !== l.dag) { this.sql.exec('UPDATE spelare SET vpush = ? WHERE id = ?', l.dag, f.id); push = { token: f.token, sprak: f.sprak }; }
     }
     return { ok: true, namn: jag.namn, push };
   }
+  taSvarm(id, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id', n: 0 };
+    this.sql.exec('UPDATE spelare SET gavor = 0 WHERE id = ?', id);
+    return { ok: true, n: jag.gavor | 0 };
+  }
   bort(id) {
     const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
-    if (r) { this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
+    if (r) { this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM svarm WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
     return { ok: true };
   }
   glomToken(tokens) { for (const t of tokens) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ?', t); }
@@ -465,7 +483,7 @@ export class Hub extends DurableObject {
       .filter((r) => { const h = lokal(nu, r.tz).h; return h >= 17 && h < 20; })
       .slice(0, PER_VARV);
   }
-  // «Sjöflygeln har öppnat»: spelare som inte varit inne på 3 dagar (men inom 60), en gång, 17–20 i egen tid
+  // «en ny äng har öppnat»: spelare som inte varit inne på 3 dagar (men inom 60), en gång, 17–20 i egen tid
   planNy(nu, bara) {
     return this.rader('SELECT kod, token, sprak, tz FROM spelare WHERE token IS NOT NULL AND nv = 0 AND sedd < ? AND sedd > ? ORDER BY sedd DESC LIMIT 2000', nu - TB1, nu - 60 * DAG)
       .filter((r) => !bara || bara.includes(r.kod))

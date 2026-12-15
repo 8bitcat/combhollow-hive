@@ -1,121 +1,118 @@
-// Hollowmere – start och huvudloop.
-import { cv, ctx, V, resize, PAL, rect, crt, glow } from './gfx.js';
+// Combhollow Hive – start och huvudloop.
+import { cv, ctx, V, resize, PAL, rect } from './gfx.js';
 import { text } from './font.js';
-import { initInput, begin, end, scrollTo } from './ui.js';
-import { G, drawTalk, drawToast, say1, talking } from './app.js';
+import { initInput, begin, end } from './ui.js';
+import { G, drawToast, drawTalk, say1, queenSays, talking } from './app.js';
 import { L } from './i18n.js';
-import { S, isNew, persist, markDay, streakNow, today, owns, bumpStreak, finishNight, failNight, missionEvent, findLost, eventOn, lakeOpen } from './state.js';
-import { LAST_NIGHT, SECRET_NIGHT, FREE_NIGHTS, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, WHATS_NEW } from './data.js';
-import { gcStart, gcCheck } from './gamecenter.js';
-import { drawHome, drawBook, drawModal, playNight, goHome } from './screens.js';
-import { N, update, drawNight, startNight, nightClock, lay, _prov, mission } from './night.js';
-import { unlock, music, ambience, play } from './sound.js';
+import { S, isNew, persist, markDay, step, catchUp, season, giftReady, maybeStarter, starterOn, winterNeed, caps, owns, level, streakNow, nick, hiveCode } from './state.js';
+import { QUEEN_LINES, LEVELS, ZONES } from './data.js';
+import * as ST from './state.js';
+import { drawHive, drawMeadow, drawModal, drawGuideSkip, onEvent, goHive, productName } from './screens.js';
+import { unlock, music, ambience } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
 import { happyMoment } from './rate.js';
 import { startaAppuppdatering, appinfo, vidAppinfo } from './appupdate.js';
-import { shareDaily, shareInvite } from './share.js';
+import { shareInvite } from './share.js';
 import { vanner } from './vanner.js';
-import { productName } from './screens.js';
 import { VERSION, STATS_APP } from './config.js';
 
-try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
+try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false, ...(S.t0 ? { forsta: new Date(S.t0).toISOString().slice(0, 10) } : {}) }); } catch { /* ingen statistik */ }
 startaAppuppdatering();
 const visaInfo = () => appinfo().then((i) => { G.appinfo = [i.app && `app ${i.app}`, i.vantar && `→ ${i.vantar}`].filter(Boolean).join(' '); }).catch(() => {});
 visaInfo(); vidAppinfo(visaInfo);
 
-G.share = (d) => shareDaily(d);
 G.invite = () => { const k = vanner.kod(); if (!k) { say1(L(['No connection to the server right now.', 'Ingen kontakt med servern just nu.']), 'bad'); return; } shareInvite(k); G.st8('bjud_in'); };
+const musicFor = () => ['var', 'sommar', 'host'][season()];
 
-// gryningen: spara, lön, berättelse, erbjudanden och betygsfrågan i ett glatt ögonblick
-G.onDawn = (n) => {
-  if (n.daily) return;
-  // Sjöflygeln öppnar: dubbel lön i Sjöflygeln under händelsen
-  const bonus = isLake(n.n) && eventOn() ? Math.max(0, n.pay) : 0;
-  const fr = finishNight(n.n, n.stars, n.pay + bonus, n.mistakes);
-  if (n.n === 1 && fr.first) G.st8('forsta_vinst');
-  G.st8(isLake(n.n) ? `sjo_${n.n - LAKE_FIRST + 1}_klar` : `natt_${Math.min(n.n, 21)}_klar`);
-  mission('nights'); if (n.stars === 3) mission('perfect'); if (isLake(n.n)) mission('lake');
-  const found = findLost(n.n);
-  if (found) { G.st8(found.complete ? 'hittegods_komplett' : 'hittegods'); setTimeout(() => play('hittat', 0.8), 1600); }
-  gcCheck();
-  vanner.rapportera({ dag: today(), stjarnor: n.stars, tips: n.n, ledtradar: n.mistakes, streak: streakNow(), rang: S.night });
-  if (n.n === LAST_NIGHT) { G.show('choice'); return; }
-  G.show('dawn', { n: n.n, stars: n.stars, results: n.results, pay: n.pay, bonus, found: found?.k });
-  if (found?.complete) G.show('lostitem', { k: found.k, complete: true });
-  // Sjöflygeln öppnar efter natt 7 (första gången), och erbjudandet kommer efter den fria natten
-  if (n.n === FREE_NIGHTS && fr.first && !S.seen.lakeOpenShown) { S.seen.lakeOpenShown = 1; persist(); G.show('lakeopen', {}); }
-  if (n.n === LAKE_FREE && fr.first && !owns('lakewing')) G.show('shop', { mark: 'lakewing', pitch: L(['The ice is cracking. Six more Lake Wing nights and the end of the story are in the Lake Wing.', 'Isen spricker. Sex nätter till och slutet på historien finns i Sjöflygeln.']) });
-  if (n.n === LAKE_LAST && fr.first) G.show('reward', { icon: 'key', title: L(['The Lake Wing is quiet', 'Sjöflygeln är tyst']), body: L(['You survived the ice. The key that was never made is yours.', 'Du klarade isen. Nyckeln som aldrig tillverkades är din.']) });
-  if (n.n === 1 && fr.first && canAsk()) G.show('notis');
-  if (n.n === FREE_NIGHTS && !owns('guestbook')) G.show('shop', { mark: 'guestbook', pitch: L(['Edwin is still in the motel. Nights 8–20 and all five endings are in the full guestbook.', 'Edwin är kvar i motellet. Nätterna 8–20 och alla fem slut finns i hela gästboken.']) });
-  // betygsfrågan: bara efter en felfri natt eller en ny regel klarad, aldrig för en ny spelare
-  if (n.stars === 3 && fr.first && n.n >= 3) happyMoment('felfri', S.days.length);
+// ---------- guiden: 1 Bygg → 2 Vaxverkstad → 3 Ängen → 4 + maskrosor → 5 tillbaka → 6 vintermålet ----------
+G.guide = 0;
+G.guideNext = (n) => {
+  G.guide = n; S.guide = n; persist();
+  if (n > 6) { G.guide = 0; S.seen.guide = 1; S.guide = 0; persist(); G.st8('intro_klar'); if (canAsk()) G.show('notis'); }
 };
-G.onDark = (n) => {
-  if (n.daily) { G.onDaily(n.guests[0], false, false); return; }
-  const fails = failNight();
-  G.st8('morker');
-  G.show('dark', { n: n.n, clock: nightClock() });
-  if (fails >= 2 && !owns('toolbox')) G.show('shop', { mark: 'toolbox', pitch: L(['Two dark nights in a row. The porter\'s toolbox has a UV lamp that shows what is wrong.', 'Två mörka nätter i rad. Portierns verktygslåda har en UV-lampa som visar vad som är fel.']) });
+G.guideSkip = () => { G.guide = 0; S.guide = 0; S.seen.guide = 1; persist(); G.st8('intro_hoppad'); };
+G.guideRestart = () => { G.go('hive'); G.guide = 1; };
+
+// ---------- årstider och vinter ----------
+G.onSeason = (s) => { if (!document.hidden && G.screen !== 'none') queenSays([QUEEN_LINES[s][S.year % 2]]); music(musicFor()); maybeNectar(); };
+G.onWinter = (r) => {
+  if (r.ok) {
+    music('vinter'); G.st8('vinter_klar_' + r.year);
+    if (r.year === 1) G.st8('forsta_vinst');
+    happyMoment('vinter', S.days.length);
+    vanner.rapportera({ dag: new Date().toISOString().slice(0, 10), rang: rang(), streak: streakNow(), kupa: hiveCode() });
+  } else G.st8('vinter_miss');
 };
-G.onDaily = (g, give, ok) => {
-  if (S.daily[today()]) return;
-  S.daily[today()] = { ok, give }; persist();
-  missionEvent('daily');
-  const st = bumpStreak();
-  G.st8('dagens_gast');
-  G.show('daily', { g, give, ok });
-  if (st.milestone) { play('streak'); G.show('reward', { icon: 'flame', title: L(['{0} days in a row!', '{0} dagar i rad!'], st.milestone), body: L(['The bell rings for you every night now. Keep coming back.', 'Klockan ringer för dig varje natt nu. Fortsätt komma tillbaka.']) }); if (ok) happyMoment('svit', S.days.length); }
+G.onSpring = () => {
+  music(musicFor());
+  queenSays([QUEEN_LINES[0][S.year % 2]]);
+  if (maybeStarter()) G.show('starter');
 };
-G.onEnding = (d) => { if (d.first) happyMoment('slut', S.days.length); };
-G.onScreen = (s) => { if (s === 'home') { music('meny'); ambience('amb_natt'); } };
+const rang = () => S.year * 100 + level();   // talet blir text på läsarens språk (screens.js rangText)
+// en droppe nektar: en gång per år, på hösten, när förrådet rymmer målet och honungen nästan räcker
+function maybeNectar() {
+  const need = winterNeed(), f = S.res.honey / need;
+  if (season() === 2 && f >= 0.75 && f < 1 && caps().honey >= need && S.seen.nectar !== S.year) { S.seen.nectar = S.year; persist(); G.show('nectar'); G.st8('erbjudande_visat'); }
+}
 
 // ---------- start ----------
-let ready = false;
+let ready = false, lastLevel = level();
 resize(); initInput(cv);
 window.addEventListener('resize', resize); window.addEventListener('orientationchange', () => setTimeout(resize, 200));
-const firstTouch = () => { unlock(); if (G.screen !== 'night') music('meny'); else if (N) ambience('amb_natt'); window.removeEventListener('pointerdown', firstTouch); };
+const firstTouch = () => { unlock(); if (ready) { music(musicFor()); ambience(G.screen === 'meadow' ? 'amb_ang' : 'amb_surr'); } window.removeEventListener('pointerdown', firstTouch); };
 window.addEventListener('pointerdown', firstTouch);
 
+function welcomeBack() {
+  const r = catchUp();
+  if (r && (r.honey > 0 || r.bees > 0 || r.wax > 0)) G.show('welcome', r);
+}
 function boot() {
   ready = true;
   markDay();
-  startShop((k) => { if (k) G.show('reward', { icon: 'check', title: productName(k), body: L(['Thank you! It is yours now.', 'Tack! Nu är den din.']) }); });
-  startNotify(() => { if (G.screen !== 'night' && !talking()) G.go('home'); });
-  ambience('amb_natt');
-  // första starten går rakt in i första natten (ingen inloggning, inga frågor), med guiden
-  if (isNew && !S.done[1]) { S.seen.wn = WHATS_NEW.v; persist(); startNight(1); }
-  // nyheterna i versionen: en gång efter uppdateringen (inte för nya spelare)
-  else if (S.seen.wn !== WHATS_NEW.v) { S.seen.wn = WHATS_NEW.v; persist(); G.st8(`nyheter_${WHATS_NEW.v.replace('.', '_')}`); G.show('whatsnew'); }
-  gcStart();
-  // djuplänkar: hollowmere://v/<kod> lägger till en vän, hollowmere://sjoflygeln (App Store-händelsen) visar Sjöflygeln
+  startShop((k) => { if (k) G.show('reward', { icon: 'check', title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) }); });
+  startNotify(() => { G.go('hive'); });
+  ambience('amb_surr');
+  if (isNew || !S.seen.guide) { G.guide = S.guide || 1; persist(); }
+  else {
+    welcomeBack();
+    if (giftReady()) G.show('gift');
+    if (starterOn() && S.seen.starterShown !== S.sessions) { S.seen.starterShown = S.sessions; persist(); G.show('starter'); G.st8('erbjudande_visat'); }
+    else if (maybeStarter()) G.show('starter');
+  }
+  vanner.rapportera({ dag: new Date().toISOString().slice(0, 10), rang: rang(), streak: streakNow(), kupa: hiveCode() }).catch?.(() => {});
+  // djuplänk combhollow://v/<kod> lägger till en kompis
   try {
     const App = window.Capacitor?.Plugins?.App;
-    App?.addListener?.('appUrlOpen', async (e) => { if (/sjoflygeln/.test(e?.url || '')) { G.st8('event_lank'); if (G.screen !== 'night') { G.go('home'); G.show(eventOn() ? 'event' : 'lakeopen', { locked: !lakeOpen() }); } return; } const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Vän tillagd!'])); G.show('friends'); } });
+    App?.addListener?.('appUrlOpen', async (e) => { const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Vän tillagd!'])); G.show('friends'); } });
   } catch { /* ok */ }
 }
+// appen tillbaka från bakgrunden: räkna in tiden borta
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ready) { welcomeBack(); markDay(); if (giftReady() && !G.modal) G.show('gift'); } else if (document.hidden) { S.last = Date.now(); persist(); } });
 boot();
 
-let last = performance.now();
+let last = performance.now(), saveT = 0;
 function frame(now) {
   const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; G.t += dt;
   ctx.imageSmoothingEnabled = false;
+  if (ready && !document.hidden) {
+    // simuleringen går alltid (även bakom rutor), utom medan vinterrutan visas
+    if (G.modal !== 'winter' && G.modal !== 'ability') step(dt, onEvent);
+    saveT += dt; if (saveT > 5) { saveT = 0; persist(); }
+    const lv = level(); if (lv > lastLevel) { lastLevel = lv; G.show('reward', { icon: 'hive', title: L(LEVELS[lv].name), body: L(['Your hive has grown! New level: {0}.', 'Kupan har vuxit! Ny nivå: {0}.'], L(LEVELS[lv].name)) }); happyMoment('niva', S.days.length); G.st8('niva_' + lv); }
+  }
   begin();
-  if (!ready) {
-    rect(ctx, 0, 0, V.W, V.H, PAL.ink);
-    text(ctx, 'HOLLOWMERE', V.W / 2, V.H / 2 - 20, { align: 'c', color: PAL.pale, scale: 2 });
-  } else {
-    if (G.screen === 'night') { update(dt); drawNight(ctx); } else if (G.screen === 'book') drawBook(ctx); else drawHome(ctx);
-    if (G.modal && !talking()) drawModal(ctx);
+  if (!ready) { rect(ctx, 0, 0, V.W, V.H, PAL.bk4); text(ctx, 'COMBHOLLOW HIVE', V.W / 2, V.H / 2, { align: 'c', color: PAL.g2 }); }
+  else {
+    if (G.screen === 'meadow') drawMeadow(ctx, dt); else drawHive(ctx, dt);
+    drawGuideSkip(ctx);
+    if (G.modal) drawModal(ctx);
     drawTalk(ctx);
     drawToast(ctx);
-    crt(ctx, G.t, 1);
   }
   end();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 // för proven (tools/*.mjs)
-window.__hm = { G, S, V, lay, prov: _prov, scrollTo, get N() { return N; }, persist, startNight, playNight, goHome, get ready() { return ready; } };
-void glow; void SECRET_NIGHT; void LAKE_LAST; void lakeOpen;
+window.__ch = Object.assign(window.__ch || {}, { ST, G, S, V, persist, step, catchUp, goHive, ZONES, nick, get ready() { return ready; }, talking });

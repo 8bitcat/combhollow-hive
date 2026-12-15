@@ -1,18 +1,33 @@
-// Sparläget (hollowmere.save) och köpen (hollowmere.kop, för sig så att inget i spelet kan ta bort ett köp).
-import { NICK_A, NICK_B, GEAR, FREE_NIGHTS, LAST_NIGHT, SECRET_NIGHT, LAKE_FIRST, LAKE_LAST, LAKE_FREE, isLake, LOST, LOST_ORDER, LOST_REWARD, DECOR, MISSIONS, MISSION_PAY, MISSION_BONUS, EVENT } from './data.js';
+// Combhollow Hive – sparläget (combhollow.save), köpen (combhollow.kop, för sig så att inget i spelet kan ta bort ett köp)
+// och simuleringen: flygturer, barnkammare, vaxverkstad, kalendern, tiden borta och vintern.
+import { CELLS, CENTER, GRID_W, GRID_H, REACH, buildCost, upgradeCost, BROOD_COST, WAX_COST, BUILD_TIME, ZONES, PATCHES, DAYS_PER, DAY_S, YEAR_DAYS, winterGoal, LEVELS, ABILITIES, PRODUCTS, GIFTS, NICK_A, NICK_B } from './data.js';
 
-const KEY = 'hollowmere.save', KOP_KEY = 'hollowmere.kop';
+const KEY = 'combhollow.save', KOP_KEY = 'combhollow.kop';
+const key = (q, r) => `${q},${r}`;
+function startCells() {
+  const c = {}, { q, r } = CENTER;
+  c[key(q, r)] = { k: 'DR', lvl: 1, b: BUILD_TIME };
+  // tre grannar (drottningen står i en jämn kolumn): honung ovanför, pollen till vänster, barnkammare till höger
+  for (const [qq, rr, k] of [[q, r - 1, 'HO'], [q - 1, r, 'PO'], [q + 1, r, 'BA']]) c[key(qq, rr)] = { k, lvl: 1, b: BUILD_TIME };
+  return c;
+}
 const fresh = () => ({
-  v: 1, night: 1, best: {}, done: {}, pay: 0, gear: {}, calls: 0, callsN: {}, endings: {}, perfect: 0, fails: 0,
-  daily: {}, streak: { n: 0, last: '', best: 0, freeze: '' }, gift: { i: 0, last: '' }, days: [], nick: '', seen: {}, happy: 0, t0: Date.now(),
-  // 1.1: Sjöflygeln, registret, hittegodset, dekoren, uppdragen, händelsen
-  lake: 0, reg: {}, lost: {}, decor: { own: {}, bell: 'bell_brass', wall: 'wall_sage' }, mis: { day: '', list: [], bonus: false }, ev: { gift: '' },
+  v: 1, t0: Date.now(), last: Date.now(), year: 1, yt: 0, wins: 0, misses: 0,
+  res: { honey: 60, pollen: 20, wax: 40 }, bees: 6,
+  cells: startCells(), built: 3, assign: {}, trips: {}, broodT: 0, waxT: 0, waxOn: true,
+  abil: {}, abilChoice: null, total: { honey: 0, bees: 0 },
+  streak: { n: 0, last: '', best: 0, freeze: '' }, gift: { i: 0, last: '' }, days: [], sessions: 0, nick: '', seen: {}, happy: 0,
+  starterUntil: 0, swarm: { sent: {} }, guide: 0,
 });
-function read() { try { return { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return fresh(); } }
+function read() {
+  try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!j) return fresh(); const f = fresh(); return { ...f, ...j, res: { ...f.res, ...j.res }, streak: { ...f.streak, ...j.streak }, gift: { ...f.gift, ...j.gift }, swarm: { ...f.swarm, ...j.swarm } }; } catch { return fresh(); }
+}
 export const S = read();
 export const isNew = !localStorage.getItem(KEY);
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ingen lagring */ } }
+export function resetAll() { try { localStorage.removeItem(KEY); } catch { /* ok */ } location.reload(); }
 
+// ---------- datum, svit ----------
 const pad = (n) => String(n).padStart(2, '0');
 export const dateStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 let fake = null;
@@ -20,49 +35,14 @@ try { const q = new URLSearchParams(location.search).get('dag'); if (/^\d{4}-\d\
 export const today = () => fake || dateStr();
 export const addDays = (date, n) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); return dateStr(d); };
 export function weekOf(date) { const d = new Date(date + 'T12:00:00'); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day + 3); const w1 = new Date(d.getFullYear(), 0, 4); return `${d.getFullYear()}-W${pad(1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7))}`; }
-export function markDay() { const t = today(); if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 400) S.days.shift(); persist(); } }
-
-// ---------- nätterna ----------
-// en natt är spelbar om den är upplåst och (gratis eller köpt)
-// Sjöflygeln öppnar när natt 7 är klarad (S.lake = högsta upplåsta natten 22–29)
-export const lakeOpen = () => !!S.done[FREE_NIGHTS];
-export const lakeNight = () => Math.max(LAKE_FIRST, Math.min(LAKE_LAST, S.lake || LAKE_FIRST));
-export const canPlay = (n) => n === SECRET_NIGHT ? owns('secret') && Object.keys(S.endings).length > 0
-  : isLake(n) ? lakeOpen() && n <= lakeNight() && (n <= LAKE_FREE || owns('lakewing'))
-    : n <= S.night && (n <= FREE_NIGHTS || owns('guestbook'));
-export const lockedByPay = (n) => n === SECRET_NIGHT ? !owns('secret') : isLake(n) ? n > LAKE_FREE && !owns('lakewing') : n > FREE_NIGHTS && !owns('guestbook');
-// → { stars, pay, firstClear, unlocked } när en natt klarats
-export function finishNight(n, stars, pay, mistakes) {
-  const first = !S.done[n];
-  S.done[n] = (S.done[n] || 0) + 1;
-  S.best[n] = Math.max(S.best[n] || 0, stars);
-  S.pay += Math.max(0, pay);
-  S.fails = 0;
-  if (stars === 3 && first) S.perfect++;
-  let unlocked = 0;
-  if (n < LAST_NIGHT && S.night === n) { S.night = n + 1; unlocked = n + 1; }
-  if (isLake(n) && n < LAKE_LAST && lakeNight() === n) { S.lake = n + 1; unlocked = n + 1; }
-  persist();
-  return { first, unlocked, mistakes };
-}
-export function failNight() { S.fails++; persist(); return S.fails; }
-export const perfectNights = () => Object.values(S.best).filter((s) => s === 3).length;
-// samtalen från rum 6: räknas en gång per natt
-export function answerCall(n) { if (!S.callsN[n]) { S.callsN[n] = 1; S.calls = Object.keys(S.callsN).length; persist(); } }
-
-// ---------- utrustning (köps för lönen) ----------
-export const hasGear = (k) => !!S.gear[k];
-export function buyGear(k) { const g = GEAR[k]; if (!g || S.gear[k] || S.pay < g.cost) return false; S.pay -= g.cost; S.gear[k] = 1; persist(); return true; }
-
-// ---------- dagens gäst och sviten (förlåtande: ett frysskydd i veckan räddar en missad dag) ----------
+export function markDay() { const t = today(); if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 400) S.days.shift(); } S.sessions++; persist(); }
 export function streakNow() {
   const t = today(), s = S.streak;
   if (!s.last) return 0;
   if (s.last === t || s.last === addDays(t, -1)) return s.n;
-  if (s.last === addDays(t, -2) && s.freeze !== weekOf(t)) return s.n;
+  if (s.last === addDays(t, -2) && s.freeze !== weekOf(t)) return s.n;   // ett frysskydd i veckan räddar en missad dag
   return 0;
 }
-export const streakAtRisk = () => { const t = today(), s = S.streak; return s.n > 0 && s.last !== t && streakNow() > 0; };
 export function bumpStreak() {
   const t = today(), s = S.streak;
   if (s.last === t) return { n: s.n };
@@ -72,18 +52,16 @@ export function bumpStreak() {
   s.last = t; s.best = Math.max(s.best, s.n); persist();
   return { n: s.n, froze, milestone: [3, 7, 14, 30, 50, 100].includes(s.n) ? s.n : 0 };
 }
-export const dailyDone = () => !!S.daily[today()];
-
-// ---------- dagens belöning: sju kort, ett per dag man spelar. En missad dag tar inte bort något ----------
-export const GIFTS = [{ pay: 10 }, { pay: 15 }, { pay: 20 }, { pay: 25 }, { pay: 40, rare: true }, { pay: 30 }, { pay: 80, big: true }];
+// ---------- dagens gåva: sju kort, missad dag tar inte bort något, sviten ger +10 % per dag (högst +100 %) ----------
 export const giftReady = () => S.gift.last !== today();
 export function takeGift() {
   if (!giftReady()) return null;
-  const g = GIFTS[S.gift.i % 7], bonus = Math.min(1, streakNow() * 0.1);
-  const got = { pay: Math.round(g.pay * (1 + bonus)), day: (S.gift.i % 7) + 1, bonus: Math.round(bonus * 100) };
-  S.pay += got.pay; S.gift.i++; S.gift.last = today();
-  persist();
-  return got;
+  const st = bumpStreak(), g = GIFTS[S.gift.i % 7], bonus = Math.min(100, Math.max(0, (st.n - 1) * 10)), m = 1 + bonus / 100;
+  const got = {};
+  for (const k of ['honey', 'pollen', 'wax']) if (g[k]) { got[k] = Math.round(g[k] * m); S.res[k] += got[k]; }
+  if (g.bees) { got.bees = g.bees; S.bees += g.bees; }
+  S.gift.i++; S.gift.last = today(); persist();
+  return { got, bonus, streak: st };
 }
 
 // ---------- smeknamn ----------
@@ -91,16 +69,7 @@ export function nick() { if (!S.nick) rollNick(); return S.nick; }
 export function rollNick() { S.nick = NICK_A[Math.floor(Math.random() * NICK_A.length)] + ' ' + NICK_B[Math.floor(Math.random() * NICK_B.length)]; persist(); return S.nick; }
 
 // ---------- köpen ----------
-// usd = reservpriset som visas tills StoreKit har svarat (StoreKit visar spelarens egen valuta)
-export const PRODUCTS = {
-  guestbook: { once: true, usd: '$4.99', icon: 'book' },
-  toolbox: { once: true, usd: '$2.99', icon: 'uv' },
-  secret: { once: true, usd: '$1.99', icon: 'moon' },
-  lakewing: { once: true, usd: '$2.99', icon: 'key', isNew: '1.1' },
-  keepsake: { once: true, usd: '$1.99', icon: 'gift', isNew: '1.1' },
-};
-export const ORDER = ['guestbook', 'lakewing', 'toolbox', 'keepsake', 'secret'];
-function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
+function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [], n: k.n || {} }; } catch { return { own: {}, tx: [], n: {} }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
 let unlockAll = false;
@@ -108,72 +77,214 @@ try { unlockAll = !window.Capacitor?.isNativePlatform?.() && new URLSearchParams
 export const owns = (k) => unlockAll || !!kop.own[k];
 export function grantProduct(k) {
   const p = PRODUCTS[k];
-  if (!p || kop.own[k]) return false;
-  kop.own[k] = true;
-  persistKop();
+  if (!p) return false;
+  if (p.once) {
+    if (kop.own[k]) return false;
+    kop.own[k] = true; persistKop();
+    if (k === 'starter') { S.bees += 5; S.res.honey += 300; placeFree('VA'); }
+    if (k === 'tree') S.bees += 20;
+  } else {
+    kop.n[k] = (kop.n[k] || 0) + 1; persistKop();
+    if (k === 'nectar') S.res.honey = Math.max(S.res.honey, caps().honey);
+  }
+  persist();
   return true;
 }
 export function revokeProduct(k) { if (kop.own[k]) { delete kop.own[k]; persistKop(); } }
+// startsvärmen: en gång efter första klarade vintern, från tredje sessionen, i 72 timmar
+export const starterOn = () => !owns('starter') && S.starterUntil > Date.now();
+export function maybeStarter() { if (!owns('starter') && !S.starterUntil && S.wins >= 1 && S.sessions >= 3) { S.starterUntil = Date.now() + 72 * 3600e3; persist(); return true; } return false; }
 
-// ---------- Sjöregistret ----------
-// → true första gången varelsen avslöjas
-export function register(rule) { if (!rule) return false; const first = !S.reg[rule]; S.reg[rule] = (S.reg[rule] || 0) + 1; persist(); return first; }
-export const regCount = () => Object.keys(S.reg).length;
-
-// ---------- hittegodset: en chans vid varje gryning ----------
-// chans: 35 % i huset, 60 % i Sjöflygeln, +25 % med Minnesskåpet. Man hittar alltid något man inte har.
-export function findLost(n, rnd = Math.random) {
-  const left = LOST_ORDER.filter((k) => !S.lost[k]);
-  if (!left.length) return null;
-  const p = (isLake(n) ? 0.6 : 0.35) + (owns('keepsake') ? 0.25 : 0) + (!S.seen.firstLost ? 0.4 : 0);
-  if (rnd() > p) return null;
-  const k = left[Math.floor(rnd() * left.length)];
-  S.lost[k] = 1; S.seen.firstLost = 1;
-  let complete = false;
-  if (LOST_ORDER.every((x) => S.lost[x]) && !S.decor.own.bell_lake) { S.decor.own.bell_lake = 1; S.pay += LOST_REWARD; complete = true; }
+// ---------- hexrutnätet ----------
+// platta hexagoner i kolumner; udda kolumner en halv cell ned. Grannar och avstånd via kubkoordinater.
+export function nb(q, r) {
+  const odd = q & 1, d = odd ? [[0, -1], [0, 1], [-1, 0], [-1, 1], [1, 0], [1, 1]] : [[0, -1], [0, 1], [-1, -1], [-1, 0], [1, -1], [1, 0]];
+  return d.map(([dq, dr]) => ({ q: q + dq, r: r + dr })).filter((p) => p.q >= 0 && p.r >= 0 && p.q < GRID_W && p.r < GRID_H);
+}
+const cube = (q, r) => { const x = q, z = r - (q - (q & 1)) / 2; return { x, z, y: -x - z }; };
+export const dist = (a, b) => { const A = cube(a.q, a.r), B = cube(b.q, b.r); return Math.max(Math.abs(A.x - B.x), Math.abs(A.y - B.y), Math.abs(A.z - B.z)); };
+export const cellAt = (q, r) => S.cells[key(q, r)] || null;
+export const reach = () => REACH[Math.min(REACH.length - 1, S.year - 1)];
+// tomma platser man kan bygga på: granne till en färdig cell och inom räckvidden
+export function slots() {
+  const out = [], seen = new Set(), R = reach();
+  for (const k in S.cells) {
+    const [q, r] = k.split(',').map(Number);
+    for (const p of nb(q, r)) { const kk = key(p.q, p.r); if (S.cells[kk] || seen.has(kk) || dist(p, CENTER) > R) continue; seen.add(kk); out.push(p); }
+  }
+  return out;
+}
+export const cellCount = () => Object.keys(S.cells).length - 1;
+export const nextCost = () => buildCost(S.built + 1);
+export const typeOpen = (k) => { const c = CELLS[k]; if (!c || c.fixed) return false; if (c.zone != null) return zoneOpen(ZONES[c.zone].id); return !c.from || S.year >= c.from || owns('tree'); };
+export const typeCount = (k, lvlw = true) => Object.values(S.cells).reduce((a, c) => a + (c.k === k && c.b >= BUILD_TIME ? (lvlw ? lvlMul(c.lvl) : 1) : 0), 0);
+export const lvlMul = (l) => (l >= 3 ? 2.5 : l === 2 ? 1.75 : 1);
+export function build(q, r, k) {
+  if (S.cells[key(q, r)] || !typeOpen(k)) return false;
+  if (!slots().some((p) => p.q === q && p.r === r)) return false;
+  const cost = nextCost();
+  if (S.res.wax < cost) return false;
+  S.res.wax -= cost; S.built++;
+  S.cells[key(q, r)] = { k, lvl: 1, b: 0 };
   persist();
-  return { k, item: LOST[k], complete };
+  return true;
 }
-export const lostCount = () => LOST_ORDER.filter((k) => S.lost[k]).length;
+function placeFree(k) { const s = slots().sort((a, b) => dist(a, CENTER) - dist(b, CENTER))[0]; if (s) { S.cells[key(s.q, s.r)] = { k, lvl: 1, b: 0 }; S.built++; } }
+export const upCost = (c) => upgradeCost(c.lvl, S.built);
+export function upgrade(q, r) {
+  const c = cellAt(q, r); if (!c || c.lvl >= 3 || c.b < BUILD_TIME) return false;
+  const cost = upCost(c); if (S.res.wax < cost) return false;
+  S.res.wax -= cost; c.lvl++; persist(); return true;
+}
+export function demolish(q, r) {
+  const c = cellAt(q, r); if (!c || CELLS[c.k].fixed) return false;
+  // inte om en annan cell bara hänger ihop via den här
+  delete S.cells[key(q, r)];
+  if (!connected()) { S.cells[key(q, r)] = c; return false; }
+  S.res.wax += Math.floor(buildCost(S.built) / 3); persist(); return true;
+}
+function connected() {
+  const all = Object.keys(S.cells), seen = new Set([key(CENTER.q, CENTER.r)]), st = [CENTER];
+  while (st.length) { const p = st.pop(); for (const n of nb(p.q, p.r)) { const kk = key(n.q, n.r); if (S.cells[kk] && !seen.has(kk)) { seen.add(kk); st.push(n); } } }
+  return seen.size === all.length;
+}
+export function level() { let i = 0; const n = cellCount(); LEVELS.forEach((l, j) => { if (n >= l.cells) i = j; }); return i; }
 
-// ---------- dekoren ----------
-export const hasDecor = (k) => { const d = DECOR[k]; return !!d && (d.cost === 0 || !!S.decor.own[k] || (d.iap && owns(d.iap))); };
-export function buyDecor(k) { const d = DECOR[k]; if (!d || hasDecor(k) || !d.cost || S.pay < d.cost) return false; S.pay -= d.cost; S.decor.own[k] = 1; S.decor[d.kind] = k; persist(); return true; }
-export function useDecor(k) { const d = DECOR[k]; if (!d || !hasDecor(k)) return false; S.decor[d.kind] = k; persist(); return true; }
-export const decorNow = (kind) => { const k = S.decor[kind]; return DECOR[k] && hasDecor(k) ? DECOR[k] : DECOR[kind === 'bell' ? 'bell_brass' : 'wall_sage']; };
+// ---------- förråd och takt ----------
+const ab = (k) => S.abil[k] | 0;
+export function caps() {
+  const c = { honey: 0, pollen: 0, wax: 0, bees: 0 };
+  for (const cell of Object.values(S.cells)) { if (cell.b < BUILD_TIME) continue; const d = CELLS[cell.k].cap; if (!d) continue; const m = lvlMul(cell.lvl); for (const k in d) c[k] += d[k] * m; }
+  const sm = (1 + 0.15 * ab('store')) * (owns('bigstore') ? 2 : 1);
+  c.honey = Math.round(c.honey * sm); c.pollen = Math.round(c.pollen * sm); c.wax = Math.round((c.wax + 30) * sm);
+  c.bees = Math.round(c.bees + 4 * ab('swarm') + (owns('starter') ? 5 : 0) + (owns('tree') ? 20 : 0));
+  return c;
+}
+export const zoneOpen = (id) => { const z = ZONES.find((x) => x.id === id); return !!z && (S.year >= z.year || owns('tree') || (z.key && owns(z.key))); };
+export const season = () => Math.max(0, Math.min(2, Math.floor(S.yt / (DAYS_PER * DAY_S))));
+export const dayOfSeason = () => Math.min(DAYS_PER, Math.floor((S.yt % (DAYS_PER * DAY_S)) / DAY_S) + 1);
+export const yearEnd = () => S.yt >= YEAR_DAYS * DAY_S - 0.01;
+export const blooming = (p) => PATCHES[p].bloom.includes(season());
+// dagens blomma: samma för alla, byts varje kalenderdag, ger dubbel nektar
+export function dailyFlower(date = today()) {
+  const list = ZONES.filter((z) => zoneOpen(z.id)).flatMap((z) => z.patches.map((p) => p.id));
+  let h = 7; for (const ch of date) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return list[h % list.length];
+}
+export const tripTime = (id) => PATCHES[id].t / (1 + 0.12 * ab('wings')) / (1 + 0.08 * typeCount('KG'));
+export function load(id) {
+  const p = PATCHES[id], dbl = id === dailyFlower() ? 2 : 1;
+  return { n: p.n * (1 + 0.15 * ab('baskets')) * (owns('tree') ? 2 : 1) * dbl, p: p.p * (1 + 0.3 * ab('pollen')) };
+}
+export const out = () => Object.values(S.assign).reduce((a, b) => a + (b | 0), 0);
+export const home = () => Math.max(0, S.bees - out());
+export function assign(id, d) {
+  const p = PATCHES[id]; if (!p || !zoneOpen(p.zone) || !blooming(id)) return 0;
+  const cur = S.assign[id] | 0, n = Math.max(0, Math.min(p.slots, cur + d, cur + home()));
+  if (n === cur) return 0;
+  if (cur === 0 && n > 0) S.trips[id] = 0;
+  S.assign[id] = n; if (!n) { delete S.assign[id]; delete S.trips[id]; }
+  persist(); return n - cur;
+}
+// «Skicka alla»: fyller de blommande ängarna, dagens blomma och mest nektar per sekund först
+export function sendAll() {
+  const list = Object.keys(PATCHES).filter((id) => zoneOpen(PATCHES[id].zone) && blooming(id)).sort((a, b) => { const la = load(a), lb = load(b); return lb.n / tripTime(b) - la.n / tripTime(a); });
+  let n = 0; for (const id of list) { if (!home()) break; n += assign(id, home()); }
+  return n;
+}
+export const winterNeed = () => {
+  const pr = Math.min(0.3, 0.06 * typeCount('PR'));
+  return Math.round(winterGoal(S.year) * (1 - pr) * Math.pow(0.9, ab('warm')));
+};
+export const goalFrac = () => Math.min(1, S.res.honey / winterNeed());
 
-// ---------- händelsen ----------
-export const eventOn = () => { const t = today(); return t >= EVENT.from && t <= EVENT.to; };
-export const eventGiftReady = () => eventOn() && S.ev.gift !== today();
-export function takeEventGift() { if (!eventGiftReady()) return 0; S.ev.gift = today(); S.pay += 40; persist(); return 40; }
+// ---------- simuleringen ----------
+// ev: tar emot händelser ({ t:'trip', id, honey, pollen }, { t:'bee' }, { t:'wax' }, { t:'built', k }, { t:'season', s }, { t:'full' }, { t:'wilt', id, n })
+export function step(dt, ev = null, mul = 1) {
+  if (!(dt > 0)) return;
+  const C = caps();
+  // kalendern stannar på höstens sista dag
+  const s0 = season();
+  S.yt = Math.min(YEAR_DAYS * DAY_S - 0.001, S.yt + dt);
+  const s1 = season();
+  if (s1 !== s0) {
+    // blommor som slutat blomma: bina kommer hem
+    for (const id of Object.keys(S.assign)) if (!blooming(id)) { const n = S.assign[id]; delete S.assign[id]; delete S.trips[id]; ev?.({ t: 'wilt', id, n }); }
+    ev?.({ t: 'season', s: s1 });
+  }
+  // flygturerna
+  for (const id of Object.keys(S.assign)) {
+    const a = S.assign[id] | 0; if (!a) continue;
+    const T = tripTime(id);
+    S.trips[id] = (S.trips[id] || 0) + dt;
+    while (S.trips[id] >= T) {
+      S.trips[id] -= T;
+      const l = load(id), wasFull = S.res.honey >= C.honey;
+      const h = Math.max(0, Math.min(a * l.n * mul, C.honey - S.res.honey)), p = Math.max(0, Math.min(a * l.p * mul, C.pollen - S.res.pollen));
+      S.res.honey += h; S.res.pollen += p; S.total.honey += h;
+      ev?.({ t: 'trip', id, honey: h, pollen: p, a });
+      if (!wasFull && S.res.honey >= C.honey) ev?.({ t: 'full' });
+    }
+  }
+  // barnkammaren
+  const brood = typeCount('BA');
+  if (brood > 0 && S.bees < C.bees) {
+    S.broodT = Math.min(1, S.broodT + dt * brood * (1 + 0.25 * ab('brood')) / CELLS.BA.brood);
+    if (S.broodT >= 1 && S.res.pollen >= BROOD_COST.pollen && S.res.honey >= BROOD_COST.honey) {
+      S.broodT -= 1; S.res.pollen -= BROOD_COST.pollen; S.res.honey -= BROOD_COST.honey; S.bees++; S.total.bees++; ev?.({ t: 'bee' });
+    }
+  }
+  // vaxverkstäderna
+  const vax = typeCount('VA');
+  if (vax > 0 && S.waxOn && S.res.wax < C.wax) {
+    S.waxT = Math.min(1, S.waxT + dt * vax * (1 + 0.25 * ab('wax')) / CELLS.VA.wax);
+    if (S.waxT >= 1 && S.res.honey >= WAX_COST) { S.waxT -= 1; S.res.honey -= WAX_COST; S.res.wax += 1; ev?.({ t: 'wax' }); }
+  }
+  // celler som byggs ut
+  for (const c of Object.values(S.cells)) if (c.b < BUILD_TIME) { c.b += dt; if (c.b >= BUILD_TIME) { c.b = BUILD_TIME; ev?.({ t: 'built', k: c.k }); } }
+  S.last = Date.now();
+}
+// tiden borta: högst 8 timmar (Stort honungsförråd: dubbelt så mycket samlat). → vad som hände
+export function catchUp(now = Date.now()) {
+  const away = Math.max(0, Math.min(8 * 3600, (now - (S.last || now)) / 1000));
+  if (away < 30) { S.last = now; return null; }
+  const before = { honey: S.res.honey, pollen: S.res.pollen, wax: S.res.wax, bees: S.bees }, s0 = season();
+  let full = false;
+  const mul = owns('bigstore') ? 2 : 1;
+  for (let t = 0; t < away; t += 2) step(Math.min(2, away - t), (e) => { if (e.t === 'full') full = true; }, mul);
+  S.last = now; persist();
+  return { away, honey: Math.round(S.res.honey - before.honey), pollen: Math.round(S.res.pollen - before.pollen), wax: Math.round(S.res.wax - before.wax), bees: S.bees - before.bees, full: full || S.res.honey >= caps().honey - 1, season: season() !== s0 };
+}
+// när nästa notis om fullt förråd borde komma (ms från nu), eller null
+export function fullIn() {
+  const C = caps(); let rate = 0;
+  for (const id of Object.keys(S.assign)) rate += (S.assign[id] | 0) * load(id).n / tripTime(id);
+  rate -= typeCount('VA') && S.waxOn ? typeCount('VA') * WAX_COST / CELLS.VA.wax : 0;
+  if (rate <= 0.01 || S.res.honey >= C.honey * 0.9) return null;
+  return ((C.honey * 0.95 - S.res.honey) / rate) * 1000;
+}
 
-// ---------- dagens uppdrag ----------
-function pickMissions(day) {
-  let h = 0; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const pool = Object.keys(MISSIONS).filter((k) => (k !== 'lake' || lakeOpen()) && (k !== 'call' || S.night >= 3));
-  const out = [];
-  if (eventOn() && lakeOpen()) out.push('lake');
-  while (out.length < 3 && pool.length) { h = (h * 1103515245 + 12345) >>> 0; const k = pool[h % pool.length]; if (!out.includes(k)) out.push(k); pool.splice(pool.indexOf(k), 1); }
-  return out.map((k) => ({ k, n: MISSIONS[k].n, got: 0, claimed: false }));
+// ---------- vintern ----------
+export const canWinter = () => season() === 2 && (S.res.honey >= winterNeed() || yearEnd());
+// → { ok, need, left, zone (ny zon), choice: [förmåga, förmåga] }
+export function winter() {
+  const need = winterNeed(), ok = S.res.honey >= need;
+  const r = { ok, need, year: S.year };
+  if (ok) {
+    S.res.honey -= need; S.wins++; S.year++;
+    const z = ZONES.find((x) => x.year === S.year);
+    if (z) r.zone = z.id;
+    const keys = Object.keys(ABILITIES), a = keys[(S.year * 7 + S.wins * 3) % keys.length];
+    let b = keys[(S.year * 5 + S.wins * 11 + 3) % keys.length]; if (b === a) b = keys[(keys.indexOf(a) + 1) % keys.length];
+    S.abilChoice = [a, b]; r.choice = [a, b];
+  } else {
+    S.misses++; S.res.honey = 0; r.lost = S.bees - Math.max(4, Math.floor(S.bees * 0.7)); S.bees -= r.lost;
+  }
+  S.yt = 0; S.assign = {}; S.trips = {};
+  persist();
+  return r;
 }
-export function missions() {
-  const t = today();
-  if (S.mis.day !== t) { S.mis = { day: t, list: pickMissions(t), bonus: false }; persist(); }
-  return S.mis;
-}
-// en händelse i spelet: k = refuse|keys|perfect|lake|call|daily|knock|nights → lista över uppdrag som just blev klara
-export function missionEvent(k, add = 1) {
-  const m = missions(), done = [];
-  for (const x of m.list) if (x.k === k && x.got < x.n) { x.got = Math.min(x.n, x.got + add); if (x.got >= x.n) done.push(x); }
-  if (done.length) persist();
-  return done;
-}
-export function claimMission(i) {
-  const m = missions(), x = m.list[i];
-  if (!x || x.claimed || x.got < x.n) return 0;
-  x.claimed = true; let pay = MISSION_PAY;
-  if (!m.bonus && m.list.every((y) => y.claimed)) { m.bonus = true; pay += MISSION_BONUS; }
-  S.pay += pay; persist();
-  return pay;
-}
-export const missionsReady = () => missions().list.some((x) => x.got >= x.n && !x.claimed);
+export function chooseAbility(k) { if (!S.abilChoice?.includes(k)) return false; S.abil[k] = (S.abil[k] | 0) + 1; S.abilChoice = null; persist(); return true; }
+
+// kupan som kort text till servern (kompisarna ritar den): "q r typ nivå;…"
+export const hiveCode = () => Object.entries(S.cells).filter(([, c]) => c.b >= BUILD_TIME).map(([k, c]) => `${k.replace(',', '')}${c.k}${c.lvl}`).join('');

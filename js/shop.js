@@ -3,7 +3,8 @@
 // Engångsköpen går att återställa; kassapåsarna är förbrukningsköp och bokförs per transaktions-id, så att samma
 // köp aldrig ger kassa två gånger. Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
 import { known } from './font.js';
-import { kop, persistKop, grantProduct, PRODUCTS } from './state.js';
+import { kop, persistKop, grantProduct } from './state.js';
+import { PRODUCTS } from './data.js';
 
 const PFX = 'io.eightbitcat.combhollowhive.';
 const consumable = (k) => !PRODUCTS[k]?.once;

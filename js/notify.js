@@ -1,13 +1,14 @@
 // Notiserna (grundreglerna: lokala påminnelser + push från vår egen server combhollow.8bitcat.io).
-// - Lokalt, schemalagt när appen går i bakgrunden: «klockan i receptionen ringer» nästa dag vid den tid man brukar spela
-//   (texterna roterar), en räddning för sviten på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag,
-//   aldrig 21–08, och ingenting efter 14 dagar utan appen.
-// - Frågan ställs efter första klarade natten: först spelets egen ruta (screens.js «notis»), sedan Apples.
-// - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din vän klarade natt 9».
+// - Lokalt, schemalagt när appen går i bakgrunden:
+//   «Bina är hemma med full last» när förrådet blir fullt, «Dagens blomma» nästa morgon kl. 9 (dubbel nektar),
+//   en räddning för sviten på kvällen, och en sista efter 3 och 7 dagar. Högst 2 per dag, aldrig 21–08,
+//   och ingenting efter 14 dagar utan appen.
+// - Frågan ställs när guiden är klar: först spelets egen ruta (screens.js «notis»), sedan Apples.
+// - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «X skickade dig ett svärmbi».
 import { L, LANG } from './i18n.js';
-import { S, streakNow, today, lakeOpen } from './state.js';
+import { S, streakNow, today, addDays, fullIn, dailyFlower, nick, level } from './state.js';
+import { PATCHES, LEVELS } from './data.js';
 import { vanner } from './vanner.js';
-import { nick } from './state.js';
 
 const KEY = 'combhollow.notis';
 const plugins = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins || {} : {}; } catch { return {}; } };
@@ -15,40 +16,34 @@ const TESTN = (() => { try { return new URLSearchParams(location.search).has('te
 const LN = () => plugins().LocalNotifications || (TESTN ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null);
 const PN = () => plugins().PushNotifications || null;
 const DAY = 864e5;
-const IDS = { knock: 401, streak: 402, back3: 403, back7: 404 };
+const IDS = { full: 401, flower: 402, streak: 403, back3: 404, back7: 405 };
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 function read() { try { return { asked: false, token: '', hour: 18, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { asked: false, token: '', hour: 18 }; } }
 const N = read();
 const persistN = () => { try { localStorage.setItem(KEY, JSON.stringify(N)); } catch { /* ok */ } };
 
-export const KNOCKS = [
-  ['The bell at the desk is ringing. Someone is waiting.', 'Klockan i receptionen ringer. Någon står och väntar.'],
-  ['The fog is in. Tonight\'s guests are on their way.', 'Dimman har kommit. Nattens gäster är på väg.'],
-  ['Room 6 called again. Nobody answered.', 'Rum 6 ringde igen. Ingen svarade.'],
-  ['A new rule has been added to the sheet.', 'En ny regel har lagts till på bladet.'],
-  ['Today\'s guest is waiting at Combhollow Hive. Will you let them in?', 'Dagens gäst väntar på Combhollow Hive. Släpper du in hen?'],
-  ['Someone is standing in the rain outside reception.', 'Någon står i regnet utanför receptionen.'],
-  ['The night porter is needed. The lamp is charged.', 'Nattportiern behövs. Lampan är laddad.'],
-  ['Wet footprints lead up to the desk.', 'Våta fotspår leder fram till disken.'],
-  ['The keys are rattling on the board. Your shift is starting.', 'Nycklarna skramlar på tavlan. Ditt skift börjar.'],
-  ['Mrs Vale left a note: «Don\'t be late tonight.»', 'Fru Vale lämnade en lapp: «Kom inte för sent i kväll.»'],
-  ['The lake is very calm tonight. Too calm.', 'Sjön är väldigt lugn i kväll. För lugn.'],
-  ['Something is knocking in the hallway. Come back and check.', 'Något knackar i korridoren. Kom tillbaka och kolla.'],
+export const BACK = [
+  ['The bees are buzzing at the entrance. They miss their queen.', 'Bina surrar vid ingången. De saknar sin drottning.'],
+  ['The meadow is in bloom. Your workers are waiting for orders.', 'Ängen blommar. Dina arbetsbin väntar på order.'],
+  ['Winter is coming to the apple tree. Is there honey enough?', 'Vintern närmar sig äppelträdet. Räcker honungen?'],
 ];
 function allowed(ms) { const d = new Date(ms); if (d.getHours() >= 21) { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if (d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); }
 const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + daysAhead); d.setHours(h, m, 0, 0); return d.getTime(); };
 
 // alla notiser som borde ligga i kö just nu: [{ id, prio, t, body }]
 export function plan(now = Date.now()) {
-  const out = [], solved = !!S.daily[today()], sn = streakNow(), h = Math.min(20, Math.max(9, N.hour | 0));
-  const dayNo = Math.floor(now / DAY);
-  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(solved ? 1 : 0, 20, 15), body: L(['Your {0}-day streak ends tonight. Today\'s guest is enough.', 'Din svit på {0} dagar går ut i kväll. Dagens gäst räcker.'], sn) });
-  out.push({ id: IDS.knock, prio: 1, t: at(1, h, 5), body: L(KNOCKS[(dayNo + 1) % KNOCKS.length]) });
-  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: L(KNOCKS[(dayNo + 3) % KNOCKS.length]) });
-  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: lakeOpen() && !S.done[29] ? L(['The Lake Wing is open! New guests are waiting on the ice.', 'Sjöflygeln har öppnat! Nya gäster väntar på isen.']) : L(['Combhollow Hive has kept your lamp charged. The guests keep coming.', 'Combhollow Hive har hållit din lampa laddad. Gästerna fortsätter komma.']) });
-  for (const n of out) { n.t = allowed(n.t); n.title = 'Combhollow Hive Motel'; }
+  const out = [], sn = streakNow(), h = Math.min(20, Math.max(9, N.hour | 0)), played = S.days.includes(today());
+  const f = fullIn();
+  if (f != null && f > 10 * 60e3) out.push({ id: IDS.full, prio: 0, t: now + f, body: L(['The bees are home with full loads. The honey store is almost full!', 'Bina är hemma med full last. Honungsförrådet är nästan fullt!']) });
+  const fl = PATCHES[dailyFlower(addDays(today(), 1))];
+  if (fl) out.push({ id: IDS.flower, prio: 1, t: at(1, 9, 0), body: L(['The {0} is blooming today – double nectar for your bees.', '{0} blommar i dag – dubbel nektar åt dina bin.'], L(fl.name)) });
+  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(played ? 1 : 0, 20, 15), body: L(['Your {0}-day streak ends tonight. A quick visit to the hive is enough.', 'Din svit på {0} dagar går ut i kväll. Ett kort besök i kupan räcker.'], sn) });
+  const day = Math.floor(now / DAY);
+  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: L(BACK[day % BACK.length]) });
+  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: L(['Your hive ({0}) has kept collecting. Come and see how much honey there is!', 'Din kupa ({0}) har samlat hela tiden. Kom och se hur mycket honung det blev!'], L(LEVELS[level()].name)) });
+  for (const n of out) { n.t = allowed(n.t); n.title = 'Combhollow Hive'; }
   const perDay = new Map(), keep = [];
-  for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 1) { perDay.set(d, k + 1); keep.push(n); } }
+  for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 2) { perDay.set(d, k + 1); keep.push(n); } }
   return keep.filter((n) => n.t > now && n.t < now + 14 * DAY).sort((a, b) => a.t - b.t);
 }
 async function granted() { const ln = LN(); if (!ln) return false; try { return (await ln.checkPermissions())?.display === 'granted'; } catch { return false; } }
@@ -58,12 +53,12 @@ async function schedule() {
   try {
     await clearLocal();
     const list = plan();
-    if (list.length) await ln.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: { djup: 'dagens' }, schedule: { at: new Date(n.t), allowWhileIdle: true } })) });
+    if (list.length) await ln.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: { djup: 'kupa' }, schedule: { at: new Date(n.t), allowWhileIdle: true } })) });
   } catch (e) { console.warn('notiser:', e?.message || e); }
 }
 // servern får veta att vi finns (och pushkoden om lov getts); anropas vid start och när appen kommer fram
 export function tellServer() {
-  try { vanner.reg({ namn: nick(), sprak: LANG, rang: S.night, streak: streakNow(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
+  try { vanner.reg({ namn: nick(), sprak: LANG, rang: S.year * 100 + level(), streak: streakNow(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
 }
 async function registerPush() {
   const pn = PN(); if (!pn) return;
@@ -89,10 +84,10 @@ export function setNotis(on) {
 export function startNotify(onOpen) {
   const ln = LN(), pn = PN();
   N.hour = new Date().getHours(); persistN();
-  if (ln?.addListener) ln.addListener('localNotificationActionPerformed', () => { st8('notis_oppnad'); onOpen?.('dagens'); });
+  if (ln?.addListener) ln.addListener('localNotificationActionPerformed', () => { st8('notis_oppnad'); onOpen?.('kupa'); });
   if (pn?.addListener) {
     pn.addListener('registration', (tok) => { if (tok?.value) { N.token = tok.value; persistN(); tellServer(); } });
-    pn.addListener('pushNotificationActionPerformed', (a) => { st8('notis_oppnad'); onOpen?.(a?.notification?.data?.djup || 'dagens'); });
+    pn.addListener('pushNotificationActionPerformed', (a) => { st8('notis_oppnad'); onOpen?.(a?.notification?.data?.djup || 'kupa'); });
     if (N.asked && N.on !== false) registerPush();
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) schedule(); else { clearLocal(); tellServer(); } });

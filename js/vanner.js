@@ -10,10 +10,12 @@
 //                                    token: null = notiserna avstängda.
 //   await vanner.laggTill(kod)       → { ok:true, vanner } | { ok:false, fel:'kod'|'egen'|'full'|'id'|'nat' }
 //   await vanner.taBort(kod)         → { ok }
-//   await vanner.lista(dag?)         → { kod, vanner:[{ kod, namn, rang, streak, idag, inne }], t, cachad } | null
+//   await vanner.lista(dag?)         → { kod, vanner:[{ kod, namn, rang, streak, kupa }], gavor, t, cachad } | null
 //                                    (utan nät: senast hämtade listan med cachad:true, eller null om ingen finns)
 //   vanner.cachad()                  samma lista direkt ur localStorage, utan nätanrop (eller null)
-//   await vanner.rapportera({ dag, stjarnor, tips, ledtradar, streak, rang }) → { ok }
+//   await vanner.rapportera({ dag, streak, rang, kupa }) → { ok }   (kupa = kupans celler som kort text, se state.hiveCode)
+//   await vanner.svarm(kod)          skickar ett svärmbi (en gång per vän och dag) → { ok } | { ok:false, fel }
+//   await vanner.taSvarm()           tar emot svärmbina som väntar → { ok, n }
 //                                    (utan nät sparas resultatet och skickas vid nästa reg())
 //   vanner.delaLank()                https://combhollow.8bitcat.io/v/<kod>, eller null utan kod
 //   vanner.kodUrLank(text)           sex siffror ur «combhollow://v/123456», en https-länk eller inskriven text, annars null
@@ -56,7 +58,7 @@ async function anrop(metod, vag, body) {
 }
 
 function sparaLista(j) {
-  const l = { kod: j.kod || vanner.kod(), vanner: Array.isArray(j.vanner) ? j.vanner : [], t: Date.now() };
+  const l = { kod: j.kod || vanner.kod(), vanner: Array.isArray(j.vanner) ? j.vanner : [], gavor: +j.gavor || 0, t: Date.now() };
   skriv('vanner', JSON.stringify(l));
   return l;
 }
@@ -137,14 +139,15 @@ export const vanner = {
   },
   cachad() {
     const c = lasJson('vanner');
-    return c && Array.isArray(c.vanner) ? { kod: c.kod || this.kod(), vanner: c.vanner, t: c.t || 0, cachad: true } : null;
+    return c && Array.isArray(c.vanner) ? { kod: c.kod || this.kod(), vanner: c.vanner, gavor: 0, t: c.t || 0, cachad: true } : null;
   },
 
   async rapportera(r) {
     try {
-      const v = { dag: String(r?.dag || idagLokalt()), stjarnor: +r?.stjarnor || 0, tips: +r?.tips || 0, ledtradar: +r?.ledtradar || 0 };
+      const v = { dag: String(r?.dag || idagLokalt()) };
       if (r?.streak != null) v.streak = r.streak;
-      if (r?.rang != null) v.rang = r.rang;
+      if (r?.rang != null) v.rang = +r.rang || 0;
+      if (r?.kupa != null) v.kupa = String(r.kupa).slice(0, 400);
       let j = await anrop('POST', '/dag', { id: this.id(), ...v });
       if (j && j.fel === 'id' && (await this.reg())) j = await anrop('POST', '/dag', { id: this.id(), ...v });
       if (!j) { skriv('vantar', JSON.stringify(v)); return { ok: false, fel: 'nat' }; }
@@ -152,6 +155,21 @@ export const vanner = {
       if (v0 && v0.dag <= v.dag) ta('vantar');
       return j.ok ? { ok: true } : { ok: false, fel: String(j.fel || 'dag') };
     } catch { return { ok: false, fel: 'nat' }; }
+  },
+
+  async svarm(kod) {
+    try {
+      kod = siffror(kod);
+      const j = await anrop('POST', '/svarm', { id: this.id(), kod });
+      if (!j) return { ok: false, fel: 'nat' };
+      return j.ok ? { ok: true } : { ok: false, fel: String(j.fel || 'kod') };
+    } catch { return { ok: false, fel: 'nat' }; }
+  },
+  async taSvarm() {
+    try {
+      const j = await anrop('POST', '/svarm/ta', { id: this.id() });
+      return j && j.ok ? { ok: true, n: Math.max(0, Math.min(20, +j.n || 0)) } : { ok: false, n: 0 };
+    } catch { return { ok: false, n: 0 }; }
   },
 
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },

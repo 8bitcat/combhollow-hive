@@ -1,4 +1,4 @@
-// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/hm_kedja.sh).
+// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/ch_kedja.sh).
 // Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
 const KEY = 'combhollow.ljud';
 const S = (() => { try { return { music: true, sfx: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true }; } })();
@@ -7,8 +7,8 @@ export const soundOn = () => S.sfx, musicOn = () => S.music;
 
 let ac = null, master = null, musicGain = null, ambGain = null;
 const bufs = new Map(), missing = new Set();
-const SFX = ['klick', 'oppna', 'stang', 'sida', 'fel', 'klocka', 'nyckel', 'fullt', 'lampa', 'dropp', 'telefon', 'lur', 'kamera', 'knack', 'knack_snabb', 'flimmer', 'morker', 'avslojad', 'viskning', 'steg', 'dorr', 'las', 'lugn', 'gryning', 'mynt', 'kop', 'gava', 'streak', 'rost_lag', 'rost_mellan', 'rost_fel', 'amb_natt', 'amb_korridor', 'amb_gryning', 'is_knak', 'hittat', 'uppdrag'];
-const MUSIC = ['radio', 'meny', 'gryning'];
+const SFX = ['klick', 'oppna', 'stang', 'fel', 'bygg', 'dropp', 'bi_ut', 'bi_hem', 'nytt_bi', 'fullt', 'blomma', 'uppgradera', 'las_upp', 'kop', 'gava', 'streak', 'dag', 'sasong', 'vinter_klar', 'vinter_miss', 'storm', 'amb_surr', 'amb_ang', 'amb_vinter'];
+const MUSIC = ['var', 'sommar', 'host', 'vinter'];
 
 function ctxOk() {
   if (!ac) {
@@ -37,15 +37,13 @@ export function preload() { if (!ctxOk()) return; for (const n of SFX) loadBuf(`
 
 // reservljud: korta synttoner. [vågform, frekvenser, längd per ton, styrka]
 const SYN = {
-  is_knak: ['sawtooth', [70, 50], 0.12, 0.12], hittat: ['sine', [1046, 1318, 1568], 0.09, 0.08], uppdrag: ['triangle', [523, 784], 0.07, 0.09],
-  klick: ['square', [900], 0.03, 0.05], oppna: ['triangle', [330, 440], 0.05, 0.08], stang: ['triangle', [440, 330], 0.05, 0.08], sida: ['triangle', [600, 500], 0.03, 0.05],
-  fel: ['square', [140], 0.12, 0.08], klocka: ['sine', [1568, 0, 1568], 0.25, 0.12], nyckel: ['triangle', [1320, 1760, 1480], 0.05, 0.07], fullt: ['square', [180, 120], 0.06, 0.1],
-  lampa: ['square', [1200], 0.02, 0.05], dropp: ['sine', [1400, 900], 0.03, 0.05], telefon: ['square', [880, 990, 880, 990, 880, 990, 880, 990], 0.05, 0.06], lur: ['square', [300], 0.03, 0.08],
-  kamera: ['sawtooth', [70, 90], 0.08, 0.05], knack: ['square', [90, 0, 90, 0, 90], 0.09, 0.14], knack_snabb: ['square', [100, 0, 100, 0, 100, 0, 100], 0.05, 0.12], flimmer: ['sawtooth', [60, 0, 60, 60], 0.05, 0.05],
-  morker: ['sawtooth', [80, 60, 40], 0.4, 0.09], avslojad: ['sawtooth', [466, 440, 233], 0.12, 0.08], viskning: ['sine', [300, 280], 0.2, 0.03], steg: ['square', [120, 0, 100], 0.06, 0.05],
-  dorr: ['sawtooth', [200, 240, 180], 0.15, 0.04], las: ['square', [400, 200], 0.03, 0.1], lugn: ['sine', [659, 784], 0.12, 0.08], gryning: ['triangle', [523, 659, 784, 1047], 0.14, 0.1],
-  mynt: ['triangle', [1568, 2093], 0.05, 0.07], kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.1], streak: ['sawtooth', [220, 330, 494], 0.09, 0.07],
-  rost_lag: ['square', [150, 130, 160], 0.05, 0.05], rost_mellan: ['square', [260, 300, 240], 0.05, 0.05], rost_fel: ['sawtooth', [180, 120, 200], 0.06, 0.05],
+  klick: ['square', [900], 0.03, 0.05], oppna: ['triangle', [330, 440], 0.05, 0.08], stang: ['triangle', [440, 330], 0.05, 0.08],
+  fel: ['square', [140], 0.12, 0.08], bygg: ['triangle', [392, 523, 659], 0.06, 0.09], dropp: ['sine', [1400, 900], 0.03, 0.06],
+  bi_ut: ['sawtooth', [220, 240], 0.05, 0.03], bi_hem: ['sawtooth', [240, 220], 0.05, 0.03], nytt_bi: ['triangle', [784, 988], 0.06, 0.07],
+  fullt: ['square', [180, 120], 0.06, 0.08], blomma: ['sine', [659, 880], 0.07, 0.07], uppgradera: ['triangle', [523, 659, 784, 1047], 0.07, 0.09],
+  las_upp: ['triangle', [523, 784, 1047, 1319], 0.09, 0.1], kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.1],
+  streak: ['triangle', [440, 554, 659], 0.09, 0.08], dag: ['sine', [784], 0.1, 0.05], sasong: ['triangle', [523, 659, 784], 0.12, 0.08],
+  vinter_klar: ['triangle', [523, 659, 784, 1047, 1319], 0.12, 0.1], vinter_miss: ['sine', [440, 392, 330], 0.2, 0.08], storm: ['sawtooth', [70, 60, 50], 0.3, 0.05],
 };
 function synth(name, vol) {
   const d = SYN[name]; if (!d) return;
@@ -100,17 +98,6 @@ async function setLoop(kind, name, path) {
   g.gain.setTargetAtTime(on ? L.vol : 0, ac.currentTime + 0.6, 0.5);
 }
 export const music = (name) => setLoop('music', name, `audio/music/${name}.m4a`);
-// receptionens radio: motellmelodin genom ett bandpassfilter (låter som en dålig radio), lägre volym
-let radioOn = false, band = null;
-export function radio(on) {
-  radioOn = !!on;
-  if (!ctxOk()) return;
-  if (!band) { band = ac.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 1400; band.Q.value = 0.9; band.connect(ac.destination); }
-  try { musicGain.disconnect(); } catch { /* ok */ }
-  musicGain.connect(radioOn ? band : ac.destination);
-  loops.music.vol = radioOn ? 0.22 : 0.34;
-  if (radioOn) music('radio');
-}
 export const ambience = (name) => setLoop('amb', name, `audio/sfx/${name}.m4a`);
 export function setMusic(on) { S.music = !!on; persist(); if (ac) musicGain.gain.setTargetAtTime(on && loops.music.src ? loops.music.vol : 0, ac.currentTime, 0.2); }
 export function setSfx(on) { S.sfx = !!on; persist(); if (ac) ambGain.gain.setTargetAtTime(on && loops.amb.src ? loops.amb.vol : 0, ac.currentTime, 0.2); }
