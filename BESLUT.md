@@ -14,3 +14,4 @@
 - 2026-12-15 G1: köpet skickas som `kop`, `kop_<produkt>` och `kop_dag<N>` (stats8 tar bara händelsenamn; priset följer produkten).
 - 2026-12-15 Skärmbilder: alla 15 språk × iPhone 6,9", 6,5" och iPad 13" (bygget har UIDeviceFamily 1,2), sex bilder ur riktigt spel år 2 (kupan, ängen, bygga, vintermålet, vänner, butiken).
 - 2026-12-15 Startskärmens bakgrund #3a2414 (mallen hade Hollowmeres mörka färg).
+- 2026-12-15 Game Center-rättigheten borttagen ur App.entitlements (profilen saknar den och 1.0 har inget Game Center; bygge 1 stoppade i paketera.sh).
