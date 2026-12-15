@@ -1,3 +1,4 @@
+// (Combhollow Hive: Codemagic-delen borttagen, vi bygger hemma.)
 // Förbereder en ny iOS-app så långt det går utan klick (Carl 2026-11-25: "automatisera hela skapandet av app id
 // profiles osv"). Kan köras om hur många gånger som helst – det som redan finns lämnas.
 //   node app/tools/ny-app.mjs --bundle io.eightbitcat.mobilfabriken --namn "Smartphone Empire" [--repo <git-url>]
@@ -18,7 +19,7 @@ import { fileURLToPath } from 'url';
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
-const BUNDLE = opt('bundle'), NAMN = opt('namn'), REPO = opt('repo', 'https://github.com/8bitcat/mobilfabriken.git');
+const BUNDLE = opt('bundle'), NAMN = opt('namn');
 if (!BUNDLE || !NAMN) { console.log('använd: --bundle <id> --namn "<namn>" [--repo <git-url>]'); process.exit(1); }
 
 // ---------- App Store Connect ----------
@@ -32,8 +33,7 @@ async function asc(method, p, body) {
 }
 let bid = (await asc('GET', `/v1/bundleIds?filter[identifier]=${BUNDLE}`)).data.find((d) => d.attributes.identifier === BUNDLE);
 if (bid) console.log(`✓ App ID finns: ${BUNDLE} (${bid.id})`);
-else { bid = (await asc('POST', '/v1/bundleIds', { data: { type: 'bundleIds', attributes: { identifier: BUNDLE, name: NAMN, platform: 'UNIVERSAL' } } })).data; console.log(`+ App ID skapat: ${BUNDLE} (${bid.id})`); }
-
+else { bid = (await asc('POST', '/v1/bundleIds', { data: { type: 'bundleIds', attributes: { identifier: BUNDLE, name: NAMN.replace(/[^A-Za-z0-9 ]/g, ''), platform: 'UNIVERSAL' } } })).data; console.log(`+ App ID skapat: ${BUNDLE} (${bid.id})`); }
 
 // ---------- appen i App Store Connect + App Privacy ----------
 // New App och App Privacy saknar officiellt API: de görs med Carls Apple ID-session (app/tools/apple-webb.rb,
