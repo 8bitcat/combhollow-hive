@@ -1,62 +1,62 @@
-# Combhollow Hive Motel: Night Desk – App Store-texter (svenska)
+# Combhollow Hive – App Store-texter (svenska)
 
 Läses av `node app/tools/asc-app.mjs info|version` (kodblocken under de feta rubrikerna).
 
 **Name**
 ```
-Combhollow Hive Motel: Night Desk
+Combhollow Hive
 ```
 
 **Subtitle**
 ```
-Mysig skräck med nattskift
+Bistad i ett ihåligt äppelträd
 ```
 
 **Promotional Text**
 ```
-Dimman rullar in från sjön och det ringer i klockan. Kolla legitimationen, bokningen och reglerna, och ge en nyckel – eller säg Fullt. Alla gäster är inte människor.
+Bygg en bistad i ett ihåligt äppelträd. Skicka arbetsbina till ängen, fyll honungsförråden och få kolonin genom vintern.
 ```
 
 **Description**
 ```
-Combhollow Hive Motel: Night Desk är ett kort skräckspel i pixelstil om ett regelstyrt nattskift i taget. Det är 1986, motellet ligger vid en dimmig sjö, och du är den nya nattportiern.
+Combhollow Hive är ett mysigt stadsbyggarspel i pixelgrafik, inuti ett ihåligt äppelträd. Bygg din bikoloni en vaxcell i taget, skicka ut arbetsbina på ängarna och fyll förråden innan vintern kommer.
 
-GRANSKA VARJE GÄST
-En gäst ringer på klockan. Titta på ansiktet, handen på disken och rocken. Jämför legitimationen med kvällens bokningsliggare. Räkna fingrarna. Stämmer fotot? Är kortet fortfarande giltigt?
+BYGG KAKAN
+Varje cell är en byggnad: honungsförråd, pollenlager, barnkammare som föder nya bin och vaxverkstäder som gör vax av honung till nästa cell. Planera kakan, förstärk cellerna och se kupan växa från några celler till en gyllene stad.
 
-FÖLJ REGLERNA
-Varje natt kommer en ny regel på motellets regelkort: alla har en skugga, riktiga ögon blinkar, inget droppar sjövatten, ingen får rum 6. Den som bryter mot en regel är inte människa.
+SKICKA UT ARBETARNA
+Sätt bina på maskrosor, äppelblom, klöver, lindar och ljung. Varje blomma blommar under sin egen årstid och ger sin egen blandning av nektar och pollen. Varje dag ger en blomma dubbel nektar.
 
-NYCKEL ELLER FULLT
-Ge nyckeln till en riktig gäst och tjäna din lön. Visa bort en gäst som inte är människa och se den smälta tillbaka i dimman. Släpper du in fel gäst börjar det knacka i korridoren – kom ihåg dörrarna och svara på knackningarna.
+KLARA VINTERN
+Vår, sommar, höst – och sedan vintermålet. Samla tillräckligt med honung så lär sig drottningen något nytt, en ny äng öppnar och nya celltyper dyker upp: propolisväggen, kungsgelén och ljunghonungsvalvet. Missar du målet börjar du en mindre vår. Inget går förlorat för gott.
 
-TÄNK PÅ LAMPAN
-Lampan lyser upp väggen bakom gästen, men batteriet är allt ljus du har. När det tar slut är natten förlorad.
+KUPAN JOBBAR MEDAN DU ÄR BORTA
+Bina fortsätter flyga när appen är stängd, upp till förrådens gräns. Kom tillbaka till fulla burkar – och en daglig gåva.
 
-RUM 6 RINGER
-Telefonen vid disken ringer från ett rum som ingen hyr. Svara, och pussla ihop vad som hände nattportiern före dig.
+VÄNNER
+Dela din sexsiffriga kupkod, titta på dina vänners kupor och skicka dem ett svärmbi med pollen en gång om dagen. Inget konto behövs.
 
-EN NY GÄST VARJE DAG
-Dagens gäst är samma för alla. Håll din svit vid liv, dela gästen utan att avslöja något – «Släppte du in honom?» – och se hur det gick för dina vänner med en enkel kompiskod. Inget konto behövs.
-
-SJÖFLYGELN
-Efter natt 7 öppnar den frusna Sjöflygeln: åtta svårare nätter, sex nya regler, ett register med 25 varelser att avslöja och borttappade saker att hitta i gryningen.
-
-Gratis: de sju första nätterna, Sjöflygelns första natt och dagens gäst, för alltid. Frivilliga engångsköp låser upp resten av gästboken (nätterna 8–20 och fem slut), portierns verktygslåda, en hemlig natt, Sjöflygeln och ett minnesskåp. Ingen reklam, inga prenumerationer. På 15 språk.
+Gratis att spela från början till slut. Frivilliga köp: en droppe nektar, en startsvärm, ett stort honungsförråd, nyckeln till Ljungheden och hela trädet. Ingen reklam, inga slumplådor. På 15 språk.
 
 Gjort av 8bitcat.
 ```
 
 **What's New**
 ```
-NU PÅ 15 SPRÅK
-Combhollow Hive talar nu svenska, engelska, tyska, franska, spanska, italienska, portugisiska, nederländska, norska, danska, finska, polska, turkiska, indonesiska och tjeckiska. Välj ditt under Inställningar → Språk.
-- Pixeltypsnittet har lärt sig alla accenter, från ß till ř
-- Sjöflygeln är öppen: åtta nya nätter vid den frusna sjön
-- Små rättningar
+Första versionen av Combhollow Hive.
 ```
 
 **Keywords**
 ```
-skräck,nattskift,motell,regler,pixel,pussel,läskig,kuslig,granska,papper,gäster,mysterium,dagens
+bi,bikupa,honung,stadsbyggare,koloni,idle,tycoon,äng,blommor,mysigt,pixel,drottning,årstider,bygga
+```
+
+**Support URL**
+```
+https://8bitcat.github.io/combhollow-hive/support.html
+```
+
+**Marketing URL**
+```
+https://8bitcat.github.io/combhollow-hive/
 ```

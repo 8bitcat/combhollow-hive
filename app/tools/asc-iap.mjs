@@ -1,6 +1,6 @@
 // Combhollow Hive köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // santa-surfer/app/tools/asc-iap.mjs. Priser i USD med USA som basland (Apple räknar om övriga länder), närmaste nivå
-// till kronpriserna i KONCEPT.md (49/29/19 kr). Alla länder utom Kina. Spelets sida: js/state.js (PRODUCTS) + js/shop.js.
+// till kronpriserna i KONCEPT.md (12/25/59/119/249 kr, BESLUT.md). Alla länder utom Kina. Spelets sida: js/state.js (PRODUCTS) + js/shop.js.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
 // (köpen följer med 1.0 i samma reviewSubmission: node app/tools/asc-app.mjs skicka).
 //   node app/tools/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6847474246';   // Combhollow Hive
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/storebilder.mjs iap)
-const REVIEW = 'Open the shop with the Shop button in the row of square buttons on the start screen (night 1 opens first on a new install, about 3 minutes; finishing or leaving it shows the start screen). The Full Guestbook: unlocks nights 8–20 and the five endings; without it the guestbook shows a padlock from night 8. The Porter\'s Toolbox: a UV lamp button (3 uses per night) in the tool column right of the papers during a night, a second camera on the wall and one breather per night (a door button that sends the current guest away without a decision). The Secret Night: bonus night 21, opened from the guestbook (button The Secret Night) after any ending has been reached. The Lake Wing (new in 1.1): the Lake Wing button on the start screen opens after night 7; Lake Wing night 1 is free and nights 2–8 need this purchase (without it they show a padlock in the guestbook under THE LAKE WING). Keepsake Cabinet (new in 1.1): adds the Gold bell and Red velvet wallpaper in Desk decor (shop button Decor, or the guestbook button Desk decor) and raises the chance to find a Lost & Found item at dawn. All five are one-time purchases. Equipment for your wages in the shop is bought with in-game wages only. Restore purchases is in the shop and in the settings.';
+const REVIEW = 'Open the shop with the Shop tab (third of the four tabs at the bottom of the hive screen). A drop of nectar (consumable): fills the honey stores right away; it is also offered in autumn when the honey is close to the winter goal. Starter swarm: +5 worker bees for good, a free wax workshop and 300 honey; offered once after the first won winter for 72 hours. Great honey store: doubles every store and what the bees collect while the app is closed. Key to the Heather Heath: opens the fourth meadow zone (Meadow tab, zone tab Heath) and the heather honey vault cell in the Build list right away instead of in year 4. The whole tree: all meadow zones, double nectar on every flight, a golden comb and 20 extra bees. All but the nectar are one-time purchases. No ads, no loot boxes. Restore purchases is in the shop and in the settings.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -48,20 +48,19 @@ async function call1(method, p, body) {
 async function alla(p) { const out = []; let next = p; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
-// ---------- köpen (1.0, 2026-12-14; innehållet som i js/state.js PRODUCTS). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
+// ---------- köpen (1.0, 2026-12-15; innehållet som i js/data.js PRODUCTS). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
 const PFX = 'io.eightbitcat.combhollowhive.';
 const PRODUKTER = [
-  { sku: PFX + 'guestbook', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
-    'en-US': ['The Full Guestbook', 'Nights 8–20 and all five endings'], sv: ['Hela gästboken', 'Nätterna 8–20 och alla fem slut'] } },
-  { sku: PFX + 'toolbox', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
-    'en-US': ["The Porter's Toolbox", 'UV lamp, a second camera and a breather'], sv: ['Portierns verktygslåda', 'UV-lampa, en extra kamera och ett andrum'] } },
-  { sku: PFX + 'secret', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['The Secret Night', "A bonus night: the owner's story, 1961"], sv: ['Hemliga natten', 'En bonusnatt: ägarens berättelse, 1961'] } },
-  // 1.1 (Sjöflygeln, 2026-12-14): samma prisnivåer som butiken redan har (29 kr / 19 kr). Gamla köpens priser ändras aldrig.
-  { sku: PFX + 'lakewing', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
-    'en-US': ['The Lake Wing', 'Lake Wing nights 2–8 and six new rules'], sv: ['Sjöflygeln', 'Sjöflygelns nätter 2–8 och sex nya regler'] } },
-  { sku: PFX + 'keepsake', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['Keepsake Cabinet', 'Gold bell, red velvet, more lost things'], sv: ['Minnesskåpet', 'Guldklocka, röd sammet, fler fynd'] } },
+  { sku: PFX + 'nectar', typ: 'CONSUMABLE', usd: 0.99, loc: {
+    'en-US': ['A drop of nectar', 'Fills your honey stores right now'], sv: ['En droppe nektar', 'Fyller honungsförrådet direkt'] } },
+  { sku: PFX + 'starter', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Starter swarm', '5 extra bees, a wax workshop, 300 honey'], sv: ['Startsvärm', '5 extra bin, vaxverkstad och 300 honung'] } },
+  { sku: PFX + 'bigstore', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
+    'en-US': ['Great honey store', 'Double stores and double away-collecting'], sv: ['Stort honungsförråd', 'Dubbla förråd och dubbel insamling borta'] } },
+  { sku: PFX + 'heath', typ: 'NON_CONSUMABLE', usd: 9.99, loc: {
+    'en-US': ['Key to the Heather Heath', 'Opens the heath and its honey vault now'], sv: ['Ljunghedens nyckel', 'Öppnar Ljungheden och dess valv direkt'] } },
+  { sku: PFX + 'tree', typ: 'NON_CONSUMABLE', usd: 19.99, loc: {
+    'en-US': ['The whole tree', 'All meadows, double nectar, 20 bees'], sv: ['Hela trädet', 'Alla ängar, dubbel nektar, 20 bin'] } },
 ];
 // 1.2: köpens namn och text på de övriga 13 språken ur tools/i18n/butik-<id>.json
 {

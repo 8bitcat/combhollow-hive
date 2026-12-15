@@ -1,0 +1,38 @@
+{
+ "store": {
+  "name": "Combhollow Hive",
+  "subtitle": "Bienenstadt im Apfelbaum",
+  "promo": "Baue eine Bienenstadt in einem hohlen Apfelbaum. Schick deine Arbeiterinnen auf die Wiese, fülle die Honiglager und bring das Volk durch den Winter.",
+  "description": "Combhollow Hive ist ein gemütlicher Pixelart-Städtebauer in einem hohlen Apfelbaum. Baue dein Bienenvolk Zelle für Zelle auf, schicke Arbeitsbienen auf die Wiesen und fülle die Lager, bevor der Winter kommt.\n\nBAUE DIE WABE\nJede Zelle ist ein Gebäude: Honiglager, Pollenlager, Brutkammern, die neue Bienen aufziehen, und Wachswerkstätten, die Honig in Wachs für die nächste Zelle verwandeln. Plane deine Wabe, verstärke die Zellen und sieh zu, wie aus ein paar Zellen eine goldene Stadt wird.\n\nSCHICKE DIE ARBEITERINNEN LOS\nSetze deine Bienen auf Löwenzahn, Apfelblüte, Klee, Linden und Heide. Jede Blume blüht in ihrer eigenen Jahreszeit und liefert ihre eigene Mischung aus Nektar und Pollen. An jedem Tag gibt eine Blume doppelten Nektar.\n\nÜBERSTEHE DEN WINTER\nFrühling, Sommer, Herbst – und dann das Winterziel. Lagere genug Honig, und die Königin lernt etwas Neues, eine neue Wiese öffnet sich und neue Zellarten erscheinen: die Propoliswand, Gelée royale und das Heidehonig-Gewölbe. Verfehlst du das Ziel, beginnst du einen kleineren Frühling. Nichts geht für immer verloren.\n\nDER STOCK ARBEITET, WÄHREND DU WEG BIST\nDeine Bienen fliegen weiter, auch wenn die App geschlossen ist, bis zur Grenze deiner Lager. Komm zurück zu vollen Töpfen – und einem Tagesgeschenk.\n\nFREUNDE\nTeile deinen sechsstelligen Stockcode, sieh dir die Stöcke deiner Freunde an und schicke ihnen einmal am Tag eine Schwarmbiene mit Pollen. Kein Konto nötig.\n\nVon Anfang bis Ende kostenlos spielbar. Optionale Käufe: ein Tropfen Nektar, ein Startschwarm, ein großes Honiglager, der Schlüssel zum Heideland und der ganze Baum. Keine Werbung, keine Lootboxen. In 15 Sprachen.\n\nEntwickelt von 8bitcat.",
+  "whatsNew": "Die erste Version von Combhollow Hive.",
+  "keywords": "Bienen,Bienenstock,Honig,Aufbauspiel,Imker,Idle,Wiese,Blumen,gemütlich,Pixel,Königin,Jahreszeiten"
+ },
+ "iap": {
+  "nectar": [
+   "Ein Tropfen Nektar",
+   "Füllt deine Honiglager sofort"
+  ],
+  "starter": [
+   "Startschwarm",
+   "5 Bienen extra, Wachswerkstatt, 300 Honig"
+  ],
+  "bigstore": [
+   "Großes Honiglager",
+   "Doppelte Lager und doppeltes Sammeln"
+  ],
+  "heath": [
+   "Schlüssel zum Heideland",
+   "Öffnet das Heideland samt Gewölbe sofort"
+  ],
+  "tree": [
+   "Der ganze Baum",
+   "Alle Wiesen, doppelter Nektar, 20 Bienen"
+  ]
+ },
+ "gc": {},
+ "push": {
+  "svarm": "{0} hat dir eine Schwarmbiene mit Pollen geschickt!",
+  "tillbaka": "Die Bienen summen am Eingang. Die Wiese blüht.",
+  "nyvarld": "Eine neue Wiese ist offen! In Combhollow Hive warten neue Blumen auf deine Bienen."
+ }
+}

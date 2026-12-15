@@ -1,0 +1,38 @@
+{
+ "store": {
+  "name": "Combhollow Hive",
+  "subtitle": "Bee city in an apple tree",
+  "promo": "Build a bee city inside a hollow apple tree. Send your workers to the meadow, fill the honey stores and get the colony through the winter.",
+  "description": "Combhollow Hive is a cozy pixel-art city builder inside a hollow apple tree. Build your bee colony one wax cell at a time, send worker bees out to the meadows and fill the stores before winter comes.\n\nBUILD THE COMB\nEvery cell is a building: honey stores, pollen larders, nurseries that raise new bees and wax workshops that turn honey into wax for the next cell. Plan the comb, strengthen your cells and watch the hive grow from a few cells into a golden city.\n\nSEND OUT THE WORKERS\nPut your bees on dandelions, apple blossom, clover, linden trees and heather. Every flower blooms in its own season and gives its own mix of nectar and pollen. Each day one flower gives double nectar.\n\nGET THROUGH THE WINTER\nSpring, summer, autumn – and then the winter goal. Store enough honey and the queen learns something new, a new meadow opens and new cell types appear: the propolis wall, royal jelly and the heather honey vault. Miss the goal and you start a smaller spring. Nothing is lost for good.\n\nTHE HIVE WORKS WHILE YOU ARE AWAY\nYour bees keep flying while the app is closed, up to the limit of your stores. Come back to full jars – and a daily gift.\n\nFRIENDS\nShare your six-digit hive code, look at your friends' hives and send them a swarm bee with pollen once a day. No account needed.\n\nFree to play from start to finish. Optional purchases: a drop of nectar, a starter swarm, a great honey store, the key to the Heather Heath and the whole tree. No ads, no loot boxes. In 15 languages.\n\nMade by 8bitcat.",
+  "whatsNew": "The first version of Combhollow Hive.",
+  "keywords": "bee,hive,honey,city builder,colony,idle,tycoon,meadow,flowers,cozy,pixel,queen,seasons,builder"
+ },
+ "iap": {
+  "nectar": [
+   "A drop of nectar",
+   "Fills your honey stores right now"
+  ],
+  "starter": [
+   "Starter swarm",
+   "5 extra bees, a wax workshop, 300 honey"
+  ],
+  "bigstore": [
+   "Great honey store",
+   "Double stores and double away-collecting"
+  ],
+  "heath": [
+   "Key to the Heather Heath",
+   "Opens the heath and its honey vault now"
+  ],
+  "tree": [
+   "The whole tree",
+   "All meadows, double nectar, 20 bees"
+  ]
+ },
+ "gc": {},
+ "push": {
+  "svarm": "{0} sent you a swarm bee with pollen!",
+  "tillbaka": "The bees are buzzing at the entrance. The meadow is in bloom.",
+  "nyvarld": "A new meadow is open! New flowers are waiting for your bees in Combhollow Hive."
+ }
+}

@@ -1,7 +1,7 @@
 // Gränssnittets grund: tryck, rullning och knappar. Allt ritas om varje bildruta; varje knapp anmäler sin yta
 // med hit(), och ett tryck går till den yta som anmäldes sist (överst). block() spärrar allt under en ruta.
 import { V, PAL, rect, panel, icon } from './gfx.js';
-import { text, textW } from './font.js';
+import { text, textW, wrap, fit } from './font.js';
 import { play } from './sound.js';
 
 const P = { x: -1, y: -1, down: false, sx: 0, sy: 0, moved: false, tap: null, scrollId: null, t0: 0 };
@@ -84,10 +84,17 @@ export function button(c, x, y, w, h, label, fn, o = {}) {
   const down = hit(x, y, w, h, o.disabled ? o.onDisabled || null : fn, { quiet: o.quiet || (o.disabled && !o.onDisabled) }) && !o.disabled;
   plate(c, x, y, w, h, K, down);
   const dy = down ? 2 : 0;
-  const tw = textW(label) + (o.icon ? (label ? 18 : 16) : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 9) / 2) + dy - 1;
+  // texten anpassas till knappen: två rader om knappen är hög nog, annars utan ikon, sist kortad med «…»
+  let ic = o.icon, iw = ic ? (label ? 18 : 16) : 0, lines = [label];
+  if (label && textW(label) + iw > w - 6) {
+    if (h >= 24 && wrap(label, w - 8 - iw).length === 2) lines = wrap(label, w - 8 - iw);
+    else if (ic && textW(label) <= w - 6) { ic = null; iw = 0; }
+    else lines = [fit(label, w - 8 - iw)];
+  }
+  const tw = Math.max(...lines.map((l) => textW(l))) + iw, tx = x + Math.round((w - tw) / 2), lh = 9, th = lines.length * lh, ty = y + Math.round((h - th) / 2) + dy - 1;
   if (globalThis.__ovf && tw > w - 4) globalThis.__ovf.add(`knapp ${w}px: «${label}» ${tw}px`); // provspelet: texten får inte gå utanför knappen
-  if (o.icon) icon(c, o.icon, tx, y + Math.round((h - 16) / 2) + dy - 1, o.disabled);
-  if (label) text(c, label, tx + (o.icon ? 18 : 0), ty, { color: K.ink });
+  if (ic) icon(c, ic, tx, y + Math.round((h - 16) / 2) + dy - 1, o.disabled);
+  if (label) lines.forEach((l, i) => text(c, l, tx + iw, ty + i * lh, { color: K.ink }));
   if (o.dot) dot(c, x + w - 5, y - 2);
 }
 export function dot(c, x, y) { rect(c, x, y, 7, 7, PAL.ink); rect(c, x + 1, y + 1, 5, 5, PAL.r1); rect(c, x + 1, y + 1, 2, 2, PAL.r0); }

@@ -1,0 +1,38 @@
+{
+ "store": {
+  "name": "Combhollow Hive",
+  "subtitle": "Kaupunkirakentelua omenapuussa",
+  "promo": "Rakenna mehiläiskaupunki ontoon omenapuuhun. Lähetä työläiset niitylle, täytä hunajavarastot ja vie yhdyskunta talven yli.",
+  "description": "Combhollow Hive on tunnelmallinen pikselitaiteinen kaupunkirakennuspeli ontossa omenapuussa. Rakenna mehiläisyhdyskuntasi kenno kerrallaan, lähetä työmehiläiset niityille ja täytä varastot ennen talven tuloa.\n\nRAKENNA KENNOSTO\nJokainen kenno on rakennus: hunajavarastoja, siitepölyvarastoja, hoitokammioita, jotka kasvattavat uusia mehiläisiä, ja vahapajoja, jotka muuttavat hunajan vahaksi seuraavaa kennoa varten. Suunnittele kennosto, vahvista kennojasi ja katso, kuinka pesä kasvaa muutamasta kennosta kultaiseksi kaupungiksi.\n\nLÄHETÄ TYÖLÄISET LIIKKEELLE\nLähetä mehiläisesi voikukille, omenankukille, apiloille, lehmuksille ja kanervalle. Jokainen kukka kukkii omana vuodenaikanaan ja antaa oman sekoituksensa mettä ja siitepölyä. Joka päivä yksi kukka antaa kaksinkertaisen meden.\n\nSELVIÄ TALVESTA\nKevät, kesä, syksy – ja sitten talvitavoite. Varastoi tarpeeksi hunajaa, niin kuningatar oppii jotain uutta, uusi niitty avautuu ja uusia kennotyyppejä ilmestyy: propolis-seinä, kuningatarhyytelö ja kanervahunajaholvi. Jos tavoite jää saavuttamatta, aloitat pienemmän kevään. Mikään ei häviä lopullisesti.\n\nPESÄ TYÖSKENTELEE, KUN OLET POISSA\nMehiläisesi lentävät, vaikka sovellus on kiinni, varastojesi rajaan asti. Palaa täysien purkkien ääreen – ja päivän lahjan luo.\n\nYSTÄVÄT\nJaa kuusinumeroinen pesäkoodisi, katso ystäviesi pesiä ja lähetä heille parvimehiläinen siitepölyn kanssa kerran päivässä. Tiliä ei tarvita.\n\nIlmainen pelata alusta loppuun. Valinnaiset ostokset: pisara mettä, aloitusparvi, iso hunajavarasto, Kanervakankaan avain ja koko puu. Ei mainoksia, ei lootbokseja. 15 kielellä.\n\nTekijä: 8bitcat.",
+  "whatsNew": "Combhollow Hiven ensimmäinen versio.",
+  "keywords": "mehiläinen,pesä,hunaja,rakentaminen,yhdyskunta,idle,tycoon,niitty,kukat,viihtyisä,pikseli,kuningatar"
+ },
+ "iap": {
+  "nectar": [
+   "Pisara mettä",
+   "Täyttää hunajavarastosi heti"
+  ],
+  "starter": [
+   "Aloitusparvi",
+   "5 mehiläistä, vahapaja, 300 hunajaa"
+  ],
+  "bigstore": [
+   "Iso hunajavarasto",
+   "Kaksinkertaiset varastot ja keräys"
+  ],
+  "heath": [
+   "Kanervakankaan avain",
+   "Avaa kankaan ja hunajaholvin heti"
+  ],
+  "tree": [
+   "Koko puu",
+   "Kaikki niityt, kaksoismesi, 20 mehiläistä"
+  ]
+ },
+ "gc": {},
+ "push": {
+  "svarm": "{0} lähetti sinulle parvimehiläisen siitepölyn kanssa!",
+  "tillbaka": "Mehiläiset surisevat sisäänkäynnillä. Niitty kukkii.",
+  "nyvarld": "Uusi niitty on auki! Uudet kukat odottavat mehiläisiäsi Combhollow Hivessä."
+ }
+}

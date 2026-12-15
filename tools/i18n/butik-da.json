@@ -1,0 +1,38 @@
+{
+ "store": {
+  "name": "Combhollow Hive",
+  "subtitle": "Bybygning i et æbletræ",
+  "promo": "Byg en biby inde i et hult æbletræ. Send dine arbejdere ud på engen, fyld honninglagrene og få kolonien igennem vinteren.",
+  "description": "Combhollow Hive er et hyggeligt pixelspil, hvor du bygger by inde i et hult æbletræ. Byg din bikoloni celle for celle af voks, send arbejdsbier ud på engene og fyld lagrene, før vinteren kommer.\n\nBYG KAGEN\nHver celle er en bygning: honninglagre, pollenlagre, børnekamre, der opfostrer nye bier, og vokseværksteder, der gør honning til voks til den næste celle. Planlæg kagen, styrk dine celler og se kuben vokse fra et par celler til en gylden by.\n\nSEND ARBEJDERNE UD\nSæt dine bier på mælkebøtter, æbleblomst, kløver, lindetræer og lyng. Hver blomst blomstrer i sin egen sæson og giver sin egen blanding af nektar og pollen. Hver dag giver én blomst dobbelt nektar.\n\nKOM IGENNEM VINTEREN\nForår, sommer, efterår – og så vintermålet. Gem honning nok, så lærer dronningen noget nyt, en ny eng åbner sig, og nye celletyper dukker op: propolisvæggen, gelé royale og lynghonninghvælvingen. Rammer du ikke målet, starter du et mindre forår. Intet går tabt for altid.\n\nKUBEN ARBEJDER, MENS DU ER VÆK\nDine bier flyver videre, mens appen er lukket, op til grænsen for dine lagre. Kom tilbage til fyldte krukker – og en daglig gave.\n\nVENNER\nDel din sekscifrede kubekode, se dine venners kuber og send dem en sværmbi med pollen en gang om dagen. Ingen konto nødvendig.\n\nGratis at spille fra start til slut. Valgfrie køb: en dråbe nektar, en startsværm, et stort honninglager, nøglen til Lynghedden og hele træet. Ingen reklamer, ingen lootbokse. På 15 sprog.\n\nLavet af 8bitcat.",
+  "whatsNew": "Den første version af Combhollow Hive.",
+  "keywords": "bi,bikube,honning,byggespil,koloni,idle,tycoon,eng,blomster,hyggelig,pixel,dronning,årstider"
+ },
+ "iap": {
+  "nectar": [
+   "En dråbe nektar",
+   "Fylder dine honninglagre nu"
+  ],
+  "starter": [
+   "Startsværm",
+   "5 ekstra bier, vokseværksted, 300 honning"
+  ],
+  "bigstore": [
+   "Stort honninglager",
+   "Dobbelte lagre og dobbelt indsamling væk"
+  ],
+  "heath": [
+   "Nøgle til Lynghedden",
+   "Åbner heden og honninghvælvingen nu"
+  ],
+  "tree": [
+   "Hele træet",
+   "Alle enge, dobbelt nektar, 20 bier"
+  ]
+ },
+ "gc": {},
+ "push": {
+  "svarm": "{0} sendte dig en sværmbi med pollen!",
+  "tillbaka": "Bierne summer ved indgangen. Engen blomstrer.",
+  "nyvarld": "En ny eng er åben! Nye blomster venter på dine bier i Combhollow Hive."
+ }
+}

@@ -1,8 +1,8 @@
 // Combhollow Hive i App Store Connect via App Store Connect API – kopierad från
 // mobilfabriken/app/tools/asc-app.mjs 2026-12-13 och anpassad: en app, stående skärmbilder iPhone 6,9" + 6,5" + iPad 13",
-// kategori Games → Puzzle, Adventure. Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
+// kategori Games → Simulation, Strategy. Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
 //   node app/tools/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
-//   node app/tools/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns (skräcktema → 13+), namn/undertitel/integritets-URL
+//   node app/tools/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns (inget känsligt → 4+), namn/undertitel/integritets-URL
 //   node app/tools/asc-app.mjs version     copyright, släpps efter godkännande, beskrivning, nyckelord, promo, support-URL
 //   node app/tools/asc-app.mjs bilder [--om]   app/store/skarmbilder/<en|sv>/ (tools/storebilder.mjs)
 //   node app/tools/asc-app.mjs granskning  App Review: kontakt (kopieras från Pixelcity) + Notes
@@ -139,7 +139,7 @@ async function info() {
   const app = await appen(), i = await infoAv(app);
   await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
   console.log('✓ innehållsrättigheter: inget tredjepartsinnehåll');
-  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_PUZZLE'), primarySubcategoryTwo: rel('appCategories', 'GAMES_ADVENTURE') } } });
+  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_SIMULATION'), primarySubcategoryTwo: rel('appCategories', 'GAMES_STRATEGY') } } });
   console.log('✓ kategori: Games → Puzzle, Adventure');
   const lok = await alla(`/v1/appInfos/${i.id}/appInfoLocalizations`);
   for (const [loc, T] of Object.entries(SPRAK)) {
@@ -155,17 +155,15 @@ async function info() {
   // En ny app har null i alla fält, så typen avgörs av listorna (samma svar som Pixelcity har, 2026-11-25).
   // Ja/nej-frågorna → false, gradfrågorna → NONE. Okända fält med värde följer typen på värdet.
   const JANEJ = ['messagingAndChat', 'gambling', 'parentalControls', 'advertising', 'healthOrWellnessTopics', 'unrestrictedWebAccess', 'lootBox', 'socialMedia', 'ageAssurance', 'userGeneratedContent', 'socialMediaAgeRestricted', 'sharedLocation', 'datingAndRelationships'];
-  // Combhollow Hive: skräcktema, men ingen chatt, inget konto, inget spel om pengar (köp i appen anges separat).
+  // Combhollow Hive: mysigt byggspel, ingen chatt, inget konto, inget spel om pengar (köp i appen anges separat).
   const GRAD = ['sexualContentGraphicAndNudity', 'horrorOrFearThemes', 'violenceRealisticProlongedGraphicOrSadistic', 'matureOrSuggestiveThemes', 'violenceCartoonOrFantasy', 'medicalOrTreatmentInformation', 'alcoholTobaccoOrDrugUseOrReferences', 'gamblingSimulated', 'violenceRealistic', 'profanityOrCrudeHumor', 'contests', 'gunsOrOtherWeapons', 'sexualContentOrNudity'];
   for (const k of JANEJ) ny[k] = false;
   for (const k of GRAD) ny[k] = 'NONE';
-  // Combhollow Hive är mild skräck hela vägen (varelser som avslöjas, mörker, knackningar) men utan blod eller våld mot spelaren.
-  ny.horrorOrFearThemes = 'FREQUENT_OR_INTENSE'; ny.violenceCartoonOrFantasy = 'INFREQUENT_OR_MILD';
   for (const [k, v] of Object.entries(a)) {
     if (k in ny || ['kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride'].includes(k)) continue;
     if (typeof v === 'boolean') ny[k] = false; else if (typeof v === 'string' && /^(NONE|INFREQUENT_OR_MILD|FREQUENT_OR_INTENSE|INFREQUENT_MILD|FREQUENT_INTENSE)$/.test(v)) ny[k] = 'NONE';
   }
-  try { await call('PATCH', `/v1/ageRatingDeclarations/${ald.data.id}`, { data: { type: 'ageRatingDeclarations', id: ald.data.id, attributes: ny } }); console.log(`✓ åldersgräns: ${Object.keys(ny).length} fält satta (skräck ofta, fantasivåld lite) → 13+`); }
+  try { await call('PATCH', `/v1/ageRatingDeclarations/${ald.data.id}`, { data: { type: 'ageRatingDeclarations', id: ald.data.id, attributes: ny } }); console.log(`✓ åldersgräns: ${Object.keys(ny).length} fält satta (inget känsligt innehåll) → 4+`); }
   catch (e) { console.log('✗ åldersgränsen gick inte att sätta – gör den för hand i ASC:', e.message.slice(0, 300)); }
 }
 

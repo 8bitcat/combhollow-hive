@@ -1,0 +1,38 @@
+{
+ "store": {
+  "name": "Combhollow Hive",
+  "subtitle": "Elma ağacında arı şehri",
+  "promo": "İçi oyuk bir elma ağacında arı şehri kur. İşçilerini çayıra gönder, bal depolarını doldur ve kolonini kıştan çıkar.",
+  "description": "Combhollow Hive, içi oyuk bir elma ağacında geçen, sıcacık bir piksel sanat şehir kurma oyunu. Arı kolonini mum göz göz kur, işçi arıları çayırlara gönder ve kış gelmeden depoları doldur.\n\nPETEĞİ KUR\nHer göz bir yapı: bal depoları, polen ambarları, yeni arılar yetiştiren kuluçka odaları ve baldan bir sonraki göz için mum yapan mum atölyeleri. Peteği planla, gözlerini güçlendir ve kovanın birkaç gözden altın bir şehre dönüşmesini izle.\n\nİŞÇİLERİ GÖNDER\nArılarını karahindiba, elma çiçeği, yonca, ıhlamur ağaçları ve fundalara yerleştir. Her çiçek kendi mevsiminde açar ve kendine özgü nektar ile polen karışımı verir. Her gün bir çiçek çift nektar verir.\n\nKIŞI ATLAT\nİlkbahar, yaz, sonbahar – ve sonra kış hedefi. Yeterince bal biriktirirsen kraliçe yeni bir şey öğrenir, yeni bir çayır açılır ve yeni göz türleri gelir: propolis duvarı, arı sütü ve funda balı kasası. Hedefi kaçırırsan daha küçük bir ilkbaharla başlarsın. Hiçbir şey sonsuza dek kaybolmaz.\n\nSEN YOKKEN KOVAN ÇALIŞIR\nUygulama kapalıyken de arıların uçmaya devam eder, depo sınırına kadar. Dolu kavanozlara ve günlük bir hediyeye dön.\n\nDOSTLAR\nAltı haneli kovan kodunu paylaş, dostlarının kovanlarına bak ve günde bir kez onlara polenli bir oğul arısı gönder. Hesap gerekmez.\n\nBaştan sona oyna, bedava. İsteğe bağlı satın alımlar: bir damla nektar, başlangıç oğulu, büyük bal deposu, Funda Bozkırı'nın anahtarı ve koca ağaç. Reklam yok, loot box yok. 15 dilde.\n\n8bitcat yaptı.",
+  "whatsNew": "Combhollow Hive'ın ilk sürümü.",
+  "keywords": "arı,kovan,bal,şehir kurma,koloni,idle,çiftlik,çayır,çiçek,sevimli,kraliçe,mevsimler,simülasyon"
+ },
+ "iap": {
+  "nectar": [
+   "Bir damla nektar",
+   "Bal depolarını hemen doldurur"
+  ],
+  "starter": [
+   "Başlangıç oğulu",
+   "5 ekstra arı, mum atölyesi, 300 bal"
+  ],
+  "bigstore": [
+   "Büyük bal deposu",
+   "Çift depo ve çift yokken toplama"
+  ],
+  "heath": [
+   "Funda Bozkırı anahtarı",
+   "Bozkırı ve bal kasasını hemen açar"
+  ],
+  "tree": [
+   "Koca ağaç",
+   "Tüm çayırlar, çift nektar, 20 arı"
+  ]
+ },
+ "gc": {},
+ "push": {
+  "svarm": "{0} sana polenli bir oğul arısı gönderdi!",
+  "tillbaka": "Arılar girişte vızıldıyor. Çayır çiçekte.",
+  "nyvarld": "Yeni bir çayır açıldı! Combhollow Hive'da arılarını yeni çiçekler bekliyor."
+ }
+}

@@ -1,7 +1,7 @@
 // Combhollow Hive – skärmarna: kupan (start), ängen och alla rutor. Allt ritas om varje bildruta; knappar anmäler sig
 // med hit()/button() (ui.js). Guiden pekar på de riktiga knapparna (G.guide 1–6).
 import { V, PAL, rect, panel, icon, icon8, blit, shadow } from './gfx.js';
-import { text, para, wrap, textW, LINE } from './font.js';
+import { text, para, wrap, textW, LINE, fit } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, scrollTo, dot, plate } from './ui.js';
 import { G, say1, queenSays } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
@@ -168,9 +168,9 @@ function meadowBar(c) {
   const df = dailyFlower();
   button(c, x, y, w - 58, 22, '', () => goMeadow(), { kind: 'leaf' });
   icon(c, 'meadow', x + 4, y + 2);
-  text(c, L(['Meadow: {0} out · {1} home', 'Ängen: {0} ute · {1} hemma'], o, hm), x + 22, y + 3, { color: PAL.cream, outline: '#26421e' });
+  text(c, fit(L(['Meadow: {0} out · {1} home', 'Ängen: {0} ute · {1} hemma'], o, hm), w - 84), x + 22, y + 3, { color: PAL.cream, outline: '#26421e' });
   const next = Object.keys(S.assign).map((id) => tripTime(id) - (S.trips[id] || 0)).sort((a, b) => a - b)[0];
-  text(c, next != null ? L(['Next home in {0}', 'Nästa hem om {0}'], mmss(next)) : L(['Today: {0} ×2', 'I dag: {0} ×2'], L(PATCHES[df].name)), x + 22, y + 12, { color: PAL.g1 });
+  text(c, fit(next != null ? L(['Next home in {0}', 'Nästa hem om {0}'], mmss(next)) : L(['Today: {0} ×2', 'I dag: {0} ×2'], L(PATCHES[df].name)), w - 84), x + 22, y + 12, { color: PAL.g1 });
   button(c, x + w - 54, y, 54, 22, L(['Send', 'Skicka']), () => { const n = sendAll(); if (n) { play('bi_ut'); say1(L(['{0} bees flew out.', '{0} bin flög ut.'], n), 'good'); G.st8('skicka_alla'); } else say1(hm ? L(['No meadow is blooming with room right now.', 'Ingen äng blommar med plats just nu.']) : L(['All bees are already out.', 'Alla bin är redan ute.'])); }, { kind: hm ? 'honey' : 'dark', dot: hm > 0 && S.days.length > 0 });
 }
 function tabs(c) {
@@ -220,8 +220,9 @@ export function drawMeadow(c, dt) {
   panel(c, x, y, w, 30, 'wood');
   iconButton(c, x + 4, y + 3, 'back', () => goHive(), { size: 22 });
   text(c, L(['The meadow', 'Ängen']), x + 32, y + 5, { color: PAL.cream, outline: PAL.tr4 });
-  text(c, L(['{0} home · {1} out', '{0} hemma · {1} ute'], home(), out()), x + 32, y + 16, { color: PAL.g1 });
-  button(c, x + w - 62, y + 5, 58, 20, L(['Send all', 'Skicka alla']), () => { const n = sendAll(); if (n) { play('bi_ut'); G.st8('skicka_alla'); } }, { kind: home() ? 'honey' : 'dark' });
+  const sa = L(['Send all', 'Skicka alla']), sw = Math.min(Math.floor(w / 2) - 10, Math.max(58, textW(sa) + 12));
+  text(c, fit(L(['{0} home · {1} out', '{0} hemma · {1} ute'], home(), out()), w - sw - 40), x + 32, y + 16, { color: PAL.g1 });
+  button(c, x + w - sw - 4, y + 5, sw, 20, sa, () => { const n = sendAll(); if (n) { play('bi_ut'); G.st8('skicka_alla'); } }, { kind: home() ? 'honey' : 'dark' });
   if (G.guide === 5) guideArrow(c, x + 15, y + 32 + 40, L(['Bees fly by themselves now. Tap back to the hive.', 'Nu flyger bina själva. Tryck tillbaka till kupan.']));
   y += 34;
   // zonerna
@@ -439,12 +440,12 @@ M.shop = (c, d) => {
   const cardH = (k) => 24 + wrap(productWhat(k), iw - 12).length * LINE + 22;
   const foot = wrap(L(['No ads, no loot boxes. Every season can be won for free. Purchases follow your Apple account.', 'Inga annonser, inga slumplådor. Varje säsong går att klara gratis. Köpen följer ditt Apple-konto.']), iw).length * LINE;
   const pitchH = d.pitch ? wrap(d.pitch, iw).length * LINE + 4 : 0;
-  const listH = pitchH + list.reduce((a, k) => a + cardH(k) + 6, 0);
+  const listH = 6 + pitchH + list.reduce((a, k) => a + cardH(k) + 6, 0);
   const r = modal(c, 236, listH + 30 + foot + 10, L(['The hive shop', 'Kupans butik']), G.close, 'paper');
   const fixedH = 26 + foot + 4, boxH = r.h - fixedH;
   if (d.mark && !d.rolled) { d.rolled = true; let o = pitchH; for (const k of list) { if (k === d.mark) break; o += cardH(k) + 6; } scrollTo('shop', Math.max(0, o - 4)); G.st8('erbjudande_visat'); }
   const off = scroll(c, 'shop', r.x - 2, r.y, r.w + 4, boxH, listH);
-  let y = r.y - off;
+  let y = r.y - off + 6;
   if (d.pitch) y += para(c, d.pitch, r.x, y, r.w, { color: PAL.r2 }) * LINE + 4;
   for (const k of list) {
     const P = PRODUCTS[k], own = P.once && owns(k), h = cardH(k), mark = d.mark === k;
@@ -501,7 +502,7 @@ M.friends = (c) => {
   y += 42;
   // svärmbin som väntar
   const gav = fr.list?.gavor | 0;
-  if (gav > 0) { button(c, r.x, y, r.w, 20, L(['{0} swarm bees arrived – take them!', '{0} svärmbin har kommit – ta emot!'], gav), async () => { const j = await vanner.taSvarm?.(); if (j?.ok && j.n) { S.res.pollen += 30 * j.n; S.bees += j.n; persist(); play('gava'); say1(L(['+{0} bees and +{1} pollen', '+{0} bin och +{1} pollen'], j.n, 30 * j.n), 'good'); fr.t = -99; if (fr.list) fr.list.gavor = 0; } }, { kind: 'honey', icon: 'bee' }); y += 24; }
+  if (gav > 0) { button(c, r.x, y, r.w, 26, L(['{0} swarm bees arrived – take them!', '{0} svärmbin har kommit – ta emot!'], gav), async () => { const j = await vanner.taSvarm?.(); if (j?.ok && j.n) { S.res.pollen += 30 * j.n; S.bees += j.n; persist(); play('gava'); say1(L(['+{0} bees and +{1} pollen', '+{0} bin och +{1} pollen'], j.n, 30 * j.n), 'good'); fr.t = -99; if (fr.list) fr.list.gavor = 0; } }, { kind: 'honey', icon: 'bee' }); y += 30; }
   const list = fr.list?.vanner || [];
   if (!list.length) para(c, L(['No friends yet. Share your code – you can see each other\'s hives and send swarm bees with pollen.', 'Inga vänner än. Dela din kod – ni ser varandras kupor och kan skicka svärmbin med pollen.']), r.x, y, r.w, { color: PAL.tr3 });
   const off = scroll(c, 'friends', r.x, y, r.w, r.y + r.h - y, list.length * 34);
@@ -509,8 +510,8 @@ M.friends = (c) => {
     const yy = y + i * 34 - off;
     panel(c, r.x, yy, r.w - 4, 31, 'wood');
     if (f.inne) rect(c, r.x + 4, yy + 5, 4, 4, PAL.gr0);
-    text(c, f.namn || '?', r.x + 10, yy + 4, { color: PAL.cream, outline: PAL.tr4 });
-    text(c, rangText(f.rang), r.x + 10, yy + 16, { color: PAL.g1 });
+    text(c, fit(f.namn || '?', r.w - 104), r.x + 10, yy + 4, { color: PAL.cream, outline: PAL.tr4 });
+    text(c, fit(rangText(f.rang), r.w - 104), r.x + 10, yy + 16, { color: PAL.g1 });
     miniHive(c, f.kupa, r.x + r.w - 88, yy + 2);
     const sent = S.swarm.sent[f.kod] === new Date().toDateString();
     iconButton(c, r.x + r.w - 28, yy + 5, sent ? 'check' : 'bee', async () => { if (sent) return; const j = await vanner.svarm?.(f.kod); if (j?.ok) { S.swarm.sent[f.kod] = new Date().toDateString(); persist(); play('bi_ut'); say1(L(['A swarm bee flew to {0}.', 'Ett svärmbi flög till {0}.'], f.namn), 'good'); G.st8('svarmbi'); } else say1(L(['No connection right now.', 'Ingen kontakt just nu.']), 'bad'); }, { size: 20, kind: sent ? 'dark' : 'honey' });

@@ -134,6 +134,12 @@ export function text(c, s, x, y, o = {}) {
   if (o.shadow) raw(c, s, x, y + scale, o.shadow, scale);
   raw(c, s, x, y, color, scale);
 }
+// kortar en text med «…» så att den ryms i maxW (långa översättningar på smala ställen)
+export function fit(s, maxW, scale = 1) {
+  s = String(s ?? ''); if (textW(s, scale) <= maxW) return s;
+  while (s.length > 1 && textW(s + '…', scale) > maxW) s = s.slice(0, -1).trimEnd();
+  return s + '…';
+}
 export function wrap(s, maxW, scale = 1) {
   const out = [];
   for (const para of String(s).split('\n')) {

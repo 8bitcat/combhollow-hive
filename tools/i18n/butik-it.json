@@ -1,0 +1,38 @@
+{
+ "store": {
+  "name": "Combhollow Hive",
+  "subtitle": "Città di api in un melo",
+  "promo": "Costruisci una città di api dentro un melo cavo. Manda le operaie sul prato, riempi i depositi di miele e porta la colonia oltre l'inverno.",
+  "description": "Combhollow Hive è un accogliente gestionale in pixel art ambientato in un melo cavo. Costruisci la tua colonia di api una cella di cera alla volta, manda le operaie sui prati e riempi i depositi prima che arrivi l'inverno.\n\nCOSTRUISCI IL FAVO\nOgni cella è un edificio: depositi di miele, dispense di polline, covate che allevano nuove api e laboratori di cera che trasformano il miele nella cera per la cella successiva. Pianifica il favo, rinforza le celle e guarda l'alveare crescere da poche celle a una città dorata.\n\nMANDA FUORI LE OPERAIE\nMetti le tue api su tarassachi, fiori di melo, trifoglio, tigli ed erica. Ogni fiore sboccia nella sua stagione e dà il suo mix di nettare e polline. Ogni giorno un fiore dà nettare doppio.\n\nSUPERA L'INVERNO\nPrimavera, estate, autunno e poi l'obiettivo d'inverno. Conserva abbastanza miele e la regina impara qualcosa di nuovo, si apre un nuovo prato e compaiono nuovi tipi di cella: il muro di propoli, la pappa reale e la cripta del miele d'erica. Se manchi l'obiettivo, ricominci da una primavera più piccola. Nulla va perso per sempre.\n\nL'ALVEARE LAVORA ANCHE QUANDO SEI VIA\nLe api continuano a volare anche con l'app chiusa, fino al limite dei depositi. Torna e trova i vasi pieni, più un dono giornaliero.\n\nAMICI\nCondividi il codice di sei cifre del tuo alveare, guarda gli alveari dei tuoi amici e manda loro una volta al giorno un'ape sciame con il polline. Non serve alcun account.\n\nGratis dall'inizio alla fine. Acquisti facoltativi: una goccia di nettare, uno sciame iniziale, un grande deposito di miele, la chiave della brughiera d'erica e l'intero albero. Niente pubblicità, niente loot box. In 15 lingue.\n\nCreato da 8bitcat.",
+  "whatsNew": "La prima versione di Combhollow Hive.",
+  "keywords": "api,alveare,miele,gestionale,colonia,idle,tycoon,prato,fiori,rilassante,pixel,regina,stagioni"
+ },
+ "iap": {
+  "nectar": [
+   "Una goccia di nettare",
+   "Riempie subito i depositi di miele"
+  ],
+  "starter": [
+   "Sciame iniziale",
+   "5 api in più, un laboratorio, 300 miele"
+  ],
+  "bigstore": [
+   "Grande deposito di miele",
+   "Depositi doppi e raccolta doppia da offline"
+  ],
+  "heath": [
+   "Chiave della brughiera d'erica",
+   "Apre subito la brughiera e la sua cripta"
+  ],
+  "tree": [
+   "L'intero albero",
+   "Tutti i prati, nettare doppio, 20 api"
+  ]
+ },
+ "gc": {},
+ "push": {
+  "svarm": "{0} ti ha mandato un'ape sciame con il polline!",
+  "tillbaka": "Le api ronzano all'ingresso. Il prato è in fiore.",
+  "nyvarld": "Si è aperto un nuovo prato! Nuovi fiori aspettano le tue api in Combhollow Hive."
+ }
+}

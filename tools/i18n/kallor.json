@@ -1,0 +1,1137 @@
+[
+ {
+  "en": "The Queen",
+  "sv": "Drottningen",
+  "var": "app.js:49"
+ },
+ {
+  "en": "Queen's chamber",
+  "sv": "Drottningkammaren",
+  "var": "data.js:14"
+ },
+ {
+  "en": "Queen",
+  "sv": "Drottning",
+  "var": "data.js:14"
+ },
+ {
+  "en": "The heart of the hive. The queen lives here.",
+  "sv": "Kupans hjärta. Här bor drottningen.",
+  "var": "data.js:14"
+ },
+ {
+  "en": "Honey store",
+  "sv": "Honungsförråd",
+  "var": "data.js:15"
+ },
+ {
+  "en": "Honey",
+  "sv": "Honung",
+  "var": "data.js:15"
+ },
+ {
+  "en": "Stores honey. More stores = a bigger winter goal you can reach.",
+  "sv": "Lagrar honung. Fler förråd = mer honung inför vintern.",
+  "var": "data.js:15"
+ },
+ {
+  "en": "Pollen larder",
+  "sv": "Pollenlager",
+  "var": "data.js:16"
+ },
+ {
+  "en": "Pollen",
+  "sv": "Pollen",
+  "var": "data.js:16"
+ },
+ {
+  "en": "Stores pollen. The nursery needs pollen to raise new bees.",
+  "sv": "Lagrar pollen. Barnkammaren behöver pollen för nya bin.",
+  "var": "data.js:16"
+ },
+ {
+  "en": "Nursery",
+  "sv": "Barnkammare",
+  "var": "data.js:17"
+ },
+ {
+  "en": "Raises a new worker bee every 40 s from pollen and honey. +5 room for bees.",
+  "sv": "Föder fram ett nytt arbetsbi var 40:e s av pollen och honung. +5 platser för bin.",
+  "var": "data.js:17"
+ },
+ {
+  "en": "Wax workshop",
+  "sv": "Vaxverkstad",
+  "var": "data.js:18"
+ },
+ {
+  "en": "Wax",
+  "sv": "Vax",
+  "var": "data.js:18"
+ },
+ {
+  "en": "Turns 3 honey into 1 wax every 5 s. Wax builds new cells.",
+  "sv": "Gör 1 vax av 3 honung var 5:e s. Vax bygger nya celler.",
+  "var": "data.js:18"
+ },
+ {
+  "en": "Propolis wall",
+  "sv": "Propolisvägg",
+  "var": "data.js:19"
+ },
+ {
+  "en": "Propolis",
+  "sv": "Propolis",
+  "var": "data.js:19"
+ },
+ {
+  "en": "Seals the hive against the cold: the winter needs 6% less honey. +2 room for bees.",
+  "sv": "Tätar kupan mot kylan: vintern kräver 6 % mindre honung. +2 platser för bin.",
+  "var": "data.js:19"
+ },
+ {
+  "en": "Royal jelly",
+  "sv": "Kungsgelé",
+  "var": "data.js:20"
+ },
+ {
+  "en": "Jelly",
+  "sv": "Gelé",
+  "var": "data.js:20"
+ },
+ {
+  "en": "Strong food for the workers: every flight is 8% faster.",
+  "sv": "Stark kost för arbetarna: varje flygtur går 8 % fortare.",
+  "var": "data.js:20"
+ },
+ {
+  "en": "Heather honey vault",
+  "sv": "Ljunghonungsvalv",
+  "var": "data.js:21"
+ },
+ {
+  "en": "Heather",
+  "sv": "Ljung",
+  "var": "data.js:21"
+ },
+ {
+  "en": "A deep vault for dark heather honey: stores 500 honey.",
+  "sv": "Ett djupt valv för mörk ljunghonung: lagrar 500 honung.",
+  "var": "data.js:21"
+ },
+ {
+  "en": "Spring",
+  "sv": "Vår",
+  "var": "data.js:33"
+ },
+ {
+  "en": "Summer",
+  "sv": "Sommar",
+  "var": "data.js:33"
+ },
+ {
+  "en": "Autumn",
+  "sv": "Höst",
+  "var": "data.js:33"
+ },
+ {
+  "en": "Winter",
+  "sv": "Vinter",
+  "var": "data.js:33"
+ },
+ {
+  "en": "Apple Glade",
+  "sv": "Äppelgläntan",
+  "var": "data.js:35"
+ },
+ {
+  "en": "Glade",
+  "sv": "Glänta",
+  "var": "data.js:35"
+ },
+ {
+  "en": "Dandelions",
+  "sv": "Maskrosor",
+  "var": "data.js:36"
+ },
+ {
+  "en": "Apple blossom",
+  "sv": "Äppelblom",
+  "var": "data.js:37"
+ },
+ {
+  "en": "White clover",
+  "sv": "Vitklöver",
+  "var": "data.js:38"
+ },
+ {
+  "en": "Clover Field",
+  "sv": "Klöverfältet",
+  "var": "data.js:40"
+ },
+ {
+  "en": "Clover",
+  "sv": "Klöver",
+  "var": "data.js:40"
+ },
+ {
+  "en": "Red clover",
+  "sv": "Rödklöver",
+  "var": "data.js:41"
+ },
+ {
+  "en": "Cornflowers",
+  "sv": "Blåklint",
+  "var": "data.js:42"
+ },
+ {
+  "en": "Crocus slope",
+  "sv": "Krokusbacken",
+  "var": "data.js:43"
+ },
+ {
+  "en": "Linden Avenue",
+  "sv": "Lindallén",
+  "var": "data.js:45"
+ },
+ {
+  "en": "Linden",
+  "sv": "Lindar",
+  "var": "data.js:45"
+ },
+ {
+  "en": "Linden trees",
+  "sv": "Lindarna",
+  "var": "data.js:46"
+ },
+ {
+  "en": "Goat willow",
+  "sv": "Sälgen",
+  "var": "data.js:47"
+ },
+ {
+  "en": "Raspberry thicket",
+  "sv": "Hallonsnåret",
+  "var": "data.js:48"
+ },
+ {
+  "en": "Heather Heath",
+  "sv": "Ljungheden",
+  "var": "data.js:50"
+ },
+ {
+  "en": "Heath",
+  "sv": "Heden",
+  "var": "data.js:50"
+ },
+ {
+  "en": "Bilberry heath",
+  "sv": "Blåbärsriset",
+  "var": "data.js:52"
+ },
+ {
+  "en": "Wild thyme",
+  "sv": "Backtimjan",
+  "var": "data.js:53"
+ },
+ {
+  "en": "Empty hollow",
+  "sv": "Tom håla",
+  "var": "data.js:70"
+ },
+ {
+  "en": "Young hive",
+  "sv": "Ung kupa",
+  "var": "data.js:70"
+ },
+ {
+  "en": "Bee hamlet",
+  "sv": "Bibyn",
+  "var": "data.js:71"
+ },
+ {
+  "en": "Bee village",
+  "sv": "Bisamhället",
+  "var": "data.js:71"
+ },
+ {
+  "en": "Comb town",
+  "sv": "Vaxstaden",
+  "var": "data.js:72"
+ },
+ {
+  "en": "Honey city",
+  "sv": "Honungsstaden",
+  "var": "data.js:72"
+ },
+ {
+  "en": "Apple tree capital",
+  "sv": "Äppelträdets huvudstad",
+  "var": "data.js:73"
+ },
+ {
+  "en": "Swift wings",
+  "sv": "Snabba vingar",
+  "var": "data.js:78"
+ },
+ {
+  "en": "Flights are 12% faster.",
+  "sv": "Flygturerna går 12 % fortare.",
+  "var": "data.js:78"
+ },
+ {
+  "en": "Big baskets",
+  "sv": "Stora korgar",
+  "var": "data.js:79"
+ },
+ {
+  "en": "Bees bring 15% more nectar.",
+  "sv": "Bina tar hem 15 % mer nektar.",
+  "var": "data.js:79"
+ },
+ {
+  "en": "Warm cluster",
+  "sv": "Varm klunga",
+  "var": "data.js:80"
+ },
+ {
+  "en": "Winter needs 10% less honey.",
+  "sv": "Vintern kräver 10 % mindre honung.",
+  "var": "data.js:80"
+ },
+ {
+  "en": "Busy nursery",
+  "sv": "Flitig barnkammare",
+  "var": "data.js:81"
+ },
+ {
+  "en": "New bees hatch 25% faster.",
+  "sv": "Nya bin kläcks 25 % fortare.",
+  "var": "data.js:81"
+ },
+ {
+  "en": "Wax master",
+  "sv": "Vaxmästare",
+  "var": "data.js:82"
+ },
+ {
+  "en": "Wax workshops work 25% faster.",
+  "sv": "Vaxverkstäderna arbetar 25 % fortare.",
+  "var": "data.js:82"
+ },
+ {
+  "en": "Deep combs",
+  "sv": "Djupa kakor",
+  "var": "data.js:83"
+ },
+ {
+  "en": "All stores hold 15% more.",
+  "sv": "Alla förråd rymmer 15 % mer.",
+  "var": "data.js:83"
+ },
+ {
+  "en": "Pollen pockets",
+  "sv": "Pollenfickor",
+  "var": "data.js:84"
+ },
+ {
+  "en": "Bees bring 30% more pollen.",
+  "sv": "Bina tar hem 30 % mer pollen.",
+  "var": "data.js:84"
+ },
+ {
+  "en": "Royal call",
+  "sv": "Drottningens rop",
+  "var": "data.js:85"
+ },
+ {
+  "en": "+4 room for bees.",
+  "sv": "+4 platser för bin.",
+  "var": "data.js:85"
+ },
+ {
+  "en": "Spring! Wake up, my dears. The dandelions are open.",
+  "sv": "Vår! Vakna, mina kära. Maskrosorna har slagit ut.",
+  "var": "data.js:89"
+ },
+ {
+  "en": "A new year, a bigger hive. To work!",
+  "sv": "Ett nytt år, en större kupa. Till verket!",
+  "var": "data.js:89"
+ },
+ {
+  "en": "Summer is here. Fill every cell with sunshine.",
+  "sv": "Sommaren är här. Fyll varje cell med solsken.",
+  "var": "data.js:90"
+ },
+ {
+  "en": "The meadow is humming. Send out the swift ones!",
+  "sv": "Ängen surrar. Skicka ut de snabbaste!",
+  "var": "data.js:90"
+ },
+ {
+  "en": "Autumn already. Is there enough for the winter?",
+  "sv": "Redan höst. Räcker det till vintern?",
+  "var": "data.js:91"
+ },
+ {
+  "en": "Gather now, my dears. The cold is coming.",
+  "sv": "Samla nu, mina kära. Kylan kommer.",
+  "var": "data.js:91"
+ },
+ {
+  "en": "A drop of nectar",
+  "sv": "En droppe nektar",
+  "var": "data.js:97"
+ },
+ {
+  "en": "Fills your honey stores right now.",
+  "sv": "Fyller honungsförrådet direkt.",
+  "var": "data.js:97"
+ },
+ {
+  "en": "Starter swarm",
+  "sv": "Startsvärm",
+  "var": "data.js:98"
+ },
+ {
+  "en": "5 extra worker bees for good, a free wax workshop and 300 honey.",
+  "sv": "5 extra arbetsbin för alltid, en vaxverkstad och 300 honung.",
+  "var": "data.js:98"
+ },
+ {
+  "en": "Great honey store",
+  "sv": "Stort honungsförråd",
+  "var": "data.js:99"
+ },
+ {
+  "en": "Doubles the size of all your stores and what the bees collect while you are away. For good.",
+  "sv": "Fördubblar alla förråd och det bina samlar medan du är borta. För alltid.",
+  "var": "data.js:99"
+ },
+ {
+  "en": "Key to the Heather Heath",
+  "sv": "Ljunghedens nyckel",
+  "var": "data.js:100"
+ },
+ {
+  "en": "Opens the Heather Heath and its heather honey vault right away.",
+  "sv": "Öppnar Ljungheden och dess ljunghonungsvalv direkt.",
+  "var": "data.js:100"
+ },
+ {
+  "en": "The whole tree",
+  "sv": "Hela trädet",
+  "var": "data.js:101"
+ },
+ {
+  "en": "Every meadow, double nectar for good, a hive of golden wax and 20 extra bees.",
+  "sv": "Alla ängar, dubbel nektar för alltid, en kupa i gyllene vax och 20 extra bin.",
+  "var": "data.js:101"
+ },
+ {
+  "en": "No connection to the server right now.",
+  "sv": "Ingen kontakt med servern just nu.",
+  "var": "main.js:25"
+ },
+ {
+  "en": "Thank you! Your purchase is ready.",
+  "sv": "Tack! Ditt köp är klart.",
+  "var": "main.js:73"
+ },
+ {
+  "en": "Friend added!",
+  "sv": "Vän tillagd!",
+  "var": "main.js:87"
+ },
+ {
+  "en": "Your hive has grown! New level: {0}.",
+  "sv": "Kupan har vuxit! Ny nivå: {0}.",
+  "var": "main.js:102"
+ },
+ {
+  "en": "The bees are buzzing at the entrance. They miss their queen.",
+  "sv": "Bina surrar vid ingången. De saknar sin drottning.",
+  "var": "notify.js:26"
+ },
+ {
+  "en": "The meadow is in bloom. Your workers are waiting for orders.",
+  "sv": "Ängen blommar. Dina arbetsbin väntar på order.",
+  "var": "notify.js:27"
+ },
+ {
+  "en": "Winter is coming to the apple tree. Is there honey enough?",
+  "sv": "Vintern närmar sig äppelträdet. Räcker honungen?",
+  "var": "notify.js:28"
+ },
+ {
+  "en": "The bees are home with full loads. The honey store is almost full!",
+  "sv": "Bina är hemma med full last. Honungsförrådet är nästan fullt!",
+  "var": "notify.js:37"
+ },
+ {
+  "en": "The {0} is blooming today – double nectar for your bees.",
+  "sv": "{0} blommar i dag – dubbel nektar åt dina bin.",
+  "var": "notify.js:39"
+ },
+ {
+  "en": "Your {0}-day streak ends tonight. A quick visit to the hive is enough.",
+  "sv": "Din svit på {0} dagar går ut i kväll. Ett kort besök i kupan räcker.",
+  "var": "notify.js:40"
+ },
+ {
+  "en": "Your hive ({0}) has kept collecting. Come and see how much honey there is!",
+  "sv": "Din kupa ({0}) har samlat hela tiden. Kom och se hur mycket honung det blev!",
+  "var": "notify.js:43"
+ },
+ {
+  "en": "Year {0}",
+  "sv": "År {0}",
+  "var": "screens.js:22"
+ },
+ {
+  "en": "Full!",
+  "sv": "Fullt!",
+  "var": "screens.js:62"
+ },
+ {
+  "en": "+1 bee",
+  "sv": "+1 bi",
+  "var": "screens.js:64"
+ },
+ {
+  "en": "The honey stores are full! Build more stores.",
+  "sv": "Honungsförrådet är fullt! Bygg fler förråd.",
+  "var": "screens.js:66"
+ },
+ {
+  "en": "{0} have finished blooming – {1} bees came home.",
+  "sv": "{0} har blommat ut – {1} bin kom hem.",
+  "var": "screens.js:67"
+ },
+ {
+  "en": "day {0}",
+  "sv": "dag {0}",
+  "var": "screens.js:85"
+ },
+ {
+  "en": "Winter goal {0}/{1}",
+  "sv": "Vintermål {0}/{1}",
+  "var": "screens.js:155"
+ },
+ {
+  "en": "Fill the stores before autumn ends. Tap here.",
+  "sv": "Fyll förrådet innan hösten tar slut. Tryck här.",
+  "var": "screens.js:164"
+ },
+ {
+  "en": "Meadow: {0} out · {1} home",
+  "sv": "Ängen: {0} ute · {1} hemma",
+  "var": "screens.js:171"
+ },
+ {
+  "en": "Next home in {0}",
+  "sv": "Nästa hem om {0}",
+  "var": "screens.js:173"
+ },
+ {
+  "en": "Today: {0} ×2",
+  "sv": "I dag: {0} ×2",
+  "var": "screens.js:173"
+ },
+ {
+  "en": "Send",
+  "sv": "Skicka",
+  "var": "screens.js:174"
+ },
+ {
+  "en": "{0} bees flew out.",
+  "sv": "{0} bin flög ut.",
+  "var": "screens.js:174"
+ },
+ {
+  "en": "No meadow is blooming with room right now.",
+  "sv": "Ingen äng blommar med plats just nu.",
+  "var": "screens.js:174"
+ },
+ {
+  "en": "All bees are already out.",
+  "sv": "Alla bin är redan ute.",
+  "var": "screens.js:174"
+ },
+ {
+  "en": "Build",
+  "sv": "Bygg",
+  "var": "screens.js:179"
+ },
+ {
+  "en": "Meadow",
+  "sv": "Ängen",
+  "var": "screens.js:180"
+ },
+ {
+  "en": "Shop",
+  "sv": "Butik",
+  "var": "screens.js:181"
+ },
+ {
+  "en": "Friends",
+  "sv": "Vänner",
+  "var": "screens.js:182"
+ },
+ {
+  "en": "Build a wax workshop: tap Build.",
+  "sv": "Bygg en vaxverkstad: tryck på Bygg.",
+  "var": "screens.js:191"
+ },
+ {
+  "en": "The bees need flowers. Tap Meadow.",
+  "sv": "Bina behöver blommor. Tryck på Ängen.",
+  "var": "screens.js:192"
+ },
+ {
+  "en": "Skip guide",
+  "sv": "Hoppa över guiden",
+  "var": "screens.js:208"
+ },
+ {
+  "en": "The meadow",
+  "sv": "Ängen",
+  "var": "screens.js:222"
+ },
+ {
+  "en": "Send all",
+  "sv": "Skicka alla",
+  "var": "screens.js:223"
+ },
+ {
+  "en": "{0} home · {1} out",
+  "sv": "{0} hemma · {1} ute",
+  "var": "screens.js:224"
+ },
+ {
+  "en": "Bees fly by themselves now. Tap back to the hive.",
+  "sv": "Nu flyger bina själva. Tryck tillbaka till kupan.",
+  "var": "screens.js:226"
+ },
+ {
+  "en": "Opens in year {0} – get through a winter to reach it.",
+  "sv": "Öppnas år {0} – klara en vinter för att nå dit.",
+  "var": "screens.js:245"
+ },
+ {
+  "en": "The heath blooms in autumn, when everything else has faded.",
+  "sv": "Ljungen blommar på hösten, när allt annat har blommat ut.",
+  "var": "screens.js:246"
+ },
+ {
+  "en": "Today ×2",
+  "sv": "I dag ×2",
+  "var": "screens.js:268"
+ },
+ {
+  "en": "Blooms in {0}",
+  "sv": "Blommar på {0}",
+  "var": "screens.js:269"
+ },
+ {
+  "en": "+{0} honey · {1}s",
+  "sv": "+{0} honung · {1} s",
+  "var": "screens.js:271"
+ },
+ {
+  "en": "This meadow is full.",
+  "sv": "Den här ängen är full.",
+  "var": "screens.js:276"
+ },
+ {
+  "en": "No bees at home. The nursery raises more.",
+  "sv": "Inga bin hemma. Barnkammaren föder fler.",
+  "var": "screens.js:276"
+ },
+ {
+  "en": "Tap + to send bees to the dandelions.",
+  "sv": "Tryck på + för att skicka bin till maskrosorna.",
+  "var": "screens.js:278"
+ },
+ {
+  "en": "Build a cell",
+  "sv": "Bygg en cell",
+  "var": "screens.js:291"
+ },
+ {
+  "en": "Cost: {0} wax · you have {1}",
+  "sv": "Kostar {0} vax · du har {1}",
+  "var": "screens.js:293"
+ },
+ {
+  "en": "No room left this year. The hive can grow wider after the winter.",
+  "sv": "Ingen plats kvar i år. Kupan kan växa ut efter vintern.",
+  "var": "screens.js:294"
+ },
+ {
+  "en": "Opens in year {0}.",
+  "sv": "Öppnas år {0}.",
+  "var": "screens.js:299"
+ },
+ {
+  "en": "Not enough wax. Wax workshops make wax from honey.",
+  "sv": "Inte tillräckligt med vax. Vaxverkstäder gör vax av honung.",
+  "var": "screens.js:301"
+ },
+ {
+  "en": "The wax workshop makes wax to build with.",
+  "sv": "Vaxverkstaden gör vax att bygga med.",
+  "var": "screens.js:312"
+ },
+ {
+  "en": "Being built …",
+  "sv": "Byggs …",
+  "var": "screens.js:323"
+ },
+ {
+  "en": "Level {0}/3",
+  "sv": "Nivå {0}/3",
+  "var": "screens.js:323"
+ },
+ {
+  "en": "The queen's gifts",
+  "sv": "Drottningens gåvor",
+  "var": "screens.js:327"
+ },
+ {
+  "en": "Get through a winter and the queen learns something new.",
+  "sv": "Klara en vinter så lär sig drottningen något nytt.",
+  "var": "screens.js:328"
+ },
+ {
+  "en": "Hive: {0} · {1} cells",
+  "sv": "Kupan: {0} · {1} celler",
+  "var": "screens.js:330"
+ },
+ {
+  "en": "Wax making: on",
+  "sv": "Vaxtillverkning: på",
+  "var": "screens.js:333"
+ },
+ {
+  "en": "Wax making: paused",
+  "sv": "Vaxtillverkning: pausad",
+  "var": "screens.js:333"
+ },
+ {
+  "en": "Strengthen (+{1}%) · {0} wax",
+  "sv": "Förstärk (+{1} %) · {0} vax",
+  "var": "screens.js:336"
+ },
+ {
+  "en": "Not enough wax.",
+  "sv": "Inte tillräckligt med vax.",
+  "var": "screens.js:336"
+ },
+ {
+  "en": "Remove cell",
+  "sv": "Riv cellen",
+  "var": "screens.js:338"
+ },
+ {
+  "en": "Tap again to remove it. You get some wax back.",
+  "sv": "Tryck igen för att riva. Du får tillbaka lite vax.",
+  "var": "screens.js:338"
+ },
+ {
+  "en": "Other cells hang from this one.",
+  "sv": "Andra celler hänger i den här.",
+  "var": "screens.js:338"
+ },
+ {
+  "en": "The winter goal",
+  "sv": "Vintermålet",
+  "var": "screens.js:342"
+ },
+ {
+  "en": "When autumn ends, the colony eats {0} honey to get through the winter. Fill the stores and build more honey stores if they are too small.",
+  "sv": "När hösten tar slut äter samhället {0} honung för att klara vintern. Fyll förrådet och bygg fler honungsförråd om det är för litet.",
+  "var": "screens.js:345"
+ },
+ {
+  "en": "Stores hold: {0}",
+  "sv": "Förrådet rymmer: {0}",
+  "var": "screens.js:346"
+ },
+ {
+  "en": "Winter is at the door.",
+  "sv": "Vintern står för dörren.",
+  "var": "screens.js:347"
+ },
+ {
+  "en": "Days left of the year: {0}",
+  "sv": "Dagar kvar av året: {0}",
+  "var": "screens.js:347"
+ },
+ {
+  "en": "A missed winter is never the end: you wake to a smaller spring and try again.",
+  "sv": "En missad vinter är aldrig slutet: du vaknar till en mindre vår och försöker igen.",
+  "var": "screens.js:348"
+ },
+ {
+  "en": "The stores hold {0} honey and the winter needs {1}. The colony huddles together around the queen.",
+  "sv": "Förrådet har {0} honung och vintern kräver {1}. Samhället kryper ihop kring drottningen.",
+  "var": "screens.js:360"
+ },
+ {
+  "en": "The stores hold {0} honey but the winter needs {1}. Some bees will not make it – but the hive lives on.",
+  "sv": "Förrådet har {0} honung men vintern kräver {1}. Några bin klarar sig inte – men kupan lever vidare.",
+  "var": "screens.js:360"
+ },
+ {
+  "en": "Go into winter",
+  "sv": "Gå in i vintern",
+  "var": "screens.js:361"
+ },
+ {
+  "en": "The hive made it!",
+  "sv": "Kupan klarade vintern!",
+  "var": "screens.js:366"
+ },
+ {
+  "en": "Year {0} begins. The queen has learned something new.",
+  "sv": "År {0} börjar. Drottningen har lärt sig något nytt.",
+  "var": "screens.js:367"
+ },
+ {
+  "en": "New meadow: {0}!",
+  "sv": "Ny äng: {0}!",
+  "var": "screens.js:368"
+ },
+ {
+  "en": "Choose the queen's gift",
+  "sv": "Välj drottningens gåva",
+  "var": "screens.js:369"
+ },
+ {
+  "en": "A smaller spring",
+  "sv": "En mindre vår",
+  "var": "screens.js:371"
+ },
+ {
+  "en": "{0} bees were lost in the cold. Year {1} starts again – build more honey stores this time.",
+  "sv": "{0} bin gick förlorade i kylan. År {1} börjar om – bygg fler honungsförråd den här gången.",
+  "var": "screens.js:372"
+ },
+ {
+  "en": "Welcome the spring",
+  "sv": "Välkomna våren",
+  "var": "screens.js:373"
+ },
+ {
+  "en": "The queen's gift",
+  "sv": "Drottningens gåva",
+  "var": "screens.js:379"
+ },
+ {
+  "en": "Welcome back!",
+  "sv": "Välkommen tillbaka!",
+  "var": "screens.js:391"
+ },
+ {
+  "en": "You were away {0}",
+  "sv": "Du var borta {0}",
+  "var": "screens.js:394"
+ },
+ {
+  "en": "new bees",
+  "sv": "nya bin",
+  "var": "screens.js:395"
+ },
+ {
+  "en": "The stores filled up while you were away. A great honey store doubles them – for good.",
+  "sv": "Förrådet blev fullt medan du var borta. Ett stort honungsförråd fördubblar det – för alltid.",
+  "var": "screens.js:399"
+ },
+ {
+  "en": "Lovely",
+  "sv": "Härligt",
+  "var": "screens.js:401"
+ },
+ {
+  "en": "Daily gift",
+  "sv": "Dagens gåva",
+  "var": "screens.js:413"
+ },
+ {
+  "en": "Day {0}",
+  "sv": "Dag {0}",
+  "var": "screens.js:418"
+ },
+ {
+  "en": "{0} days in a row: +{1}% on gifts. A missed day only resets the bonus.",
+  "sv": "{0} dagar i rad: +{1} % på gåvorna. En missad dag nollar bara bonusen.",
+  "var": "screens.js:426"
+ },
+ {
+  "en": "Come back every day for a bonus. A missed day never takes what you have.",
+  "sv": "Kom tillbaka varje dag för en bonus. En missad dag tar aldrig det du har.",
+  "var": "screens.js:426"
+ },
+ {
+  "en": "Take today's gift",
+  "sv": "Ta dagens gåva",
+  "var": "screens.js:427"
+ },
+ {
+  "en": "Come back tomorrow",
+  "sv": "Kom tillbaka i morgon",
+  "var": "screens.js:427"
+ },
+ {
+  "en": "(+{0}% streak bonus)",
+  "sv": "(+{0} % svitbonus)",
+  "var": "screens.js:431"
+ },
+ {
+  "en": "{0} days in a row!",
+  "sv": "{0} dagar i rad!",
+  "var": "screens.js:432"
+ },
+ {
+  "en": "The whole hive is humming for you.",
+  "sv": "Hela kupan surrar för dig.",
+  "var": "screens.js:432"
+ },
+ {
+  "en": "No ads, no loot boxes. Every season can be won for free. Purchases follow your Apple account.",
+  "sv": "Inga annonser, inga slumplådor. Varje säsong går att klara gratis. Köpen följer ditt Apple-konto.",
+  "var": "screens.js:441"
+ },
+ {
+  "en": "The hive shop",
+  "sv": "Kupans butik",
+  "var": "screens.js:444"
+ },
+ {
+  "en": "Best value",
+  "sv": "Bäst värde",
+  "var": "screens.js:456"
+ },
+ {
+  "en": "Most popular",
+  "sv": "Populärast",
+  "var": "screens.js:456"
+ },
+ {
+  "en": "{0} h left",
+  "sv": "{0} h kvar",
+  "var": "screens.js:456"
+ },
+ {
+  "en": "✓ Yours",
+  "sv": "✓ Din",
+  "var": "screens.js:459"
+ },
+ {
+  "en": "Thank you! The bees are delighted.",
+  "sv": "Tack! Bina är förtjusta.",
+  "var": "screens.js:462"
+ },
+ {
+  "en": "Purchases are made in the iPhone app.",
+  "sv": "Köp görs i iPhone-appen.",
+  "var": "screens.js:463"
+ },
+ {
+  "en": "Waiting for approval.",
+  "sv": "Väntar på godkännande.",
+  "var": "screens.js:464"
+ },
+ {
+  "en": "Could not reach the App Store.",
+  "sv": "Kunde inte nå App Store.",
+  "var": "screens.js:465"
+ },
+ {
+  "en": "Restore purchases",
+  "sv": "Återställ köp",
+  "var": "screens.js:471"
+ },
+ {
+  "en": "Purchases restored.",
+  "sv": "Köpen är återställda.",
+  "var": "screens.js:471"
+ },
+ {
+  "en": "Nothing to restore.",
+  "sv": "Inget att återställa.",
+  "var": "screens.js:471"
+ },
+ {
+  "en": "Your code: {0}",
+  "sv": "Din kod: {0}",
+  "var": "screens.js:486"
+ },
+ {
+  "en": "Invite a friend",
+  "sv": "Bjud in en vän",
+  "var": "screens.js:489"
+ },
+ {
+  "en": "That is your own code.",
+  "sv": "Det är din egen kod.",
+  "var": "screens.js:498"
+ },
+ {
+  "en": "No connection right now.",
+  "sv": "Ingen kontakt just nu.",
+  "var": "screens.js:498"
+ },
+ {
+  "en": "No one has that code.",
+  "sv": "Ingen har den koden.",
+  "var": "screens.js:498"
+ },
+ {
+  "en": "{0} swarm bees arrived – take them!",
+  "sv": "{0} svärmbin har kommit – ta emot!",
+  "var": "screens.js:505"
+ },
+ {
+  "en": "+{0} bees and +{1} pollen",
+  "sv": "+{0} bin och +{1} pollen",
+  "var": "screens.js:505"
+ },
+ {
+  "en": "No friends yet. Share your code – you can see each other's hives and send swarm bees with pollen.",
+  "sv": "Inga vänner än. Dela din kod – ni ser varandras kupor och kan skicka svärmbin med pollen.",
+  "var": "screens.js:507"
+ },
+ {
+  "en": "A swarm bee flew to {0}.",
+  "sv": "Ett svärmbi flög till {0}.",
+  "var": "screens.js:517"
+ },
+ {
+  "en": "Language",
+  "sv": "Språk",
+  "var": "screens.js:530"
+ },
+ {
+  "en": "Settings",
+  "sv": "Inställningar",
+  "var": "screens.js:538"
+ },
+ {
+  "en": "Music",
+  "sv": "Musik",
+  "var": "screens.js:540"
+ },
+ {
+  "en": "Sound",
+  "sv": "Ljud",
+  "var": "screens.js:541"
+ },
+ {
+  "en": "Reminders",
+  "sv": "Påminnelser",
+  "var": "screens.js:542"
+ },
+ {
+  "en": "Show the guide",
+  "sv": "Visa guiden",
+  "var": "screens.js:545"
+ },
+ {
+  "en": "More games from 8bitcat",
+  "sv": "Fler spel från 8bitcat",
+  "var": "screens.js:546"
+ },
+ {
+  "en": "Rate the game",
+  "sv": "Betygsätt spelet",
+  "var": "screens.js:548"
+ },
+ {
+  "en": "Reset my friend code",
+  "sv": "Nollställ min vänkod",
+  "var": "screens.js:549"
+ },
+ {
+  "en": "Tap again to erase your code and friends from the server.",
+  "sv": "Tryck igen för att radera din kod och dina vänner från servern.",
+  "var": "screens.js:550"
+ },
+ {
+  "en": "Erased. You have a new code.",
+  "sv": "Raderat. Du har fått en ny kod.",
+  "var": "screens.js:552"
+ },
+ {
+  "en": "Could not reach the server. Try again later.",
+  "sv": "Kunde inte nå servern. Försök igen senare.",
+  "var": "screens.js:552"
+ },
+ {
+  "en": "Privacy",
+  "sv": "Integritet",
+  "var": "screens.js:554"
+ },
+ {
+  "en": "Support",
+  "sv": "Support",
+  "var": "screens.js:555"
+ },
+ {
+  "en": "More games",
+  "sv": "Fler spel",
+  "var": "screens.js:582"
+ },
+ {
+  "en": "Other games and apps from 8bitcat. A tap opens the App Store.",
+  "sv": "Andra spel och appar från 8bitcat. Ett tryck öppnar App Store.",
+  "var": "screens.js:584"
+ },
+ {
+  "en": "Bees are flying!",
+  "sv": "Bina flyger!",
+  "var": "screens.js:601"
+ },
+ {
+  "en": "Shall I tell you when the bees come home with a full load, and when the meadow's flower of the day is blooming?",
+  "sv": "Ska jag säga till när bina kommer hem med full last, och när dagens blomma slår ut på ängen?",
+  "var": "screens.js:603"
+ },
+ {
+  "en": "At most two a day, never at night. You can turn it off in the settings.",
+  "sv": "Högst två om dagen, aldrig på natten. Du kan stänga av det i inställningarna.",
+  "var": "screens.js:604"
+ },
+ {
+  "en": "Yes, tell me",
+  "sv": "Ja, säg till",
+  "var": "screens.js:605"
+ },
+ {
+  "en": "Not now",
+  "sv": "Inte nu",
+  "var": "screens.js:606"
+ },
+ {
+  "en": "Only for the next {0} hours",
+  "sv": "Bara i {0} timmar till",
+  "var": "screens.js:613"
+ },
+ {
+  "en": "You are close to the winter goal. A drop of nectar fills your honey stores right now.",
+  "sv": "Du är nära vintermålet. En droppe nektar fyller honungsförrådet direkt.",
+  "var": "screens.js:620"
+ },
+ {
+  "en": "The stores are full!",
+  "sv": "Förrådet är fullt!",
+  "var": "screens.js:621"
+ },
+ {
+  "en": "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}",
+  "sv": "Hälsa på i min bikupa i Combhollow Hive och skicka ett svärmbi! Min kupkod: {0}",
+  "var": "share.js:7"
+ }
+]

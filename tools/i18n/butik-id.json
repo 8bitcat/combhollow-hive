@@ -1,0 +1,38 @@
+{
+ "store": {
+  "name": "Combhollow Hive",
+  "subtitle": "Kota lebah di pohon apel",
+  "promo": "Bangun kota lebah di dalam pohon apel berongga. Kirim pekerjamu ke padang, isi gudang madu, dan bawa koloni melewati musim dingin.",
+  "description": "Combhollow Hive adalah game pembangun kota pixel-art yang nyaman di dalam pohon apel berongga. Bangun koloni lebahmu sel lilin demi sel lilin, kirim lebah pekerja ke padang, dan isi gudang sebelum musim dingin tiba.\n\nBANGUN SARANGNYA\nSetiap sel adalah bangunan: gudang madu, lumbung serbuk sari, kamar bayi yang membesarkan lebah baru, dan bengkel lilin yang mengubah madu jadi lilin untuk sel berikutnya. Rencanakan sarangmu, perkuat sel-selnya, dan saksikan sarang tumbuh dari beberapa sel menjadi kota emas.\n\nKIRIM PARA PEKERJA\nTempatkan lebahmu di dandelion, bunga apel, semanggi, pohon linden, dan heather. Setiap bunga mekar di musimnya sendiri dan memberi campuran nektar dan serbuk sari yang berbeda. Setiap hari satu bunga memberi nektar ganda.\n\nLEWATI MUSIM DINGIN\nSemi, panas, gugur – lalu target musim dingin. Simpan cukup madu dan sang ratu belajar hal baru, padang baru terbuka, dan jenis sel baru muncul: dinding propolis, royal jelly, dan brankas madu heather. Gagal mencapai target? Kamu mulai dari musim semi yang lebih kecil. Tak ada yang hilang selamanya.\n\nSARANG BEKERJA SAAT KAMU PERGI\nLebahmu terus terbang saat aplikasi ditutup, sampai batas gudangmu. Kembali ke toples penuh – dan hadiah harian.\n\nTEMAN\nBagikan kode sarang enam digitmu, lihat sarang teman-temanmu, dan kirim lebah kawanan berisi serbuk sari sekali sehari. Tanpa akun.\n\nGratis dimainkan dari awal sampai akhir. Pembelian opsional: setetes nektar, kawanan awal, gudang madu besar, kunci Padang Heather, dan seluruh pohon. Tanpa iklan, tanpa loot box. Dalam 15 bahasa.\n\nDibuat oleh 8bitcat.",
+  "whatsNew": "Versi pertama Combhollow Hive.",
+  "keywords": "lebah,sarang,madu,bangun kota,koloni,idle,tycoon,padang,bunga,santai,ratu,musim,simulasi"
+ },
+ "iap": {
+  "nectar": [
+   "Setetes nektar",
+   "Langsung mengisi gudang madumu"
+  ],
+  "starter": [
+   "Kawanan awal",
+   "5 lebah, bengkel lilin, 300 madu"
+  ],
+  "bigstore": [
+   "Gudang madu besar",
+   "Gudang ganda dan panen ganda saat pergi"
+  ],
+  "heath": [
+   "Kunci Padang Heather",
+   "Langsung membuka padang dan brankasnya"
+  ],
+  "tree": [
+   "Seluruh pohon",
+   "Semua padang, nektar ganda, 20 lebah"
+  ]
+ },
+ "gc": {},
+ "push": {
+  "svarm": "{0} mengirimimu lebah kawanan berserbuk sari!",
+  "tillbaka": "Lebah berdengung di pintu. Padang sedang mekar.",
+  "nyvarld": "Padang baru terbuka! Bunga-bunga baru menunggu lebahmu di Combhollow Hive."
+ }
+}

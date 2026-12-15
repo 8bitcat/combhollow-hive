@@ -1,0 +1,38 @@
+{
+ "store": {
+  "name": "Combhollow Hive",
+  "subtitle": "Včelí město v jabloni",
+  "promo": "Postav včelí město v dutém jabloňovém stromě. Pošli dělnice na louku, naplň medové zásobárny a převeď kolonii přes zimu.",
+  "description": "Combhollow Hive je útulná pixel-artová budovatelská hra v dutém jabloňovém stromě. Stavěj svou včelí kolonii buňku po buňce, posílej dělnice na louky a naplň zásoby dřív, než přijde zima.\n\nSTAVĚJ PLÁST\nKaždá buňka je budova: medové zásobárny, spižírny pylu, líhně, které odchovávají nové včely, a voskárny, které mění med na vosk pro další buňku. Naplánuj plást, zesiluj buňky a sleduj, jak úl roste z pár buněk ve zlaté město.\n\nPOŠLI DĚLNICE\nPosílej včely na pampelišky, jabloňový květ, jetel, lípy a vřes. Každá květina kvete ve své sezoně a dává vlastní směs nektaru a pylu. Každý den dává jedna květina dvojitý nektar.\n\nPŘEŽIJ ZIMU\nJaro, léto, podzim – a pak zimní cíl. Uskladni dost medu a královna se naučí něco nového, otevře se nová louka a objeví se nové druhy buněk: propolisová zeď, mateří kašička a sklep vřesového medu. Cíl nesplníš? Začneš menším jarem. Nic se neztratí navždy.\n\nÚL PRACUJE, KDYŽ JSI PRYČ\nTvé včely létají dál, i když je aplikace zavřená, až do limitu zásobáren. Vrať se k plným sklenicím – a k dennímu daru.\n\nPŘÁTELÉ\nSdílej svůj šestimístný kód úlu, prohlížej úly přátel a jednou denně jim pošli včelu z roje s pylem. Bez účtu.\n\nZdarma od začátku do konce. Volitelné nákupy: kapka nektaru, startovní roj, velká medová zásobárna, klíč k Vřesovišti a celý strom. Žádné reklamy ani loot boxy. V 15 jazycích.\n\nVytvořilo 8bitcat.",
+  "whatsNew": "První verze Combhollow Hive.",
+  "keywords": "včely,úl,med,budování města,kolonie,idle,tycoon,louka,květiny,útulná,královna,roční období"
+ },
+ "iap": {
+  "nectar": [
+   "Kapka nektaru",
+   "Hned naplní tvé medové zásobárny"
+  ],
+  "starter": [
+   "Startovní roj",
+   "5 včel, voskárna, 300 medu"
+  ],
+  "bigstore": [
+   "Velká medová zásobárna",
+   "Dvojité zásoby a dvojitý sběr bez tebe"
+  ],
+  "heath": [
+   "Klíč k Vřesovišti",
+   "Hned otevře vřesoviště a sklep"
+  ],
+  "tree": [
+   "Celý strom",
+   "Všechny louky, dvojitý nektar, 20 včel"
+  ]
+ },
+ "gc": {},
+ "push": {
+  "svarm": "{0} ti poslal(a) včelu z roje s pylem!",
+  "tillbaka": "Včely bzučí u česna. Louka kvete.",
+  "nyvarld": "Otevřela se nová louka! V Combhollow Hive na tvé včely čekají nové květiny."
+ }
+}
