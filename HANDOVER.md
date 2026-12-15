@@ -15,14 +15,16 @@
 - **Repo:** https://github.com/8bitcat/combhollow-hive (master). Push only with `bash tools/push.sh`.
 
 ## Remaining (1.0.1 / next version)
-1. **AI audio (gpu:44 in `_lock/KO.md`).**
-   - `bash /d/GamesProjects/ai-ljud/ch_kedja.sh` waits for its turn and then generates 4 songs × 2 plus 24 sounds × 3.
-   - It logs to `ai-ljud/ut-ch-kedja.log`, and finished files are skipped, so it can be restarted.
-   - When it is done:
-     - `python ai-ljud/ch_valj.py` (selection and encoding into `audio/`)
-     - remove the KO row (`jobb.mjs klar gpu:44`)
-     - send «din tur» to the next session in KO.md
+1. **AI audio (gpu:44 in `_lock/KO.md`) runs standalone** and survives the window closing.
+   - Started 2026-12-15 09:21 as **node PID 114512**:
+     `node jobb.mjs kor gpu:44 --utan-heavy --vakta ai-ljud/ut-ch --vakta ai-ljud/ut-ch-kedja.log -- bash ai-ljud/ch_fristaende.sh`.
+   - The script runs ch_kedja.sh (4 songs × 2 + 24 sounds × 3), then `ch_valj.py auto` + `kontroll`, which write to `audio/`.
+   - Logs: `ai-ljud/ut-ch-jobb.log`, `ut-ch-kedja.log`, `ut-ch-valj.log`. The job system marks the job done and removes the KO row.
+   - When the tower wakes the session:
+     - check `ut-ch-valj.log` (no silent files)
+     - run `node tools/shot.mjs` and a quick listen
      - `node tools/slapp.mjs 1.0.2 "Eget ljud"`
+     - send «din tur» to the next session in KO.md if the job system hasn't already
    - Until then 1.0 uses reserve audio from our own AI music (BESLUT.md).
 2. **Screenshots for 11 more languages** (only en-US, sv, de-DE and fr-FR are uploaded).
    - The images are already in `app/store/skarmbilder/<sprak>/`.
