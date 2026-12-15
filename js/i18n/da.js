@@ -226,5 +226,6 @@ export default {
   "Only for the next {0} hours": "Kun de næste {0} timer",
   "You are close to the winter goal. A drop of nectar fills your honey stores right now.": "Du er tæt på vintermålet. En dråbe nektar fylder dine honninglagre med det samme.",
   "The stores are full!": "Lagrene er fulde!",
-  "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}": "Besøg min bikube i Combhollow Hive og send mig en sværmbi! Min kubekode: {0}"
+  "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}": "Besøg min bikube i Combhollow Hive og send mig en sværmbi! Min kubekode: {0}",
+  "Tap {0}.": "Tryk på {0}."
 };

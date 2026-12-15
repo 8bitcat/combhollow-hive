@@ -226,5 +226,6 @@ export default {
   "Only for the next {0} hours": "Alleen de komende {0} uur",
   "You are close to the winter goal. A drop of nectar fills your honey stores right now.": "Je zit dicht bij het winterdoel. Een druppel nectar vult je honingvoorraden meteen.",
   "The stores are full!": "De voorraden zijn vol!",
-  "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}": "Bezoek mijn bijenkorf in Combhollow Hive en stuur me een zwermbij! Mijn korfcode: {0}"
+  "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}": "Bezoek mijn bijenkorf in Combhollow Hive en stuur me een zwermbij! Mijn korfcode: {0}",
+  "Tap {0}.": "Tik op {0}."
 };

@@ -227,4 +227,5 @@ export default {
   "You are close to the winter goal. A drop of nectar fills your honey stores right now.": "Jsi blízko zimního cíle. Kapka nektaru hned naplní tvé medové zásobárny.",
   "The stores are full!": "Zásobárny jsou plné!",
   "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}": "Navštiv můj včelí úl v Combhollow Hive a pošli mi včelu z roje! Můj kód úlu: {0}",
+  "Tap {0}.": "Klepni na {0}."
 };

@@ -21,7 +21,10 @@ export function initInput(cv) {
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { P.down = false; });
 }
 export const pointer = P;
-export function begin() { hits = []; barrier = 0; for (const s of scrolls.values()) s.live = false; }
+export function begin() { hits = []; barrier = 0; guardR = null; for (const s of scrolls.values()) s.live = false; }
+// guiden (grundregel 1c): bara de här ytorna tar emot tryck denna bildruta, resten av skärmen är nedtonad
+let guardR = null;
+export function guard(...rs) { guardR = rs.filter(Boolean); }
 // anmäl en tryckyta. → true om fingret hålls nere på den just nu (för nedtryckt utseende)
 export function hit(x, y, w, h, fn, o = {}) {
   hits.push({ x, y, w, h, fn, clip: clipStack[clipStack.length - 1] || null, quiet: o.quiet });
@@ -32,7 +35,9 @@ export function block() { barrier = hits.length; }
 export function end() {
   const tp = P.tap; P.tap = null;
   if (window.__prov && window.__hm) window.__hm.hits = hits.slice(barrier).map((h) => ({ x: h.x, y: h.y, w: h.w, h: h.h }));
+  if (window.__ch) window.__ch.guardR = guardR;   // proven (tools/dbg/guide.mjs) läser målet
   if (!tp) return;
+  if (guardR && !guardR.some((r) => inside(tp.x, tp.y, r.x, r.y, r.w, r.h))) return;
   for (let i = hits.length - 1; i >= barrier; i--) {
     const h = hits[i];
     if (!inside(tp.x, tp.y, h.x, h.y, h.w, h.h)) continue;

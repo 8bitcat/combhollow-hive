@@ -226,5 +226,6 @@ export default {
   "Only for the next {0} hours": "Vain seuraavat {0} tuntia",
   "You are close to the winter goal. A drop of nectar fills your honey stores right now.": "Olet lähellä talvitavoitetta. Pisara mettä täyttää hunajavarastosi heti.",
   "The stores are full!": "Varastot ovat täynnä!",
-  "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}": "Käy katsomassa mehiläispesääni Combhollow Hivessä ja lähetä minulle parvimehiläinen! Pesäkoodini: {0}"
+  "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}": "Käy katsomassa mehiläispesääni Combhollow Hivessä ja lähetä minulle parvimehiläinen! Pesäkoodini: {0}",
+  "Tap {0}.": "Napauta: {0}."
 };

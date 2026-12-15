@@ -227,4 +227,5 @@ export default {
   "You are close to the winter goal. A drop of nectar fills your honey stores right now.": "Kış hedefine yakınsın. Bir damla nektar bal depolarını hemen doldurur.",
   "The stores are full!": "Depolar dolu!",
   "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}": "Combhollow Hive'daki arı kovanımı ziyaret et ve bana bir oğul arısı gönder! Kovan kodum: {0}",
+  "Tap {0}.": "{0} öğesine dokun."
 };

@@ -3,7 +3,7 @@
 // Engångsköpen går att återställa; kassapåsarna är förbrukningsköp och bokförs per transaktions-id, så att samma
 // köp aldrig ger kassa två gånger. Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
 import { known } from './font.js';
-import { S, kop, persistKop, grantProduct } from './state.js';
+import { kop, persistKop, grantProduct } from './state.js';
 import { PRODUCTS } from './data.js';
 
 const PFX = 'io.eightbitcat.combhollowhive.';
@@ -13,8 +13,7 @@ const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? windo
 export const canBuy = () => !!plug() || TEST;
 const prices = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
-// G1: köpet, vilken produkt och vilken speldag (priset följer produkten: data.js PRODUCTS)
-const st8Kop = (k) => { st8('kop'); st8('kop_' + k); st8('kop_dag' + Math.min(30, (S.days?.length | 0))); };
+const st8Kop = () => st8('kop');   // produkt och speldag skickas av butiken i screens.js (kop:<produkt>:d<dag>)
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
 export const priceText = (k) => prices[k] || PRODUCTS[k].usd;
 

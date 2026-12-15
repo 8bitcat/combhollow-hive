@@ -2,7 +2,7 @@
 // med hit()/button() (ui.js). Guiden pekar på de riktiga knapparna (G.guide 1–6).
 import { V, PAL, rect, panel, icon, icon8, blit, shadow } from './gfx.js';
 import { text, para, wrap, textW, LINE, fit } from './font.js';
-import { hit, button, iconButton, modal, scroll, endScroll, scrollTo, dot, plate } from './ui.js';
+import { hit, button, iconButton, modal, scroll, endScroll, scrollTo, dot, plate, guard } from './ui.js';
 import { G, say1, queenSays } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { CELLS, BUILD_ORDER, ZONES, PATCHES, SEASONS, DAYS_PER, DAY_S, YEAR_DAYS, LEVELS, ABILITIES, PRODUCTS, ORDER, GIFTS, MORE, CENTER, BUILD_TIME } from './data.js';
@@ -160,8 +160,8 @@ function meter(c) {
   // förrådets tak som en streckmarkering när det inte räcker till målet
   if (cap < need) { const mx = bx + 1 + Math.round((bw - 2) * cap / need); rect(c, mx, by - 2, 1, 10, PAL.r2); }
   if (canWinter()) button(c, x + w - 56, y + 4, 52, 18, L(['Winter', 'Vinter']), () => G.show('winter'), { kind: f >= 1 ? 'leaf' : 'red', icon: 'snow' });
-  hit(x, y, w - (canWinter() ? 58 : 0), 26, () => G.show('goal'), { quiet: false });
-  if (G.guide === 6) guideArrow(c, x + w / 2, y + 2, L(['Fill the stores before autumn ends. Tap here.', 'Fyll förrådet innan hösten tar slut. Tryck här.']));
+  hit(x, y, w - (canWinter() ? 58 : 0), 26, () => { G.show('goal'); if (G.guide === 6) G.guideNext(7); }, { quiet: false });
+  if (G.guide === 6) guideArrow(c, x + w / 2, y + 2, L(['Fill the stores before autumn ends. Tap here.', 'Fyll förrådet innan hösten tar slut. Tryck här.']), { x, y, w: w - (canWinter() ? 58 : 0), h: 26 });
 }
 function meadowBar(c) {
   const x = V.cx + 4, w = V.cw - 8, y = H.meterY + 29, o = out(), hm = home();
@@ -188,14 +188,19 @@ function tabs(c) {
     text(c, lab, x + Math.round((w - 2) / 2), y + 19 + (d ? 2 : 0), { align: 'c', color: PAL.cream, outline: i === 1 ? '#26421e' : PAL.tr4 });
     if (dt) dot(c, x + w - 9, y - 2);
   });
-  if (G.guide === 1) guideArrow(c, x0 + w / 2, y, L(['Build a wax workshop: tap Build.', 'Bygg en vaxverkstad: tryck på Bygg.']));
-  if (G.guide === 3) guideArrow(c, x0 + w * 1.5, y, L(['The bees need flowers. Tap Meadow.', 'Bina behöver blommor. Tryck på Ängen.']));
+  if (G.guide === 1 || G.guide === 2) guideArrow(c, x0 + w / 2, y, L(['Build a wax workshop: tap Build.', 'Bygg en vaxverkstad: tryck på Bygg.']), { x: x0, y, w: w - 2, h: 30 });
+  if (G.guide === 3) guideArrow(c, x0 + w * 1.5, y, L(['The bees need flowers. Tap Meadow.', 'Bina behöver blommor. Tryck på Ängen.']), { x: x0 + w, y, w: w - 2, h: 30 });
 }
 export function goMeadow() { G.go('meadow'); play('blomma'); ambience('amb_ang'); G.st8('angen'); if (G.guide === 3) G.guideNext(4); }
 export function openShop(mark = null, pitch = null) { G.show('shop', { mark, pitch }); G.st8('butik_oppnad'); }
 
 // ---------- guidens pil och pratbubbla ----------
-function guideArrow(c, x, y, msg) {
+// Grundregel 1c: skärmens kod anmäler stegets mål (t = knappens yta) med guideArrow; drawGuide ritar sedan, ovanpå allt,
+// nedtoningen runt målet, en pulserande ram, pratbubblan och «Hoppa över», och släpper bara igenom tryck på målet och
+// «Hoppa över». Ritas målet inte i en bildruta (t.ex. rutan stängd) spärras ingenting, så guiden kan aldrig låsa spelet.
+let gm = null;
+function guideArrow(c, x, y, msg, t) { gm = { x, y, msg, t }; }
+function bubble(c, x, y, msg) {
   const bob = Math.round(Math.sin(G.t * 5) * 2), lines = wrap(msg, Math.min(170, V.cw - 30)), w = Math.max(...lines.map((l) => textW(l))) + 12, h = lines.length * LINE + 8;
   const bx = Math.round(Math.max(V.cx + 4, Math.min(V.cx + V.cw - w - 4, x - w / 2))), by = Math.round(y - h - 14 + bob);
   panel(c, bx, by, w, h, 'wax');
@@ -203,10 +208,29 @@ function guideArrow(c, x, y, msg) {
   for (let i = 0; i < 5; i++) rect(c, x - 4 + i, by + h + i, 9 - i * 2, 1, PAL.g6);
   rect(c, x - 3, by + h, 7, 1, PAL.g1);
 }
-export function drawGuideSkip(c) {
+export function drawGuide(c, talking = false) {
+  const g = gm; gm = null;
   if (!G.guide) return;
-  const w = textW(L(['Skip guide', 'Hoppa över guiden'])) + 14, x = V.cx + V.cw - w - 4, y = G.screen === 'meadow' ? V.H - V.bot - 19 : H.hudY + H.hudH + 12;
-  button(c, x, y, w, 16, L(['Skip guide', 'Hoppa över guiden']), () => G.guideSkip(), { kind: 'paper' });
+  // målet gäller bara när det syns överst: steg 2 ligger i byggrutan, de andra på skärmen utan ruta
+  const visas = g && !talking && (G.modal ? G.modal === 'build' && G.guide === 2 : true);
+  const sw = textW(L(['Skip guide', 'Hoppa över guiden'])) + 14, sx = V.cx + V.cw - sw - 4, sy = G.screen === 'meadow' ? V.H - V.bot - 19 : H.hudY + H.hudH + 12;
+  if (visas && g.t) {
+    const t = { x: Math.round(g.t.x), y: Math.round(g.t.y), w: Math.round(g.t.w), h: Math.round(g.t.h) };
+    // nedtonat runt målet (fyra rutor), i spelets varma mörkbruna ton
+    c.save(); c.globalAlpha = 0.6; c.fillStyle = PAL.bk5;
+    c.fillRect(0, 0, V.W, t.y); c.fillRect(0, t.y + t.h, V.W, V.H - t.y - t.h);
+    c.fillRect(0, t.y, t.x, t.h); c.fillRect(t.x + t.w, t.y, V.W - t.x - t.w, t.h);
+    c.restore();
+    // pulserande ram runt målet
+    const p = Math.floor(G.t * 3) % 2;
+    for (const [col, o] of [[PAL.g1, 1 + p], [PAL.bk5, 2 + p]]) {
+      rect(c, t.x - o, t.y - o, t.w + o * 2, 1, col); rect(c, t.x - o, t.y + t.h + o - 1, t.w + o * 2, 1, col);
+      rect(c, t.x - o, t.y - o, 1, t.h + o * 2, col); rect(c, t.x + t.w + o - 1, t.y - o, 1, t.h + o * 2, col);
+    }
+    guard(t, { x: sx, y: sy, w: sw, h: 16 });
+  }
+  if (visas) bubble(c, g.x, g.y, g.msg);
+  button(c, sx, sy, sw, 16, L(['Skip guide', 'Hoppa över guiden']), () => G.guideSkip(), { kind: 'paper' });
 }
 
 // ---------- ängen ----------
@@ -223,7 +247,7 @@ export function drawMeadow(c, dt) {
   const sa = L(['Send all', 'Skicka alla']), sw = Math.min(Math.floor(w / 2) - 10, Math.max(58, textW(sa) + 12));
   text(c, fit(L(['{0} home · {1} out', '{0} hemma · {1} ute'], home(), out()), w - sw - 40), x + 32, y + 16, { color: PAL.g1 });
   button(c, x + w - sw - 4, y + 5, sw, 20, sa, () => { const n = sendAll(); if (n) { play('bi_ut'); G.st8('skicka_alla'); } }, { kind: home() ? 'honey' : 'dark' });
-  if (G.guide === 5) guideArrow(c, x + 15, y + 32 + 40, L(['Bees fly by themselves now. Tap back to the hive.', 'Nu flyger bina själva. Tryck tillbaka till kupan.']));
+  if (G.guide === 5) guideArrow(c, x + 15, y + 32 + 40, L(['Bees fly by themselves now. Tap back to the hive.', 'Nu flyger bina själva. Tryck tillbaka till kupan.']), { x: x + 1, y: y, w: 28, h: 28 });
   y += 34;
   // zonerna
   const zw = Math.floor((w - 6) / 4);
@@ -275,7 +299,7 @@ function patchCard(c, p, x, y, w, h, open, s) {
   text(c, `${a}/${p.slots}`, bx + 39, ty + 5, { align: 'c', color: PAL.cream, outline: PAL.tr4 });
   iconButton(c, bx + 56, ty - 2, 'plus', () => { if (assign(p.id, 1)) { play('bi_ut', 0.6); if (G.guide === 4) G.guideNext(5); G.st8('forsta_flygtur'); } else say1(home() ? L(['This meadow is full.', 'Den här ängen är full.']) : L(['No bees at home. The nursery raises more.', 'Inga bin hemma. Barnkammaren föder fler.'])); }, { size: 22, kind: home() ? 'leaf' : 'dark' });
   if (a) { const f = (S.trips[p.id] || 0) / T; rect(c, ix, iy + ih - 3, iw, 3, PAL.bk5); rect(c, ix, iy + ih - 3, Math.round(iw * f), 3, PAL.g2); }
-  if (G.guide === 4 && p.id === 'dandelion') guideArrow(c, bx + 67, ty - 4, L(['Tap + to send bees to the dandelions.', 'Tryck på + för att skicka bin till maskrosorna.']));
+  if (G.guide === 4 && p.id === 'dandelion') guideArrow(c, bx + 67, ty - 4, L(['Tap + to send bees to the dandelions.', 'Tryck på + för att skicka bin till maskrosorna.']), { x: Math.round(bx + 56) - 3, y: Math.round(ty - 2) - 3, w: 28, h: 28 });
 }
 export function goHive() { G.go('hive'); play('klick'); ambience('amb_surr'); if (G.guide === 5) G.guideNext(6); }
 
@@ -309,7 +333,7 @@ M.build = (c, d) => {
     text(c, open ? wh + (wrap(L(C.what), r.w - 34).length > 1 ? '…' : '') : (C.zone != null ? L(['Heather Heath', 'Ljungheden']) : L(['Year {0}', 'År {0}'], C.from)), r.x + 28, y + 14 + (dd ? 2 : 0), { color: open ? PAL.tr3 : PAL.pp4 });
     if (!open) icon(c, 'lock', r.x + r.w - 20, y + 5);
     else text(c, `${typeCount(k, false)}`, r.x + r.w - 6, y + 8, { align: 'r', color: PAL.tr3 });
-    if (G.guide === 2 && k === 'VA') guideArrow(c, r.x + r.w / 2, y, L(['The wax workshop makes wax to build with.', 'Vaxverkstaden gör vax att bygga med.']));
+    if (G.guide === 2 && k === 'VA') guideArrow(c, r.x + r.w / 2, y, L(['The wax workshop makes wax to build with.', 'Vaxverkstaden gör vax att bygga med.']) + ' ' + L(['Tap {0}.', 'Tryck på {0}.'], L(C.name)), { x: r.x, y, w: r.w, h: rowH - 3 });
     y += rowH;
   }
 };

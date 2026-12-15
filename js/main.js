@@ -7,7 +7,7 @@ import { L } from './i18n.js';
 import { S, isNew, persist, markDay, step, catchUp, season, giftReady, maybeStarter, starterOn, winterNeed, caps, owns, level, streakNow, nick, hiveCode } from './state.js';
 import { QUEEN_LINES, LEVELS, ZONES } from './data.js';
 import * as ST from './state.js';
-import { drawHive, drawMeadow, drawModal, drawGuideSkip, onEvent, goHive, productName } from './screens.js';
+import { drawHive, drawMeadow, drawModal, drawGuide, onEvent, goHive, productName } from './screens.js';
 import { unlock, music, ambience } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
@@ -108,8 +108,8 @@ function frame(now) {
   if (!ready) { rect(ctx, 0, 0, V.W, V.H, PAL.bk4); text(ctx, 'COMBHOLLOW HIVE', V.W / 2, V.H / 2, { align: 'c', color: PAL.g2 }); }
   else {
     if (G.screen === 'meadow') drawMeadow(ctx, dt); else drawHive(ctx, dt);
-    drawGuideSkip(ctx);
     if (G.modal) drawModal(ctx);
+    drawGuide(ctx, talking());
     drawTalk(ctx);
     drawToast(ctx);
   }

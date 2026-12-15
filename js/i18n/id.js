@@ -227,4 +227,5 @@ export default {
   "You are close to the winter goal. A drop of nectar fills your honey stores right now.": "Kamu dekat dengan target musim dingin. Setetes nektar mengisi gudang madumu saat ini juga.",
   "The stores are full!": "Gudang penuh!",
   "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}": "Kunjungi sarang lebahku di Combhollow Hive dan kirimi aku lebah kawanan! Kode sarangku: {0}",
+  "Tap {0}.": "Ketuk {0}."
 };

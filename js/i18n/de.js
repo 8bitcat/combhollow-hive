@@ -226,5 +226,6 @@ export default {
   "Only for the next {0} hours": "Nur noch {0} Stunden",
   "You are close to the winter goal. A drop of nectar fills your honey stores right now.": "Du bist nah am Winterziel. Ein Tropfen Nektar füllt deine Honiglager sofort.",
   "The stores are full!": "Die Lager sind voll!",
-  "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}": "Besuch meinen Bienenstock in Combhollow Hive und schick mir eine Schwarmbiene! Mein Stockcode: {0}"
+  "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}": "Besuch meinen Bienenstock in Combhollow Hive und schick mir eine Schwarmbiene! Mein Stockcode: {0}",
+  "Tap {0}.": "Tippe auf {0}."
 };

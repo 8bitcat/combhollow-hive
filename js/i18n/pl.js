@@ -227,4 +227,5 @@ export default {
   "You are close to the winter goal. A drop of nectar fills your honey stores right now.": "Jesteś blisko celu zimy. Kropla nektaru od razu napełni twoje spichlerze miodu.",
   "The stores are full!": "Spichlerze są pełne!",
   "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}": "Odwiedź mój ul w Combhollow Hive i wyślij mi pszczołę z roju! Mój kod ula: {0}",
+  "Tap {0}.": "Stuknij: {0}."
 };
