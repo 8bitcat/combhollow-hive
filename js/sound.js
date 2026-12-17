@@ -114,7 +114,7 @@ export function setEnv(on) { S.env = !!on; persist(); envChanged(); }
 // i app-skalet utanför självuppdateringen (tillägget Miljo, HANDOVER «Inför nästa bygge»). Saknas filen tar lagret
 // nästa kandidat (CC0-humlorna som reserv för kupan) eller hoppas över.
 // ENV_V = gain för ett lager 12 dB under effekterna med en fil på −23,1 LUFS. Mätt med tools/prov-mix.mjs (BESLUT.md 17 dec).
-export const ENV_V = 0.3;
+export const ENV_V = 0.88;   // startvärdet 0,3 gav kupan 21,3 dB under effekterna (medianen −15,5 dB), +9,3 dB till målet 12
 const ENV = {
   kupa: [
     { id: 'kupa', under: 12, in: 2, val: [{ f: 'bikupa', lufs: -18.0, sonniss: true }, { f: 'ang-humlor-1', lufs: -26.5, under: 18 }] },
