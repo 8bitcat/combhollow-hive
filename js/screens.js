@@ -8,7 +8,7 @@ import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { CELLS, BUILD_ORDER, ZONES, PATCHES, SEASONS, DAYS_PER, DAY_S, YEAR_DAYS, LEVELS, ABILITIES, PRODUCTS, ORDER, GIFTS, MORE, CENTER, BUILD_TIME } from './data.js';
 import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
 import { HEX, COMB_W, COMB_H, cellXY, combCanvas, cellIcon, slotSprite, selSprite, drawBee, treeCanvas, patchCanvas, drawFlowers, flowerSprite, snow, leaves } from './art.js';
-import { play, music, ambience, musicOn, soundOn, setMusic, setSfx } from './sound.js';
+import { play, music, ambience, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
 import { buy, restore, priceText } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
@@ -235,6 +235,16 @@ export function drawGuide(c, talking = false) {
 
 // ---------- ängen ----------
 let zoneSel = 0;
+// miljöljudet just nu (sound.js ENV): kupan, humlorna i Äppelgläntan och Klöverfältet på sommaren, Ljungheden sommar och höst
+export const valjZon = (i) => { zoneSel = i; };   // för proven
+export function miljoNu() {
+  if (G.screen !== 'meadow') return 'kupa';
+  const z = ZONES[zoneSel]?.id, s = season();
+  if (!zoneOpen(z)) return null;
+  if ((z === 'glade' || z === 'clover') && s === 1) return 'ang';
+  if (z === 'heath' && (s === 1 || s === 2)) return 'hed';
+  return null;
+}
 export function drawMeadow(c, dt) {
   const s = season();
   // gräs över hela skärmen
@@ -559,10 +569,11 @@ M.lang = (c) => {
   });
 };
 M.settings = (c) => {
-  const r = modal(c, 232, 364, L(['Settings', 'Inställningar']), G.close, 'paper');
+  const r = modal(c, 232, 387, L(['Settings', 'Inställningar']), G.close, 'paper');
   let y = r.y;
   toggle(c, r.x, y, r.w, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), 'music'); y += 23;
   toggle(c, r.x, y, r.w, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), 'sound'); y += 23;
+  toggle(c, r.x, y, r.w, L(['Ambience', 'Miljöljud']), envOn(), () => setEnv(!envOn()), 'meadow'); y += 23;
   toggle(c, r.x, y, r.w, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), 'clock'); y += 23;
   const b = (label, ic, fn, kind = 'wood') => { button(c, r.x, y, r.w, 22, label, fn, { kind, icon: ic }); y += 25; };
   b(`${L(['Language', 'Språk'])}: ${langName()}`, 'info', () => { G.modal = 'language'; G.modal = 'lang'; });

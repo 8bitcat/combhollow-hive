@@ -206,6 +206,7 @@ export default {
   "Settings": "Instellingen",
   "Music": "Muziek",
   "Sound": "Geluid",
+  "Ambience": "Omgevingsgeluid",
   "Reminders": "Herinneringen",
   "Show the guide": "Toon de gids",
   "More games from 8bitcat": "Meer spellen van 8bitcat",

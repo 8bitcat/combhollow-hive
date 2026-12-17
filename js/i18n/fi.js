@@ -206,6 +206,7 @@ export default {
   "Settings": "Asetukset",
   "Music": "Musiikki",
   "Sound": "Äänet",
+  "Ambience": "Taustaäänet",
   "Reminders": "Muistutukset",
   "Show the guide": "Näytä opas",
   "More games from 8bitcat": "Lisää pelejä 8bitcatilta",

@@ -50,6 +50,8 @@ const alla = [];
 (function ga(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) ga(p); else alla.push(p); } })(WWW);
 alla.sort();
 const files = alla.map((p) => ({ name: path.relative(WWW, p).split(path.sep).join('/'), data: fs.readFileSync(p) }));
+// Sonniss-slingorna får aldrig hamna i det publika paketet (build.mjs filtrerar bort dem, det här är en spärr)
+if (files.some((f) => /^audio\/miljo\/(bikupa|bikupa_nara)\.m4a$/.test(f.name))) throw new Error('en Sonniss-slinga hamnade i paketet');
 if (!files.some((f) => f.name === 'index.html')) throw new Error('index.html saknas i app/www');
 const vfil = files.find((f) => f.name === 'js/config.js')?.data.toString() || '';
 if (!vfil.includes(`VERSION = '${V}'`)) throw new Error(`js/config.js i paketet är inte ${V}`);

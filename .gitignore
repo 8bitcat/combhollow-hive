@@ -18,3 +18,7 @@ assets/_preview/
 app/node_modules/
 app/ios/App/App/public/
 tools/dbg/
+# Slingor med Sonniss-licens: får inte ligga som lösa filer i det publika repot, på GitHub Pages eller i
+# självuppdateringens paket. De finns bara lokalt och läggs i nästa App Store-bygge (HANDOVER «Inför nästa bygge»).
+audio/miljo/bikupa.m4a
+audio/miljo/bikupa_nara.m4a

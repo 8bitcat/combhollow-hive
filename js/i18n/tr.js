@@ -206,6 +206,7 @@ export default {
   "Settings": "Ayarlar",
   "Music": "Müzik",
   "Sound": "Ses",
+  "Ambience": "Ortam sesleri",
   "Reminders": "Hatırlatıcılar",
   "Show the guide": "Rehberi göster",
   "More games from 8bitcat": "8bitcat'ten daha çok oyun",

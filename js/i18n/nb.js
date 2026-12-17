@@ -206,6 +206,7 @@ export default {
   "Settings": "Innstillinger",
   "Music": "Musikk",
   "Sound": "Lyd",
+  "Ambience": "Bakgrunnslyd",
   "Reminders": "Påminnelser",
   "Show the guide": "Vis guiden",
   "More games from 8bitcat": "Flere spill fra 8bitcat",

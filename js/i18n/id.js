@@ -206,6 +206,7 @@ export default {
   "Settings": "Pengaturan",
   "Music": "Musik",
   "Sound": "Suara",
+  "Ambience": "Suara sekitar",
   "Reminders": "Pengingat",
   "Show the guide": "Tampilkan panduan",
   "More games from 8bitcat": "Game lain dari 8bitcat",

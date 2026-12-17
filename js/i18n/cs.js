@@ -206,6 +206,7 @@ export default {
   "Settings": "Nastavení",
   "Music": "Hudba",
   "Sound": "Zvuk",
+  "Ambience": "Zvuky prostředí",
   "Reminders": "Připomínky",
   "Show the guide": "Ukázat průvodce",
   "More games from 8bitcat": "Další hry od 8bitcat",

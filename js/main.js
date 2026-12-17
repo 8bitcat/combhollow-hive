@@ -7,8 +7,8 @@ import { L } from './i18n.js';
 import { S, isNew, persist, markDay, step, catchUp, season, giftReady, maybeStarter, starterOn, winterNeed, caps, owns, level, streakNow, nick, hiveCode } from './state.js';
 import { QUEEN_LINES, LEVELS, ZONES } from './data.js';
 import * as ST from './state.js';
-import { drawHive, drawMeadow, drawModal, drawGuide, onEvent, goHive, productName } from './screens.js';
-import { unlock, music, ambience } from './sound.js';
+import { drawHive, drawMeadow, drawModal, drawGuide, onEvent, goHive, goMeadow, valjZon, productName, miljoNu } from './screens.js';
+import { unlock, music, ambience, miljo, miljoBin } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
 import { happyMoment } from './rate.js';
@@ -60,10 +60,10 @@ function maybeNectar() {
 }
 
 // ---------- start ----------
-let ready = false, lastLevel = level();
+let ready = false, unlocked = false, envT = 0, lastLevel = level();
 resize(); initInput(cv);
 window.addEventListener('resize', resize); window.addEventListener('orientationchange', () => setTimeout(resize, 200));
-const firstTouch = () => { unlock(); if (ready) { music(musicFor()); ambience(G.screen === 'meadow' ? 'amb_ang' : 'amb_surr'); } window.removeEventListener('pointerdown', firstTouch); };
+const firstTouch = () => { unlock(); unlocked = true; if (ready) { music(musicFor()); ambience(G.screen === 'meadow' ? 'amb_ang' : 'amb_surr'); } window.removeEventListener('pointerdown', firstTouch); };
 window.addEventListener('pointerdown', firstTouch);
 
 function welcomeBack() {
@@ -102,6 +102,8 @@ function frame(now) {
     // simuleringen går alltid (även bakom rutor), utom medan vinterrutan visas
     if (G.modal !== 'winter' && G.modal !== 'ability') step(dt, onEvent);
     saveT += dt; if (saveT > 5) { saveT = 0; persist(); }
+    // miljöljudet följer skärmen, ängens flik, årstiden och antalet bin (efter första trycket, som iOS kräver)
+    envT += dt; if (unlocked && envT > 0.4) { envT = 0; miljoBin(S.bees); miljo(miljoNu()); }
     const lv = level(); if (lv > lastLevel) { lastLevel = lv; G.show('reward', { icon: 'hive', title: L(LEVELS[lv].name), body: L(['Your hive has grown! New level: {0}.', 'Kupan har vuxit! Ny nivå: {0}.'], L(LEVELS[lv].name)) }); happyMoment('niva', S.days.length); G.st8('niva_' + lv); }
   }
   begin();
@@ -118,4 +120,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 // för proven (tools/*.mjs)
-window.__ch = Object.assign(window.__ch || {}, { ST, G, S, V, persist, step, catchUp, goHive, ZONES, nick, get ready() { return ready; }, talking });
+window.__ch = Object.assign(window.__ch || {}, { ST, G, S, V, persist, step, catchUp, goHive, goMeadow, valjZon, miljoNu, ZONES, nick, get ready() { return ready; }, talking });

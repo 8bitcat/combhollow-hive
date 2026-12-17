@@ -206,6 +206,7 @@ export default {
   "Settings": "Réglages",
   "Music": "Musique",
   "Sound": "Son",
+  "Ambience": "Ambiance",
   "Reminders": "Rappels",
   "Show the guide": "Afficher le guide",
   "More games from 8bitcat": "Plus de jeux 8bitcat",
