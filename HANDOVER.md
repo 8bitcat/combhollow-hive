@@ -5,7 +5,7 @@
   - reviewSubmission `cd978954-c6d0-48d3-9f31-2d98f0865ce2`, status WAITING_FOR_REVIEW.
   - App id 6847474246, bundle `io.eightbitcat.combhollowhive`.
 - **TestFlight:** build 1 is VALID and IN_BETA_TESTING. Carl stood as INVITED and the invite was resent.
-- **Self-update:** 1.0.2 is live (16 Dec, «Ljudet spelas nu på iPhone»: audio accepts status 0 from the Capacitor file server, LJUDFIX-16-DEC.md). 1.0.1 = the guide (base rule 1c). Test: `node tools/dbg/ljud-status0.mjs`.
+- **Self-update:** 1.0.3 «Miljöljud» is live (17 dec, verified on Pages: version.json + sha256, bikupa 404). Before that 1.0.2 (16 Dec, «Ljudet spelas nu på iPhone»: audio accepts status 0 from the Capacitor file server, LJUDFIX-16-DEC.md). 1.0.1 = the guide (base rule 1c). Test: `node tools/dbg/ljud-status0.mjs`.
 - **Server:** https://combhollow.8bitcat.io: friends, swarm bees, push, «come back» notifications, `/asn` (purchase log).
 - **Concept JSON:** fas = «inskickad». **Repo:** https://github.com/8bitcat/combhollow-hive (master). Push only with `bash tools/push.sh`.
 
