@@ -430,6 +430,16 @@
   "var": "data.js:103"
  },
  {
+  "en": "Linden Bloom",
+  "sv": "Lindblomningen",
+  "var": "data.js:132"
+ },
+ {
+  "en": "The lindens bloom in the middle of winter! Linden Avenue is open for everyone and gives double nectar this week.",
+  "sv": "Lindarna blommar mitt i vintern! Lindallén är öppen för alla och ger dubbel nektar den här veckan.",
+  "var": "data.js:133"
+ },
+ {
   "en": "No connection to the server right now.",
   "sv": "Ingen kontakt med servern just nu.",
   "var": "main.js:28"
@@ -437,32 +447,32 @@
  {
   "en": "New this year: {0}!",
   "sv": "Nytt i år: {0}!",
-  "var": "main.js:64"
+  "var": "main.js:65"
  },
  {
   "en": "New meadow: {0}",
   "sv": "Ny äng: {0}",
-  "var": "main.js:64"
+  "var": "main.js:66"
  },
  {
   "en": "New cell to build: {0}",
   "sv": "Ny cell att bygga: {0}",
-  "var": "main.js:64"
+  "var": "main.js:66"
  },
  {
   "en": "Thank you! Your purchase is ready.",
   "sv": "Tack! Ditt köp är klart.",
-  "var": "main.js:96"
+  "var": "main.js:106"
  },
  {
   "en": "Friend added!",
   "sv": "Vän tillagd!",
-  "var": "main.js:111"
+  "var": "main.js:123"
  },
  {
   "en": "Your hive has grown! New level: {0}.",
   "sv": "Kupan har vuxit! Ny nivå: {0}.",
-  "var": "main.js:128"
+  "var": "main.js:140"
  },
  {
   "en": "The bees are buzzing at the entrance. They miss their queen.",
@@ -537,782 +547,812 @@
  {
   "en": "{0} bees flew out.",
   "sv": "{0} bin flög ut.",
-  "var": "screens.js:180"
+  "var": "screens.js:212"
  },
  {
   "en": "No meadow is blooming with room right now.",
   "sv": "Ingen äng blommar med plats just nu.",
-  "var": "screens.js:180"
+  "var": "screens.js:212"
  },
  {
   "en": "All bees are already out.",
   "sv": "Alla bin är redan ute.",
-  "var": "screens.js:180"
+  "var": "screens.js:212"
  },
  {
   "en": "Winter is waiting – tap Winter",
   "sv": "Vintern väntar – tryck på Vinter",
-  "var": "screens.js:183"
+  "var": "screens.js:215"
  },
  {
   "en": "The stores can't hold the goal – build a honey store",
   "sv": "Förrådet rymmer inte målet – bygg ett honungsförråd",
-  "var": "screens.js:184"
+  "var": "screens.js:216"
  },
  {
   "en": "{0} bees are home – send them out",
   "sv": "{0} bin är hemma – skicka ut dem",
-  "var": "screens.js:186"
+  "var": "screens.js:218"
  },
  {
   "en": "You have wax for a new cell – build",
   "sv": "Du har vax till en ny cell – bygg",
-  "var": "screens.js:187"
+  "var": "screens.js:219"
  },
  {
   "en": "Winter goal {0}/{1}",
   "sv": "Vintermål {0}/{1}",
-  "var": "screens.js:207"
+  "var": "screens.js:239"
  },
  {
   "en": "Fill the stores before autumn ends. Tap here.",
   "sv": "Fyll förrådet innan hösten tar slut. Tryck här.",
-  "var": "screens.js:216"
+  "var": "screens.js:248"
  },
  {
   "en": "Meadow: {0} out · {1} home",
   "sv": "Ängen: {0} ute · {1} hemma",
-  "var": "screens.js:223"
+  "var": "screens.js:255"
  },
  {
   "en": "Next home in {0}",
   "sv": "Nästa hem om {0}",
-  "var": "screens.js:225"
+  "var": "screens.js:257"
  },
  {
   "en": "Today: {0} ×2",
   "sv": "I dag: {0} ×2",
-  "var": "screens.js:225"
+  "var": "screens.js:257"
  },
  {
   "en": "Send",
   "sv": "Skicka",
-  "var": "screens.js:226"
+  "var": "screens.js:258"
  },
  {
   "en": "Build",
   "sv": "Bygg",
-  "var": "screens.js:237"
+  "var": "screens.js:269"
  },
  {
   "en": "Meadow",
   "sv": "Ängen",
-  "var": "screens.js:238"
+  "var": "screens.js:270"
  },
  {
   "en": "Shop",
   "sv": "Butik",
-  "var": "screens.js:239"
+  "var": "screens.js:271"
  },
  {
   "en": "Friends",
   "sv": "Vänner",
-  "var": "screens.js:240"
+  "var": "screens.js:272"
  },
  {
   "en": "Build a wax workshop: tap Build.",
   "sv": "Bygg en vaxverkstad: tryck på Bygg.",
-  "var": "screens.js:249"
+  "var": "screens.js:281"
  },
  {
   "en": "Look – the bees are building your wax workshop!",
   "sv": "Titta – bina bygger din vaxverkstad!",
-  "var": "screens.js:261"
+  "var": "screens.js:293"
  },
  {
   "en": "The bees need flowers. Tap Meadow.",
   "sv": "Bina behöver blommor. Tryck på Ängen.",
-  "var": "screens.js:262"
+  "var": "screens.js:294"
  },
  {
   "en": "A new bee in your album! Every wild bee gives +3% nectar for good.",
   "sv": "En ny bi i ditt album! Varje vild bi ger +3 % nektar för alltid.",
-  "var": "screens.js:294"
+  "var": "screens.js:326"
  },
  {
   "en": "A wild bee: {0}! Tap to befriend it.",
   "sv": "Ett vilt bi: {0}! Tryck för att bli vänner.",
-  "var": "screens.js:295"
+  "var": "screens.js:327"
  },
  {
   "en": "Summer rain! The bees wait inside – afterwards the flowers give double nectar.",
   "sv": "Sommarregn! Bina väntar inne – efteråt ger blommorna dubbel nektar.",
-  "var": "screens.js:309"
+  "var": "screens.js:341"
  },
  {
   "en": "Wasps! Tap them to chase them away.",
   "sv": "Getingar! Tryck på dem för att jaga bort dem.",
-  "var": "screens.js:335"
+  "var": "screens.js:367"
  },
  {
   "en": "The wasps are gone – the bees thank you!",
   "sv": "Getingarna är borta – bina tackar dig!",
-  "var": "screens.js:336"
+  "var": "screens.js:368"
  },
  {
   "en": "Rain: {0} s",
   "sv": "Regn: {0} s",
-  "var": "screens.js:341"
+  "var": "screens.js:373"
  },
  {
   "en": "A wild swarm moved in: +3 bees!",
   "sv": "En vild svärm flyttade in: +3 bin!",
-  "var": "screens.js:345"
+  "var": "screens.js:377"
  },
  {
   "en": "A swarm wants to move in – tap it!",
   "sv": "En svärm vill flytta in – tryck på den!",
-  "var": "screens.js:346"
+  "var": "screens.js:378"
  },
  {
   "en": "Spring is here",
   "sv": "Våren är här",
-  "var": "screens.js:356"
+  "var": "screens.js:388"
  },
  {
   "en": "Summer is here",
   "sv": "Sommaren är här",
-  "var": "screens.js:356"
+  "var": "screens.js:388"
  },
  {
   "en": "Autumn is here",
   "sv": "Hösten är här",
-  "var": "screens.js:356"
+  "var": "screens.js:388"
  },
  {
   "en": "Skip guide",
   "sv": "Hoppa över guiden",
-  "var": "screens.js:387"
+  "var": "screens.js:419"
  },
  {
   "en": "The meadow",
   "sv": "Ängen",
-  "var": "screens.js:427"
+  "var": "screens.js:459"
  },
  {
   "en": "Send all",
   "sv": "Skicka alla",
-  "var": "screens.js:428"
+  "var": "screens.js:460"
  },
  {
   "en": "{0} home · {1} out",
   "sv": "{0} hemma · {1} ute",
-  "var": "screens.js:429"
+  "var": "screens.js:461"
  },
  {
   "en": "Bees fly by themselves now. Tap back to the hive.",
   "sv": "Nu flyger bina själva. Tryck tillbaka till kupan.",
-  "var": "screens.js:432"
+  "var": "screens.js:464"
  },
  {
   "en": "Opens in year {0} – get through a winter to reach it.",
   "sv": "Öppnas år {0} – klara en vinter för att nå dit.",
-  "var": "screens.js:451"
+  "var": "screens.js:484"
  },
  {
   "en": "The heath blooms in autumn, when everything else has faded.",
   "sv": "Ljungen blommar på hösten, när allt annat har blommat ut.",
-  "var": "screens.js:452"
+  "var": "screens.js:485"
  },
  {
   "en": "Today ×2",
   "sv": "I dag ×2",
-  "var": "screens.js:485"
+  "var": "screens.js:518"
+ },
+ {
+  "en": "{0} d left",
+  "sv": "{0} d kvar",
+  "var": "screens.js:521"
  },
  {
   "en": "Blooms in {0}",
   "sv": "Blommar på {0}",
-  "var": "screens.js:486"
+  "var": "screens.js:524"
  },
  {
   "en": "+{0} honey · {1}s",
   "sv": "+{0} honung · {1} s",
-  "var": "screens.js:488"
+  "var": "screens.js:526"
  },
  {
   "en": "This meadow is full.",
   "sv": "Den här ängen är full.",
-  "var": "screens.js:493"
+  "var": "screens.js:531"
  },
  {
   "en": "No bees at home. The nursery raises more.",
   "sv": "Inga bin hemma. Barnkammaren föder fler.",
-  "var": "screens.js:493"
+  "var": "screens.js:531"
  },
  {
   "en": "Tap + to send bees to the dandelions.",
   "sv": "Tryck på + för att skicka bin till maskrosorna.",
-  "var": "screens.js:495"
+  "var": "screens.js:533"
  },
  {
   "en": "Build a cell",
   "sv": "Bygg en cell",
-  "var": "screens.js:517"
+  "var": "screens.js:555"
  },
  {
   "en": "Cost: {0} wax · you have {1}",
   "sv": "Kostar {0} vax · du har {1}",
-  "var": "screens.js:519"
+  "var": "screens.js:557"
  },
  {
   "en": "No room left this year. The hive can grow wider after the winter.",
   "sv": "Ingen plats kvar i år. Kupan kan växa ut efter vintern.",
-  "var": "screens.js:520"
+  "var": "screens.js:558"
  },
  {
   "en": "Opens in year {0}.",
   "sv": "Öppnas år {0}.",
-  "var": "screens.js:525"
+  "var": "screens.js:563"
  },
  {
   "en": "Not enough wax. Wax workshops make wax from honey.",
   "sv": "Inte tillräckligt med vax. Vaxverkstäder gör vax av honung.",
-  "var": "screens.js:527"
+  "var": "screens.js:565"
  },
  {
   "en": "{0} built",
   "sv": "{0} st",
-  "var": "screens.js:537"
+  "var": "screens.js:575"
  },
  {
   "en": "The wax workshop makes wax to build with.",
   "sv": "Vaxverkstaden gör vax att bygga med.",
-  "var": "screens.js:549"
+  "var": "screens.js:587"
  },
  {
   "en": "Tap {0}.",
   "sv": "Tryck på {0}.",
-  "var": "screens.js:549"
+  "var": "screens.js:587"
  },
  {
   "en": "Being built …",
   "sv": "Byggs …",
-  "var": "screens.js:560"
+  "var": "screens.js:598"
  },
  {
   "en": "Level {0}/3",
   "sv": "Nivå {0}/3",
-  "var": "screens.js:560"
+  "var": "screens.js:598"
  },
  {
   "en": "The queen's gifts",
   "sv": "Drottningens gåvor",
-  "var": "screens.js:564"
+  "var": "screens.js:602"
  },
  {
   "en": "Get through a winter and the queen learns something new.",
   "sv": "Klara en vinter så lär sig drottningen något nytt.",
-  "var": "screens.js:565"
+  "var": "screens.js:603"
  },
  {
   "en": "Hive: {0} · {1} cells",
   "sv": "Kupan: {0} · {1} celler",
-  "var": "screens.js:567"
+  "var": "screens.js:605"
  },
  {
   "en": "Wax making: on",
   "sv": "Vaxtillverkning: på",
-  "var": "screens.js:570"
+  "var": "screens.js:608"
  },
  {
   "en": "Wax making: paused",
   "sv": "Vaxtillverkning: pausad",
-  "var": "screens.js:570"
+  "var": "screens.js:608"
  },
  {
   "en": "Strengthen (+{1}%) · {0} wax",
   "sv": "Förstärk (+{1} %) · {0} vax",
-  "var": "screens.js:573"
+  "var": "screens.js:611"
  },
  {
   "en": "Not enough wax.",
   "sv": "Inte tillräckligt med vax.",
-  "var": "screens.js:573"
+  "var": "screens.js:611"
  },
  {
   "en": "Remove cell",
   "sv": "Riv cellen",
-  "var": "screens.js:575"
+  "var": "screens.js:613"
  },
  {
   "en": "Tap again to remove it. You get some wax back.",
   "sv": "Tryck igen för att riva. Du får tillbaka lite vax.",
-  "var": "screens.js:575"
+  "var": "screens.js:613"
  },
  {
   "en": "Other cells hang from this one.",
   "sv": "Andra celler hänger i den här.",
-  "var": "screens.js:575"
+  "var": "screens.js:613"
  },
  {
   "en": "The winter goal",
   "sv": "Vintermålet",
-  "var": "screens.js:579"
+  "var": "screens.js:617"
  },
  {
   "en": "When autumn ends, the colony eats {0} honey to get through the winter. Fill the stores and build more honey stores if they are too small.",
   "sv": "När hösten tar slut äter samhället {0} honung för att klara vintern. Fyll förrådet och bygg fler honungsförråd om det är för litet.",
-  "var": "screens.js:582"
+  "var": "screens.js:620"
  },
  {
   "en": "Stores hold: {0}",
   "sv": "Förrådet rymmer: {0}",
-  "var": "screens.js:583"
+  "var": "screens.js:621"
  },
  {
   "en": "Winter is at the door.",
   "sv": "Vintern står för dörren.",
-  "var": "screens.js:584"
+  "var": "screens.js:622"
  },
  {
   "en": "Days left of the year: {0}",
   "sv": "Dagar kvar av året: {0}",
-  "var": "screens.js:584"
+  "var": "screens.js:622"
  },
  {
   "en": "A missed winter is never the end: you wake to a smaller spring and try again.",
   "sv": "En missad vinter är aldrig slutet: du vaknar till en mindre vår och försöker igen.",
-  "var": "screens.js:585"
+  "var": "screens.js:623"
  },
  {
   "en": "The stores hold {0} honey and the winter needs {1}. The colony huddles together around the queen.",
   "sv": "Förrådet har {0} honung och vintern kräver {1}. Samhället kryper ihop kring drottningen.",
-  "var": "screens.js:622"
+  "var": "screens.js:660"
  },
  {
   "en": "The stores hold {0} honey but the winter needs {1}. Some bees will not make it – but the hive lives on.",
   "sv": "Förrådet har {0} honung men vintern kräver {1}. Några bin klarar sig inte – men kupan lever vidare.",
-  "var": "screens.js:622"
+  "var": "screens.js:660"
  },
  {
   "en": "Fill the stores: {0}",
   "sv": "Fyll förrådet: {0}",
-  "var": "screens.js:626"
+  "var": "screens.js:664"
  },
  {
   "en": "The stores are full!",
   "sv": "Förrådet är fullt!",
-  "var": "screens.js:626"
+  "var": "screens.js:664"
  },
  {
   "en": "Go into winter",
   "sv": "Gå in i vintern",
-  "var": "screens.js:628"
+  "var": "screens.js:666"
  },
  {
   "en": "The hive made it!",
   "sv": "Kupan klarade vintern!",
-  "var": "screens.js:633"
+  "var": "screens.js:671"
  },
  {
   "en": "Year {0} begins. The queen has learned something new.",
   "sv": "År {0} börjar. Drottningen har lärt sig något nytt.",
-  "var": "screens.js:634"
+  "var": "screens.js:672"
  },
  {
   "en": "New meadow: {0}!",
   "sv": "Ny äng: {0}!",
-  "var": "screens.js:635"
+  "var": "screens.js:673"
  },
  {
   "en": "Choose the queen's gift",
   "sv": "Välj drottningens gåva",
-  "var": "screens.js:636"
+  "var": "screens.js:674"
  },
  {
   "en": "A smaller spring",
   "sv": "En mindre vår",
-  "var": "screens.js:638"
+  "var": "screens.js:676"
  },
  {
   "en": "{0} bees were lost in the cold. Year {1} starts again – build more honey stores this time.",
   "sv": "{0} bin gick förlorade i kylan. År {1} börjar om – bygg fler honungsförråd den här gången.",
-  "var": "screens.js:639"
+  "var": "screens.js:677"
  },
  {
   "en": "Welcome the spring",
   "sv": "Välkomna våren",
-  "var": "screens.js:640"
+  "var": "screens.js:678"
  },
  {
   "en": "The queen's gift",
   "sv": "Drottningens gåva",
-  "var": "screens.js:646"
+  "var": "screens.js:684"
  },
  {
   "en": "Welcome back!",
   "sv": "Välkommen tillbaka!",
-  "var": "screens.js:658"
+  "var": "screens.js:696"
  },
  {
   "en": "You were away {0}",
   "sv": "Du var borta {0}",
-  "var": "screens.js:661"
+  "var": "screens.js:699"
  },
  {
   "en": "new bees",
   "sv": "nya bin",
-  "var": "screens.js:662"
+  "var": "screens.js:700"
  },
  {
   "en": "The stores filled up while you were away. A great honey store doubles them – for good.",
   "sv": "Förrådet blev fullt medan du var borta. Ett stort honungsförråd fördubblar det – för alltid.",
-  "var": "screens.js:666"
+  "var": "screens.js:704"
  },
  {
   "en": "Lovely",
   "sv": "Härligt",
-  "var": "screens.js:668"
+  "var": "screens.js:706"
  },
  {
   "en": "Daily gift",
   "sv": "Dagens gåva",
-  "var": "screens.js:680"
+  "var": "screens.js:718"
  },
  {
   "en": "Day {0}",
   "sv": "Dag {0}",
-  "var": "screens.js:685"
+  "var": "screens.js:723"
  },
  {
   "en": "{0} days in a row: +{1}% on gifts. A missed day only resets the bonus.",
   "sv": "{0} dagar i rad: +{1} % på gåvorna. En missad dag nollar bara bonusen.",
-  "var": "screens.js:693"
+  "var": "screens.js:731"
  },
  {
   "en": "Come back every day for a bonus. A missed day never takes what you have.",
   "sv": "Kom tillbaka varje dag för en bonus. En missad dag tar aldrig det du har.",
-  "var": "screens.js:693"
+  "var": "screens.js:731"
  },
  {
   "en": "Take today's gift",
   "sv": "Ta dagens gåva",
-  "var": "screens.js:694"
+  "var": "screens.js:732"
  },
  {
   "en": "Come back tomorrow",
   "sv": "Kom tillbaka i morgon",
-  "var": "screens.js:694"
+  "var": "screens.js:732"
  },
  {
   "en": "(+{0}% streak bonus)",
   "sv": "(+{0} % svitbonus)",
-  "var": "screens.js:698"
+  "var": "screens.js:736"
  },
  {
   "en": "{0} days in a row!",
   "sv": "{0} dagar i rad!",
-  "var": "screens.js:699"
+  "var": "screens.js:737"
  },
  {
   "en": "The whole hive is humming for you.",
   "sv": "Hela kupan surrar för dig.",
-  "var": "screens.js:699"
+  "var": "screens.js:737"
  },
  {
   "en": "Purchases are made in the iPhone app.",
   "sv": "Köp görs i iPhone-appen.",
-  "var": "screens.js:711"
+  "var": "screens.js:749"
  },
  {
   "en": "Waiting for approval.",
   "sv": "Väntar på godkännande.",
-  "var": "screens.js:712"
+  "var": "screens.js:750"
  },
  {
   "en": "Could not reach the App Store.",
   "sv": "Kunde inte nå App Store.",
-  "var": "screens.js:714"
+  "var": "screens.js:752"
  },
  {
   "en": "Thank you! The bees are delighted.",
   "sv": "Tack! Bina är förtjusta.",
-  "var": "screens.js:717"
+  "var": "screens.js:755"
  },
  {
   "en": "No ads, no loot boxes. Every season can be won for free. Purchases follow your Apple account.",
   "sv": "Inga annonser, inga slumplådor. Varje säsong går att klara gratis. Köpen följer ditt Apple-konto.",
-  "var": "screens.js:722"
+  "var": "screens.js:760"
  },
  {
   "en": "The hive shop",
   "sv": "Kupans butik",
-  "var": "screens.js:725"
+  "var": "screens.js:763"
  },
  {
   "en": "Best value",
   "sv": "Bäst värde",
-  "var": "screens.js:737"
+  "var": "screens.js:775"
  },
  {
   "en": "Most popular",
   "sv": "Populärast",
-  "var": "screens.js:737"
+  "var": "screens.js:775"
  },
  {
   "en": "{0} h left",
   "sv": "{0} h kvar",
-  "var": "screens.js:737"
+  "var": "screens.js:775"
  },
  {
   "en": "✓ Yours",
   "sv": "✓ Din",
-  "var": "screens.js:741"
+  "var": "screens.js:779"
  },
  {
   "en": "Restore purchases",
   "sv": "Återställ köp",
-  "var": "screens.js:746"
+  "var": "screens.js:784"
  },
  {
   "en": "Purchases restored.",
   "sv": "Köpen är återställda.",
-  "var": "screens.js:746"
+  "var": "screens.js:784"
  },
  {
   "en": "Nothing to restore.",
   "sv": "Inget att återställa.",
-  "var": "screens.js:746"
+  "var": "screens.js:784"
  },
  {
   "en": "Bee album",
   "sv": "Bialbum",
-  "var": "screens.js:751"
+  "var": "screens.js:789"
  },
  {
   "en": "Wild bees visit the meadow now and then. Each one you befriend gives +3% nectar.",
   "sv": "Vilda bin hälsar på ängen ibland. Varje bi du blir vän med ger +3 % nektar.",
-  "var": "screens.js:752"
+  "var": "screens.js:790"
  },
  {
   "en": "Not seen yet.",
   "sv": "Inte sett än.",
-  "var": "screens.js:758"
+  "var": "screens.js:796"
  },
  {
   "en": "Today's tasks",
   "sv": "Dagens uppdrag",
-  "var": "screens.js:764"
+  "var": "screens.js:802"
  },
  {
   "en": "Three new tasks every day. Finish all three for the chest.",
   "sv": "Tre nya uppdrag varje dag. Klara alla tre för kistan.",
-  "var": "screens.js:766"
+  "var": "screens.js:804"
  },
  {
   "en": "✓ Done",
   "sv": "✓ Klart",
-  "var": "screens.js:775"
+  "var": "screens.js:813"
  },
  {
   "en": "Task done!",
   "sv": "Uppdraget klart!",
-  "var": "screens.js:776"
+  "var": "screens.js:814"
  },
  {
   "en": "Chest opened – new tasks tomorrow",
   "sv": "Kistan öppnad – nya uppdrag i morgon",
-  "var": "screens.js:780"
+  "var": "screens.js:818"
  },
  {
   "en": "Open the chest: +1 bee and wax",
   "sv": "Öppna kistan: +1 bi och vax",
-  "var": "screens.js:780"
+  "var": "screens.js:818"
  },
  {
   "en": "+1 bee and +{0} wax",
   "sv": "+1 bi och +{0} vax",
-  "var": "screens.js:780"
+  "var": "screens.js:818"
  },
  {
   "en": "Your code: {0}",
   "sv": "Din kod: {0}",
-  "var": "screens.js:794"
+  "var": "screens.js:832"
  },
  {
   "en": "New name",
   "sv": "Nytt namn",
-  "var": "screens.js:796"
+  "var": "screens.js:834"
  },
  {
   "en": "Invite a friend",
   "sv": "Bjud in en vän",
-  "var": "screens.js:799"
+  "var": "screens.js:837"
  },
  {
   "en": "That is your own code.",
   "sv": "Det är din egen kod.",
-  "var": "screens.js:805"
+  "var": "screens.js:843"
  },
  {
   "en": "No connection right now.",
   "sv": "Ingen kontakt just nu.",
-  "var": "screens.js:805"
+  "var": "screens.js:843"
  },
  {
   "en": "No one has that code.",
   "sv": "Ingen har den koden.",
-  "var": "screens.js:805"
+  "var": "screens.js:843"
  },
  {
   "en": "Add friend",
   "sv": "Lägg till vän",
-  "var": "screens.js:811"
+  "var": "screens.js:849"
  },
  {
   "en": "{0} swarm bees arrived – take them!",
   "sv": "{0} svärmbin har kommit – ta emot!",
-  "var": "screens.js:815"
+  "var": "screens.js:853"
  },
  {
   "en": "+{0} bees and +{1} pollen",
   "sv": "+{0} bin och +{1} pollen",
-  "var": "screens.js:815"
+  "var": "screens.js:853"
  },
  {
   "en": "This week: {0} honey · place {1}/{2}",
   "sv": "Veckan: {0} honung · plats {1}/{2}",
-  "var": "screens.js:820"
+  "var": "screens.js:858"
  },
  {
   "en": "No friends yet. Share your code – you can see each other's hives and send swarm bees with pollen.",
   "sv": "Inga vänner än. Dela din kod – ni ser varandras kupor och kan skicka svärmbin med pollen.",
-  "var": "screens.js:824"
+  "var": "screens.js:862"
  },
  {
   "en": "A swarm bee flew to {0}.",
   "sv": "Ett svärmbi flög till {0}.",
-  "var": "screens.js:837"
+  "var": "screens.js:875"
  },
  {
   "en": "Language",
   "sv": "Språk",
-  "var": "screens.js:850"
+  "var": "screens.js:888"
  },
  {
   "en": "Settings",
   "sv": "Inställningar",
-  "var": "screens.js:858"
+  "var": "screens.js:896"
  },
  {
   "en": "Music",
   "sv": "Musik",
-  "var": "screens.js:860"
+  "var": "screens.js:898"
  },
  {
   "en": "Sound",
   "sv": "Ljud",
-  "var": "screens.js:861"
+  "var": "screens.js:899"
  },
  {
   "en": "Ambience",
   "sv": "Miljöljud",
-  "var": "screens.js:862"
+  "var": "screens.js:900"
  },
  {
   "en": "Reminders",
   "sv": "Påminnelser",
-  "var": "screens.js:863"
+  "var": "screens.js:901"
  },
  {
   "en": "Show the guide",
   "sv": "Visa guiden",
-  "var": "screens.js:866"
+  "var": "screens.js:904"
  },
  {
   "en": "More games from 8bitcat",
   "sv": "Fler spel från 8bitcat",
-  "var": "screens.js:867"
+  "var": "screens.js:905"
  },
  {
   "en": "Rate the game",
   "sv": "Betygsätt spelet",
-  "var": "screens.js:869"
+  "var": "screens.js:907"
  },
  {
   "en": "Reset my friend code",
   "sv": "Nollställ min vänkod",
-  "var": "screens.js:870"
+  "var": "screens.js:908"
  },
  {
   "en": "Tap again to erase your code and friends from the server.",
   "sv": "Tryck igen för att radera din kod och dina vänner från servern.",
-  "var": "screens.js:871"
+  "var": "screens.js:909"
  },
  {
   "en": "Erased. You have a new code.",
   "sv": "Raderat. Du har fått en ny kod.",
-  "var": "screens.js:873"
+  "var": "screens.js:911"
  },
  {
   "en": "Could not reach the server. Try again later.",
   "sv": "Kunde inte nå servern. Försök igen senare.",
-  "var": "screens.js:873"
+  "var": "screens.js:911"
+ },
+ {
+  "en": "Hive decor",
+  "sv": "Kupans utseende",
+  "var": "screens.js:914"
  },
  {
   "en": "Privacy",
   "sv": "Integritet",
-  "var": "screens.js:875"
+  "var": "screens.js:916"
  },
  {
   "en": "Support",
   "sv": "Support",
-  "var": "screens.js:876"
+  "var": "screens.js:917"
+ },
+ {
+  "en": "New decor for the hive unlocks every year. Tap to turn it on or off.",
+  "sv": "Ny dekor till kupan låses upp varje år. Tryck för att slå på eller av.",
+  "var": "screens.js:924"
+ },
+ {
+  "en": "Unlocks in year {0}",
+  "sv": "Låses upp år {0}",
+  "var": "screens.js:931"
+ },
+ {
+  "en": "On",
+  "sv": "På",
+  "var": "screens.js:932"
+ },
+ {
+  "en": "Off",
+  "sv": "Av",
+  "var": "screens.js:932"
  },
  {
   "en": "More games",
   "sv": "Fler spel",
-  "var": "screens.js:903"
+  "var": "screens.js:960"
  },
  {
   "en": "Other games and apps from 8bitcat. A tap opens the App Store.",
   "sv": "Andra spel och appar från 8bitcat. Ett tryck öppnar App Store.",
-  "var": "screens.js:905"
+  "var": "screens.js:962"
  },
  {
   "en": "Bees are flying!",
   "sv": "Bina flyger!",
-  "var": "screens.js:922"
+  "var": "screens.js:979"
  },
  {
   "en": "Shall I tell you when the bees come home with a full load, and when the meadow's flower of the day is blooming?",
   "sv": "Ska jag säga till när bina kommer hem med full last, och när dagens blomma slår ut på ängen?",
-  "var": "screens.js:924"
+  "var": "screens.js:981"
  },
  {
   "en": "At most two a day, never at night. You can turn it off in the settings.",
   "sv": "Högst två om dagen, aldrig på natten. Du kan stänga av det i inställningarna.",
-  "var": "screens.js:925"
+  "var": "screens.js:982"
  },
  {
   "en": "Yes, tell me",
   "sv": "Ja, säg till",
-  "var": "screens.js:926"
+  "var": "screens.js:983"
  },
  {
   "en": "Not now",
   "sv": "Inte nu",
-  "var": "screens.js:927"
+  "var": "screens.js:984"
  },
  {
   "en": "Only for the next {0} hours",
   "sv": "Bara i {0} timmar till",
-  "var": "screens.js:938"
+  "var": "screens.js:995"
  },
  {
   "en": "You are close to the winter goal. A drop of nectar fills your honey stores right now.",
   "sv": "Du är nära vintermålet. En droppe nektar fyller honungsförrådet direkt.",
-  "var": "screens.js:946"
+  "var": "screens.js:1003"
  },
  {
   "en": "Visit my bee hive in Combhollow Hive and send me a swarm bee! My hive code: {0}",
@@ -1322,71 +1362,111 @@
  {
   "en": "Send {0} bees to the meadow",
   "sv": "Skicka {0} bin till ängen",
-  "var": "state.js:313"
+  "var": "state.js:320"
  },
  {
   "en": "Build {0} cells",
   "sv": "Bygg {0} celler",
-  "var": "state.js:314"
+  "var": "state.js:321"
  },
  {
   "en": "Collect {0} honey",
   "sv": "Samla {0} honung",
-  "var": "state.js:315"
+  "var": "state.js:322"
  },
  {
   "en": "Collect {0} pollen",
   "sv": "Samla {0} pollen",
-  "var": "state.js:316"
+  "var": "state.js:323"
  },
  {
   "en": "Raise {0} new bees",
   "sv": "Föd fram {0} nya bin",
-  "var": "state.js:317"
+  "var": "state.js:324"
  },
  {
   "en": "Strengthen {0} cell",
   "sv": "Förstärk {0} cell",
-  "var": "state.js:318"
+  "var": "state.js:325"
  },
  {
   "en": "Bumblebee",
   "sv": "Humla",
-  "var": "state.js:352"
+  "var": "state.js:359"
  },
  {
   "en": "Big and fuzzy, flies even when it is cold.",
   "sv": "Stor och luden, flyger även när det är kallt.",
-  "var": "state.js:352"
+  "var": "state.js:359"
  },
  {
   "en": "Mason bee",
   "sv": "Murarbi",
-  "var": "state.js:353"
+  "var": "state.js:360"
  },
  {
   "en": "Builds its nest with mud in old walls.",
   "sv": "Bygger sitt bo med lera i gamla murar.",
-  "var": "state.js:353"
+  "var": "state.js:360"
  },
  {
   "en": "Carpenter bee",
   "sv": "Snickarbi",
-  "var": "state.js:354"
+  "var": "state.js:361"
  },
  {
   "en": "Shiny black, gnaws its nest in dead wood.",
   "sv": "Glänsande svart, gnager sitt bo i död ved.",
-  "var": "state.js:354"
+  "var": "state.js:361"
  },
  {
   "en": "Mining bee",
   "sv": "Sandbi",
-  "var": "state.js:355"
+  "var": "state.js:362"
  },
  {
   "en": "Digs tiny tunnels in sandy ground.",
   "sv": "Gräver små gångar i sandig mark.",
-  "var": "state.js:355"
+  "var": "state.js:362"
+ },
+ {
+  "en": "Moss",
+  "sv": "Mossa",
+  "var": "state.js:369"
+ },
+ {
+  "en": "Soft moss around the hollow.",
+  "sv": "Mjuk mossa runt hålet.",
+  "var": "state.js:369"
+ },
+ {
+  "en": "Tree fungi",
+  "sv": "Tickor",
+  "var": "state.js:370"
+ },
+ {
+  "en": "Shelf fungi and toadstools.",
+  "sv": "Tickor och flugsvampar.",
+  "var": "state.js:370"
+ },
+ {
+  "en": "Flower pots",
+  "sv": "Blomkrukor",
+  "var": "state.js:371"
+ },
+ {
+  "en": "Flowers on a little shelf.",
+  "sv": "Blommor på en liten hylla.",
+  "var": "state.js:371"
+ },
+ {
+  "en": "Lanterns",
+  "sv": "Lyktor",
+  "var": "state.js:372"
+ },
+ {
+  "en": "Two warm, glowing lanterns.",
+  "sv": "Två varma, lysande lyktor.",
+  "var": "state.js:372"
  }
 ]
