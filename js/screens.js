@@ -289,7 +289,7 @@ function drawWild(c, k, x, y, t) {
 }
 function drawWildOn(c, x0, y0, w) {
   if (!wild || G.screen !== 'meadow') return;
-  const age = G.t - wild.t, x = x0 + 30 + wild.sx * (w - 60) + Math.sin(G.t * 0.8) * 6, y = y0 + 30 + Math.abs(Math.sin(G.t * 1.3)) * -3;
+  const age = G.t - wild.t, x = x0 + 30 + wild.sx * (w - 60) + Math.sin(G.t * 0.8) * 6, y = y0 + 46 + Math.abs(Math.sin(G.t * 1.3)) * -3;
   drawWild(c, wild.k, x, y, G.t);
   hit(x - 20, y - 18, 40, 36, () => { if (befriend(wild.k)) { play('las_upp'); sparks(x, y, 10); G.show('reward', { icon: 'star', title: L(WILD[wild.k].name), body: L(['A new bee in your album! Every wild bee gives +3% nectar for good.', 'En ny bi i ditt album! Varje vild bi ger +3 % nektar för alltid.']) }); G.st8('album_' + wild.k); } wild = null; });
   if (age < 10) bubble(c, x, y - 12, L(['A wild bee: {0}! Tap to befriend it.', 'Ett vilt bi: {0}! Tryck för att bli vänner.'], L(WILD[wild.k].name)));
