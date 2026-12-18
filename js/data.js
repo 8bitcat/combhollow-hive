@@ -126,3 +126,9 @@ export const MORE = [
   { id: '6840295031', sv: 'Imperium: Lagar & Nationer', en: 'Imperium: Laws & Nations' },
   { id: '6843678986', sv: '2011 Jupiter Incident Lite', en: '2011 Jupiter Incident Lite' },
 ];
+
+// s6: evenemang (samma datum som In-App Event «Lindblomningen» i App Store Connect). Datumen är lokala kalenderdagar.
+export const EVENTS = [
+  { id: 'lindblom', zone: 'linden', patch: 'linden', from: '2027-01-15', to: '2027-01-22', name: ['Linden Bloom', 'Lindblomningen'],
+    text: ['The lindens bloom in the middle of winter! Linden Avenue is open for everyone and gives double nectar this week.', 'Lindarna blommar mitt i vintern! Lindallén är öppen för alla och ger dubbel nektar den här veckan.'] },
+];

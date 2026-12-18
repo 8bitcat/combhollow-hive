@@ -291,4 +291,7 @@ export default {
   "Flowers on a little shelf.": "Kukkia pienellä hyllyllä.",
   "Lanterns": "Lyhdyt",
   "Two warm, glowing lanterns.": "Kaksi lämpimästi hehkuvaa lyhtyä.",
+  "Linden Bloom": "Lehmusten kukinta",
+  "The lindens bloom in the middle of winter! Linden Avenue is open for everyone and gives double nectar this week.": "Lehmukset kukkivat keskellä talvea! Lehmuskuja on auki kaikille ja antaa tällä viikolla tuplasti mettä.",
+  "{0} d left": "{0} pv jäljellä",
 };

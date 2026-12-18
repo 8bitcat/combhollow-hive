@@ -291,4 +291,7 @@ export default {
   "Flowers on a little shelf.": "Des fleurs sur une petite étagère.",
   "Lanterns": "Lanternes",
   "Two warm, glowing lanterns.": "Deux lanternes chaudes et lumineuses.",
+  "Linden Bloom": "Floraison des tilleuls",
+  "The lindens bloom in the middle of winter! Linden Avenue is open for everyone and gives double nectar this week.": "Les tilleuls fleurissent en plein hiver ! L'allée des tilleuls est ouverte à tous et donne double nectar cette semaine.",
+  "{0} d left": "{0} j restants",
 };

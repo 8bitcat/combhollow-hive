@@ -291,4 +291,7 @@ export default {
   "Flowers on a little shelf.": "Küçük bir rafta çiçekler.",
   "Lanterns": "Fenerler",
   "Two warm, glowing lanterns.": "İki sıcak, parlayan fener.",
+  "Linden Bloom": "Ihlamur çiçeklenmesi",
+  "The lindens bloom in the middle of winter! Linden Avenue is open for everyone and gives double nectar this week.": "Ihlamurlar kışın ortasında çiçek açıyor! Ihlamur yolu bu hafta herkese açık ve iki kat nektar veriyor.",
+  "{0} d left": "{0} gün kaldı",
 };

@@ -291,4 +291,7 @@ export default {
   "Flowers on a little shelf.": "Bunga di rak kecil.",
   "Lanterns": "Lentera",
   "Two warm, glowing lanterns.": "Dua lentera yang hangat bercahaya.",
+  "Linden Bloom": "Mekarnya pohon linden",
+  "The lindens bloom in the middle of winter! Linden Avenue is open for everyone and gives double nectar this week.": "Pohon linden mekar di tengah musim dingin! Jalan Linden terbuka untuk semua dan memberi nektar ganda minggu ini.",
+  "{0} d left": "{0} hari lagi",
 };

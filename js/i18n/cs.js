@@ -291,4 +291,7 @@ export default {
   "Flowers on a little shelf.": "Květiny na malé polici.",
   "Lanterns": "Lucerny",
   "Two warm, glowing lanterns.": "Dvě teple zářící lucerny.",
+  "Linden Bloom": "Kvetení lip",
+  "The lindens bloom in the middle of winter! Linden Avenue is open for everyone and gives double nectar this week.": "Lípy kvetou uprostřed zimy! Lipová alej je tento týden otevřená všem a dává dvojnásobek nektaru.",
+  "{0} d left": "zbývá {0} d",
 };

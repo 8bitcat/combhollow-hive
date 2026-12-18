@@ -31,18 +31,33 @@ const get = (p) => call('GET', p);
 async function alla(p) { const out = []; let next = p; while (next) { const j = await get(next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const steg = async (namn, fn) => { try { const r = await fn(); console.log(`✓ ${namn}${r ? ' – ' + r : ''}`); } catch (e) { console.log(`✗ ${namn}\n  ${e.message}`); process.exitCode = 1; } };
 
-// appens språk i App Store Connect
-const LOC = { sv: 'sv', en: 'en-US' };
+// appens språk i App Store Connect (samma som LOKAL i asc-app.mjs)
+const LOC = { sv: 'sv', en: 'en-US', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
+// s6 (rapporten 18 dec): publiceras så tidigt Apple tillåter – högst 14 dagar före start, aldrig bakåt i tiden (nästa hela timme + 1 h)
+const publicering = (start) => new Date(Math.max(new Date(start).getTime() - 14 * 864e5, Math.ceil(Date.now() / 36e5) * 36e5 + 36e5)).toISOString().replace('.000', '');
 // text per språk: [namn ≤30, kort ≤50, lång ≤120] – Apple tillåter inga emojier
 export const EVENTS = {
-  // 1.1: Sjöflygeln öppnar (js/data.js EVENT). Länken öppnar Sjöflygeln (js/main.js appUrlOpen). Tiderna ska stämma med
-  // EVENT.from/to i spelet; flyttas de, ändra båda (spelet via självuppdatering).
-  sjoflygeln: {
-    ref: 'Sjöflygeln öppnar 2026', lank: 'combhollow://sjoflygeln', badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
-    publish: '2026-12-20T08:00:00Z', start: '2026-12-20T08:00:00Z', slut: '2027-01-17T22:00:00Z',
+  // Lindblomningen (js/data.js EVENTS 'lindblom', 15–22 jan 2027, telefonens datum till och med): Lindallén är öppen för
+  // alla, blommar och ger dubbel nektar. Tiderna i svensk tid (CET): 15 jan 00:00 till 23 jan 00:00. Flyttas de: ändra båda.
+  lindblom: {
+    ref: 'Lindblomningen 2027', lank: 'combhollow://lindblom', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    start: '2027-01-14T23:00:00Z', slut: '2027-01-22T23:00:00Z',
     text: {
-      sv: ['Sjöflygeln öppnar', 'Åtta nya nätter på den frusna sjön', 'Sex nya regler, 25 varelser att avslöja och dubbel lön i Sjöflygeln. Klarar du isen till gryningen?'],
-      en: ['The Lake Wing Opens', 'Eight new nights on the frozen lake', 'Six new rules, 25 creatures to unmask and double wages in the Lake Wing. Can you last on the ice until dawn?'],
+      en: ['Linden Bloom', 'Double nectar in Linden Avenue', 'The lindens bloom in midwinter. For one week Linden Avenue is open to every hive and gives double nectar.'],
+      sv: ['Lindblomningen', 'Dubbel nektar i Lindallén', 'Lindarna blommar mitt i vintern. I en vecka är Lindallén öppen för alla kupor och ger dubbel nektar.'],
+      de: ['Die Lindenblüte', 'Doppelter Nektar in der Lindenallee', 'Die Linden blühen mitten im Winter. Eine Woche lang ist die Lindenallee für alle offen und gibt doppelt Nektar.'],
+      fr: ['La floraison des tilleuls', 'Double nectar dans l\'allée des tilleuls', 'Les tilleuls fleurissent en plein hiver. Une semaine durant, l\'allée est ouverte à toutes les ruches : double nectar.'],
+      es: ['La floración del tilo', 'Doble néctar en el paseo de tilos', 'Los tilos florecen en pleno invierno. Durante una semana el paseo está abierto a todas las colmenas con doble néctar.'],
+      it: ['La fioritura dei tigli', 'Nettare doppio nel viale dei tigli', 'I tigli fioriscono in pieno inverno. Per una settimana il viale è aperto a tutti gli alveari e dà nettare doppio.'],
+      pt: ['A floração das tílias', 'Néctar em dobro na Alameda das Tílias', 'As tílias florescem em pleno inverno. Por uma semana a alameda fica aberta a todas as colmeias com néctar em dobro.'],
+      nl: ['De lindebloei', 'Dubbel nectar in de Lindelaan', 'De linden bloeien midden in de winter. Een week lang is de Lindelaan open voor iedereen en geeft ze dubbel nectar.'],
+      nb: ['Lindeblomstringen', 'Dobbel nektar i Lindealléen', 'Lindene blomstrer midt på vinteren. I en uke er Lindealléen åpen for alle kuber og gir dobbel nektar.'],
+      da: ['Lindeblomstringen', 'Dobbelt nektar i Lindealléen', 'Lindetræerne blomstrer midt om vinteren. I en uge er Lindealléen åben for alle bistader og giver dobbelt nektar.'],
+      fi: ['Lehmusten kukinta', 'Tuplasti mettä Lehmusalleella', 'Lehmukset kukkivat keskellä talvea. Viikon ajan Lehmusalleeni on auki kaikille pesille ja antaa tuplasti mettä.'],
+      pl: ['Kwitnienie lip', 'Podwójny nektar w Alei lipowej', 'Lipy kwitną w środku zimy. Przez tydzień Aleja lipowa jest otwarta dla wszystkich uli i daje podwójny nektar.'],
+      tr: ['Ihlamur Çiçeklenmesi', 'Ihlamur Yolu\'nda iki kat nektar', 'Ihlamurlar kışın ortasında çiçek açıyor. Bir hafta boyunca Ihlamur Yolu tüm kovanlara açık ve iki kat nektar veriyor.'],
+      id: ['Mekarnya Linden', 'Nektar ganda di Jalan Linden', 'Pohon linden mekar di tengah musim dingin. Selama seminggu Jalan Linden terbuka untuk semua sarang dengan nektar ganda.'],
+      cs: ['Kvetení lip', 'Dvojnásobek nektaru v Lipové aleji', 'Lípy kvetou uprostřed zimy. Celý týden je Lipová alej otevřená všem úlům a dává dvojnásobek nektaru.'],
     },
   },
 };
@@ -60,6 +75,7 @@ for (const [id, E] of Object.entries(EVENTS)) for (const [l, [n, k, lang]] of Ob
 
 const finns = async () => alla(`/v1/apps/${APP}/appEvents?limit=50`);
 const [, , cmd, a1, a2] = process.argv;
+if (cmd === 'koll') console.log('texterna håller gränserna');
 if (cmd === 'lage') {
   for (const e of await finns()) {
     console.log(e.id, e.attributes.referenceName, e.attributes.eventState, e.attributes.badge);
@@ -86,7 +102,7 @@ if (cmd === 'skapa') {
   for (const [id, E] of Object.entries(EVENTS).filter(([id]) => !a1 || id === a1)) {
     let ev = har.find((x) => x.attributes.referenceName === E.ref);
     const attrs = { referenceName: E.ref, deepLink: E.lank, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
-      territorySchedules: [{ territories: terr, publishStart: E.publish, eventStart: E.start, eventEnd: E.slut }] };
+      territorySchedules: [{ territories: terr, publishStart: E.publish || publicering(E.start), eventStart: E.start, eventEnd: E.slut }] };
     await steg(`händelse ${id}`, async () => {
       if (ev) { await call('PATCH', `/v1/appEvents/${ev.id}`, { data: { type: 'appEvents', id: ev.id, attributes: attrs } }); return `uppdaterad ${ev.id}`; }
       ev = (await call('POST', '/v1/appEvents', { data: { type: 'appEvents', attributes: attrs, relationships: { app: { data: { type: 'apps', id: APP } } } } })).data;

@@ -291,4 +291,7 @@ export default {
   "Flowers on a little shelf.": "Bloemen op een plankje.",
   "Lanterns": "Lantaarns",
   "Two warm, glowing lanterns.": "Twee warm gloeiende lantaarns.",
+  "Linden Bloom": "Lindebloei",
+  "The lindens bloom in the middle of winter! Linden Avenue is open for everyone and gives double nectar this week.": "De linden bloeien midden in de winter! De lindelaan is deze week voor iedereen open en geeft dubbel nectar.",
+  "{0} d left": "nog {0} d",
 };

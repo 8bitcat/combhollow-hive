@@ -92,6 +92,14 @@ function welcomeBack() {
   const r = catchUp();
   if (r && (r.honey > 0 || r.bees > 0 || r.wax > 0)) G.show('welcome', r);
 }
+// s6: evenemanget presenteras av drottningen en gång (när inga rutor är öppna), och fliken Ängen får en pil
+function eventIntro() {
+  const e = ST.eventNow();
+  if (!e || S.seen.event === e.id || G.guide || !S.seen.guide) return;
+  if (G.modal || talking()) { setTimeout(eventIntro, 1500); return; }
+  S.seen.event = e.id; persist(); G.st8('evenemang_' + e.id);
+  queenSays([`${L(e.name)}! ${L(e.text)}`], () => { valjZon(ZONES.findIndex((z) => z.id === e.zone)); G.nyhet = { tab: 'meadow', msg: L(e.name), t: G.t }; });
+}
 function boot() {
   ready = true;
   markDay();
@@ -104,17 +112,19 @@ function boot() {
     if (giftReady()) G.show('gift');
     if (starterOn() && S.seen.starterShown !== S.sessions) { S.seen.starterShown = S.sessions; persist(); G.show('starter'); G.st8('erbjudande_visat'); G.st8('erbjudande_visat:starter'); }
     else if (maybeStarter()) G.show('starter');
+    setTimeout(eventIntro, 1200);
   }
   rapporteraNu();
   setInterval(() => { if (!document.hidden) rapporteraNu(); }, 10 * 60e3);   // s4: veckans honung till vännerna var 10:e minut
   // djuplänk combhollow://v/<kod> lägger till en kompis
   try {
     const App = window.Capacitor?.Plugins?.App;
-    App?.addListener?.('appUrlOpen', async (e) => { const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Vän tillagd!'])); G.show('friends'); } });
+    App?.addListener?.('appUrlOpen', async (e) => { const ev = ST.eventNow(); if (ev && String(e?.url || '').includes(ev.id)) { G.close(); valjZon(ZONES.findIndex((z) => z.id === ev.zone)); goMeadow(); return; }   // s6: länken från App Store-händelsen
+      const k = vanner.kodUrLank?.(e?.url || ''); if (!k) return; const res = await vanner.laggTill(k); if (res?.ok) { say1(L(['Friend added!', 'Vän tillagd!'])); G.show('friends'); } });
   } catch { /* ok */ }
 }
 // appen tillbaka från bakgrunden: räkna in tiden borta
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ready) { welcomeBack(); markDay(); if (giftReady() && !G.modal) G.show('gift'); } else if (document.hidden) { S.last = Date.now(); persist(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ready) { welcomeBack(); markDay(); if (giftReady() && !G.modal) G.show('gift'); setTimeout(eventIntro, 1200); } else if (document.hidden) { S.last = Date.now(); persist(); } });
 boot();
 
 let last = performance.now(), saveT = 0;

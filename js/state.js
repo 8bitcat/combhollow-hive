@@ -1,6 +1,6 @@
 // Combhollow Hive – sparläget (combhollow.save), köpen (combhollow.kop, för sig så att inget i spelet kan ta bort ett köp)
 // och simuleringen: flygturer, barnkammare, vaxverkstad, kalendern, tiden borta och vintern.
-import { CELLS, CENTER, GRID_W, GRID_H, REACH, buildCost, upgradeCost, BROOD_COST, WAX_COST, BUILD_TIME, ZONES, PATCHES, DAYS_PER, DAY_S, YEAR_DAYS, daysFor, winterGoal, LEVELS, ABILITIES, PRODUCTS, GIFTS, NICK_A, NICK_B } from './data.js';
+import { CELLS, CENTER, GRID_W, GRID_H, REACH, buildCost, upgradeCost, BROOD_COST, WAX_COST, BUILD_TIME, ZONES, PATCHES, DAYS_PER, DAY_S, YEAR_DAYS, daysFor, winterGoal, LEVELS, ABILITIES, PRODUCTS, GIFTS, NICK_A, NICK_B , EVENTS } from './data.js';
 
 const KEY = 'combhollow.save', KOP_KEY = 'combhollow.kop';
 const key = (q, r) => `${q},${r}`;
@@ -162,13 +162,18 @@ export function caps() {
   c.bees = Math.round(c.bees + 4 * ab('swarm') + (owns('starter') ? 5 : 0) + (owns('tree') ? 20 : 0));
   return c;
 }
-export const zoneOpen = (id) => { const z = ZONES.find((x) => x.id === id); return !!z && (S.year >= z.year || owns('tree') || (z.key && owns(z.key))); };
+// s6: evenemang i spelet (In-App Event i App Store): under veckan är ängen öppen för alla, blommar och ger dubbel nektar.
+// ?event=<id> provkör ett evenemang i webbläsaren (inte i appen).
+let eventProv = null;
+try { eventProv = !window.Capacitor?.isNativePlatform?.() && new URLSearchParams(location.search).get('event'); } catch { /* ok */ }
+export const eventNow = (d = today()) => EVENTS.find((e) => e.id === eventProv || (d >= e.from && d <= e.to)) || null;
+export const zoneOpen = (id) => { const z = ZONES.find((x) => x.id === id); return !!z && (S.year >= z.year || owns('tree') || (z.key && owns(z.key)) || eventNow()?.zone === id); };
 export const daysPer = () => daysFor(S.year);
 export const yearLen = () => daysPer() * 3 * DAY_S;
 export const season = () => Math.max(0, Math.min(2, Math.floor(S.yt / (daysPer() * DAY_S))));
 export const dayOfSeason = () => Math.min(daysPer(), Math.floor((S.yt % (daysPer() * DAY_S)) / DAY_S) + 1);
 export const yearEnd = () => S.yt >= yearLen() - 0.01;
-export const blooming = (p) => PATCHES[p].bloom.includes(season());
+export const blooming = (p) => PATCHES[p].bloom.includes(season()) || eventNow()?.patch === p;
 // dagens blomma: samma för alla, byts varje kalenderdag, ger dubbel nektar
 export function dailyFlower(date = today()) {
   const list = ZONES.filter((z) => zoneOpen(z.id)).flatMap((z) => z.patches.map((p) => p.id));
@@ -177,7 +182,7 @@ export function dailyFlower(date = today()) {
 }
 export const tripTime = (id) => PATCHES[id].t / (1 + 0.12 * ab('wings')) / (1 + 0.08 * typeCount('KG'));
 export function load(id) {
-  const p = PATCHES[id], dbl = id === dailyFlower() ? 2 : 1;
+  const p = PATCHES[id], dbl = (id === dailyFlower() ? 2 : 1) * (eventNow()?.patch === id ? 2 : 1);
   return { n: p.n * (1 + 0.15 * ab('baskets')) * (owns('tree') ? 2 : 1) * dbl * (1 + 0.03 * albumCount()), p: p.p * (1 + 0.3 * ab('pollen')) };
 }
 export const out = () => Object.values(S.assign).reduce((a, b) => a + (b | 0), 0);
@@ -214,18 +219,20 @@ export function step(dt, ev = null, mul = 1) {
   const s0 = season();
   S.yt = Math.min(yearLen() - 0.001, S.yt + dt);
   const s1 = season();
-  if (s1 !== s0) {
+  // s6: när ett evenemang tar slut stängs dess äng igen, så samma flytt görs då också (inte bara vid årstidsbytet)
+  const stangd = Object.keys(S.assign).filter((id) => !blooming(id) || !zoneOpen(PATCHES[id].zone));
+  if (s1 !== s0 || stangd.length) {
     // blommor som slutat blomma: bina kommer hem
     // m3: bina flyger vidare själva till de ängar som blommar (bäst först), i stället för att bli hemma
     const ut = [];
-    for (const id of Object.keys(S.assign)) if (!blooming(id)) { ut.push([id, S.assign[id] | 0]); delete S.assign[id]; delete S.trips[id]; }
+    for (const id of stangd) { ut.push([id, S.assign[id] | 0]); delete S.assign[id]; delete S.trips[id]; }
     if (ut.length) {
       const n = ut.reduce((a, x) => a + x[1], 0), list = Object.keys(PATCHES).filter((id) => zoneOpen(PATCHES[id].zone) && blooming(id)).sort((a, b) => load(b).n / tripTime(b) - load(a).n / tripTime(a));
       let kvar = n, to = null;
       for (const id of list) { if (kvar <= 0) break; const m = assign(id, kvar); if (m > 0 && !to) to = id; kvar -= m; }
       ev?.({ t: 'wilt', id: ut[0][0], n, moved: n - kvar, to });
     }
-    ev?.({ t: 'season', s: s1 });
+    if (s1 !== s0) ev?.({ t: 'season', s: s1 });
   }
   // s2: sommarregnet håller bina hemma en stund, och efteråt ger nästa tur dubbel nektar
   let regn = false;

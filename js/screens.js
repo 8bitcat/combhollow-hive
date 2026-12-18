@@ -6,7 +6,7 @@ import { hit, button, iconButton, modal, scroll, endScroll, scrollTo, dot, plate
 import { G, say1, queenSays, talking } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { CELLS, BUILD_ORDER, ZONES, PATCHES, SEASONS, DAYS_PER, DAY_S, YEAR_DAYS, LEVELS, ABILITIES, PRODUCTS, ORDER, GIFTS, MORE, CENTER, BUILD_TIME } from './data.js';
-import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, quests, questReady, questClaim, chestClaim, QUESTS, WILD, albumCount, befriend, weekHoney, DECOR, decorOpen, decorOn, decorToggle, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
+import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, quests, questReady, questClaim, chestClaim, QUESTS, WILD, albumCount, befriend, weekHoney, eventNow, DECOR, decorOpen, decorOn, decorToggle, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
 import { HEX, COMB_W, COMB_H, cellXY, combCanvas, cellIcon, slotSprite, selSprite, drawBee, treeCanvas, patchCanvas, drawFlowers, flowerSprite, flowerSpots, snow, leaves, decorSprite } from './art.js';
 import { play, music, ambience, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
 import { buy, restore, priceText } from './shop.js';
@@ -297,7 +297,7 @@ export function goMeadow() { G.go('meadow'); play('blomma'); ambience('amb_ang')
 // s3: en vild bisort som inte finns i albumet kan sitta på ängen (35 % per besök, efter guiden)
 let wild = null;
 export function maybeWild(force) {
-  if (G.guide || !S.seen.guide) return;
+  if (G.guide || !S.seen.guide || (mev && !force)) return;   // aldrig samtidigt som en händelse på ängen
   const s = season(), val = Object.keys(WILD).filter((k) => !S.album?.[k] && WILD[k].s.includes(s));
   if (!val.length || (!force && Math.random() > 0.35)) return;
   wild = { k: force || val[Math.floor(Math.random() * val.length)], t: G.t, sx: Math.random() };
@@ -471,6 +471,7 @@ export function drawMeadow(c, dt) {
     let nm = L(z.tab); while (nm.length > 3 && textW(nm) > zw - 6) nm = nm.slice(0, -1);
     text(c, nm, x + 2 + i * zw + (zw - 2) / 2, y + 5 + (d ? 2 : 0), { align: 'c', color: open ? PAL.cream : PAL.tr0, outline: on ? '#26421e' : PAL.tr4 });
     if (!open) miniLock(c, x + i * zw + zw - 9, y - 3);
+    else if (eventNow()?.zone === z.id && !on) dot(c, x + i * zw + zw - 9, y - 3);   // s6: evenemangets äng
   });
   y += 24;
   const z = ZONES[zoneSel], open = zoneOpen(z.id);
@@ -515,6 +516,11 @@ function patchCard(c, p, x, y, w, h, open, s) {
   const ty = y + h - 25;
   text(c, L(p.name), x + 6, ty, { color: PAL.cream, outline: PAL.tr4 });
   if (today) { const tw = textW(L(['Today ×2', 'I dag ×2'])) + 6; rect(c, ix + iw - tw - 2, iy + 2, tw, 11, PAL.r2); text(c, L(['Today ×2', 'I dag ×2']), ix + iw - tw + 1, iy + 3, { color: PAL.cream }); }
+  // s6: evenemangets märke (guld) med dagar kvar
+  const evt = eventNow(); if (evt?.patch === p.id) {
+    const kvar = Math.max(1, Math.round((new Date(evt.to + 'T23:59:59') - Date.now()) / 864e5)), et = fit(`${L(evt.name)} ×2 · ${L(['{0} d left', '{0} d kvar'], kvar)}`, iw - (today ? 70 : 8)), tw = textW(et) + 6;
+    rect(c, ix + 2, iy + 2, tw, 11, PAL.g5); rect(c, ix + 2, iy + 2, tw, 1, PAL.g3); text(c, et, ix + 5, iy + 3, { color: PAL.cream });
+  }
   if (!bloom) { text(c, L(['Blooms in {0}', 'Blommar på {0}'], p.bloom.map((b) => L(SEASONS[b]).toLowerCase()).join('/')), x + 6, ty + 11, { color: PAL.tr0 }); return; }
   const l = load(p.id), T = tripTime(p.id);
   text(c, L(['+{0} honey · {1}s', '+{0} honung · {1} s'], fmt(Math.max(1, a) * l.n), Math.round(T)), x + 6, ty + 11, { color: PAL.g1 });
