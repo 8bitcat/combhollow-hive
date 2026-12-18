@@ -357,6 +357,17 @@ export const WILD = {
 export const albumCount = () => Object.keys(S.album || {}).length;
 export function befriend(k) { if (!WILD[k] || S.album?.[k]) return false; S.album = { ...(S.album || {}), [k]: today() }; persist(); return true; }
 
+// ---------- kupans utseende (rapporten 18 dec, s5): dekor runt kakan som låses upp med åren och kan slås av ----------
+export const DECOR = {
+  moss: { year: 2, name: ['Moss', 'Mossa'], what: ['Soft moss around the hollow.', 'Mjuk mossa runt hålet.'] },
+  fungi: { year: 3, name: ['Tree fungi', 'Tickor'], what: ['Shelf fungi and toadstools.', 'Tickor och flugsvampar.'] },
+  pots: { year: 4, name: ['Flower pots', 'Blomkrukor'], what: ['Flowers on a little shelf.', 'Blommor på en liten hylla.'] },
+  lanterns: { year: 5, name: ['Lanterns', 'Lyktor'], what: ['Two warm, glowing lanterns.', 'Två varma, lysande lyktor.'] },
+};
+export const decorOpen = (k) => S.year >= DECOR[k].year;
+export const decorOn = (k) => decorOpen(k) && !S.decorOff?.[k];
+export function decorToggle(k) { if (!decorOpen(k)) return; S.decorOff = { ...(S.decorOff || {}), [k]: !S.decorOff?.[k] }; persist(); }
+
 // ---------- veckans honungstävling (rapporten 18 dec, s4): honung insamlad den här ISO-veckan ----------
 export function weekHoney() { const k = weekOf(today()); if (S.week?.k !== k) S.week = { k, h: 0 }; return S.week; }
 export function weekAdd(h) { if (h > 0) weekHoney().h += h; }

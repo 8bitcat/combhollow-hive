@@ -58,16 +58,18 @@ G.onWinter = (r) => {
 function nyttIAr() {
   if (S.seen.nyhet === S.year) return null;
   const celler = BUILD_ORDER.filter((k) => CELLS[k].from === S.year && ST.typeOpen(k)), angar = ZONES.filter((z) => z.year === S.year && ST.zoneOpen(z.id));
-  if (!celler.length && !angar.length) return null;
+  const dekor = Object.keys(ST.DECOR).filter((k) => ST.DECOR[k].year === S.year);   // s5: årets nya dekor nämns också
+  if (!celler.length && !angar.length && !dekor.length) return null;
   S.seen.nyhet = S.year; persist();
-  const namn = [...angar.map((z) => L(z.name)), ...celler.map((k) => L(CELLS[k].name))];
+  const namn = [...angar.map((z) => L(z.name)), ...celler.map((k) => L(CELLS[k].name)), ...dekor.map((k) => L(ST.DECOR[k].name))];
+  if (!celler.length && !angar.length) return { rad: L(['New this year: {0}!', 'Nytt i år: {0}!'], namn.join(', ')), tab: null, msg: null };
   return { rad: L(['New this year: {0}!', 'Nytt i år: {0}!'], namn.join(', ')), tab: angar.length ? 'meadow' : 'build', msg: angar.length ? L(['New meadow: {0}', 'Ny äng: {0}'], L(angar[0].name)) : L(['New cell to build: {0}', 'Ny cell att bygga: {0}'], L(CELLS[celler[0]].name)) };
 }
 G.onSpring = () => {
   music(musicFor());
   const ny = nyttIAr();
   queenSays(ny ? [QUEEN_LINES[0][S.year % 2], ny.rad] : [QUEEN_LINES[0][S.year % 2]], () => {
-    if (ny) G.nyhet = { tab: ny.tab, msg: ny.msg, t: G.t };
+    if (ny?.tab) G.nyhet = { tab: ny.tab, msg: ny.msg, t: G.t };
     if (maybeStarter()) G.show('starter');   // m4: erbjudandet efter drottningen
   });
 };

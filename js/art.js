@@ -157,6 +157,58 @@ export function treeCanvas(W, H, cav, ent, s) {
   }, false);
 }
 
+// ---------- kupans dekor (s5): små motiv med egen sel-out-kontur, ljus uppifrån vänster ----------
+// moss_<i>: mosstuva (i = form), shelf: ticka, toad: flugsvamp, pots: hylla med tre krukor, lantern: lykta
+const DSZ = { shelf: [16, 8], toad: [9, 11], pots: [44, 20], lantern: [11, 16] };
+export function decorSprite(k, s = 0) {
+  const [w0, h0] = DSZ[k] || [20, 10];
+  return art(`decor:${k}:${s}`, w0, h0, (Q) => {
+    // allt flyttas en bildpunkt in så att konturen får plats på alla sidor
+    const P = { px: (x, y, v) => Q.px(x + 1, y + 1, v), rect: (x, y, w, h, v) => Q.rect(x + 1, y + 1, w, h, v), ellips: (x, y, rx, ry, v) => Q.ellips(x + 1, y + 1, rx, ry, v) };
+    const snowy = s === 3;
+    if (k.startsWith('moss')) {
+      // en låg kulle av mossa, 14–17 breda: ljusgrön ovansida, mörk undersida, några ljusa toppar och små sporstänglar
+      const i = +k.slice(5) || 0, w = [15, 13, 17][i % 3], top = (x) => Math.round(3.2 * Math.sin(Math.PI * (x + 0.5) / w) + 0.8 * Math.sin(x * 1.7 + i));
+      for (let x = 0; x < w; x++) {
+        const hgt = Math.max(1, 1 + top(x)), y0 = 8 - hgt;
+        P.rect(x, y0, 1, hgt, x < w * 0.45 ? c('gr3') : c('gr4')); P.rect(x, 7, 1, 1, c('gr5')); P.px(x, y0, x < w * 0.6 ? c('gr1') : c('gr2'));
+        if (snowy) P.px(x, y0, c('snow'));
+      }
+      for (let j = 0; j < 4; j++) P.px(1 + Math.floor(A.hash(i, j) * (w - 2)), 5 + (j % 2), c('gr0'));
+      if (!snowy) [[3, 2], [w - 5, 3]].forEach(([x, hh]) => { P.rect(x, 7 - top(x) - hh, 1, hh, c('tr2')); P.px(x, 7 - top(x) - hh - 1, c('r1')); });
+    } else if (k === 'shelf') {
+      // ticka: halvskiva som växer ut ur stammen, ljus överkant, mörk undersida med gräddvit kant
+      P.ellips(7, 3, 7, 3, c('tr1')); P.rect(0, 3, 15, 3, c('tr2')); P.rect(1, 1, 9, 1, c('tr0')); P.rect(0, 2, 12, 1, c('tr0'));
+      P.rect(1, 4, 13, 1, c('tr3')); P.rect(1, 5, 13, 1, c('cream2')); P.px(4, 2, c('pp1')); P.px(9, 3, c('tr3'));
+      if (snowy) P.rect(1, 0, 11, 1, c('snow'));
+    } else if (k === 'toad') {
+      // flugsvamp: röd hatt med gräddvita prickar på en ljus fot
+      P.rect(3, 5, 3, 5, c('cream')); P.rect(5, 6, 1, 4, c('cream3')); P.rect(2, 9, 5, 1, c('cream2'));
+      P.ellips(4, 3, 4, 3, c('r2')); P.rect(1, 1, 5, 2, c('r1')); P.rect(2, 0, 3, 1, c('r0')); P.rect(0, 5, 9, 1, c('r3'));
+      P.px(2, 2, c('cream')); P.px(5, 1, c('cream')); P.px(6, 3, c('cream')); P.px(3, 4, c('cream'));
+      if (snowy) P.rect(2, 0, 5, 1, c('snow'));
+    } else if (k === 'pots') {
+      // hylla med tre lerkrukor; blommorna byter färg, på vintern är det granris
+      P.rect(0, 15, 42, 3, c('bk0')); P.rect(0, 15, 42, 1, c('tr0')); P.rect(0, 17, 42, 1, c('bk2')); P.rect(4, 18, 3, 1, c('bk3')); P.rect(35, 18, 3, 1, c('bk3'));
+      const fl = snowy ? [[c('gr5'), c('gr4')], [c('gr5'), c('gr4')], [c('gr5'), c('gr4')]] : [[c('r1'), c('r0')], [c('l1'), c('l0')], [c('g3'), c('g1')]];
+      [3, 17, 31].forEach((x, i) => {
+        P.rect(x + 1, 8, 8, 7, c('tr2')); P.rect(x, 7, 10, 2, c('tr1')); P.rect(x, 7, 4, 1, c('tr0')); P.rect(x + 7, 9, 2, 6, c('tr3')); P.rect(x + 2, 11, 2, 2, c('tr1'));
+        P.rect(x + 4, 3, 1, 4, c('gr4')); P.rect(x + 2, 4, 2, 1, c('gr3')); P.rect(x + 6, 5, 2, 1, c('gr3'));
+        P.ellips(x + 4, 1, 2, 1, fl[i][0]); P.px(x + 3, 0, fl[i][1]); P.px(x + 4, 1, snowy ? fl[i][1] : c('g2'));
+        P.ellips(x + 7, 3, 1, 1, fl[i][0]); P.px(x + 7, 2, fl[i][1]);
+        if (snowy) P.rect(x, 6, 10, 1, c('snow'));
+      });
+    } else if (k === 'lantern') {
+      // lykta: mörk ram, varmt glas med ljus kärna (ljusskenet ritas runt i screens.js)
+      P.rect(3, 0, 3, 1, c('bk4')); P.rect(2, 1, 5, 1, c('bk5')); P.rect(0, 2, 9, 2, c('bk4')); P.rect(1, 2, 3, 1, c('bk2'));
+      P.rect(1, 4, 7, 7, c('g2')); P.rect(2, 5, 3, 4, c('g0')); P.rect(3, 6, 1, 2, c('cream')); P.rect(6, 7, 1, 4, c('g4'));
+      P.rect(4, 4, 1, 7, c('bk4')); P.rect(1, 7, 7, 1, c('bk4'));
+      P.rect(0, 11, 9, 2, c('bk4')); P.rect(3, 13, 3, 1, c('bk5'));
+      if (snowy) P.rect(1, 1, 7, 1, c('snow'));
+    }
+  });
+}
+
 // ---------- blommorna (ängen) ----------
 // varje blomma ~7×12 med stjälk; wilt = utblommad (brun, hängande)
 const FL = {

@@ -6,8 +6,8 @@ import { hit, button, iconButton, modal, scroll, endScroll, scrollTo, dot, plate
 import { G, say1, queenSays, talking } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { CELLS, BUILD_ORDER, ZONES, PATCHES, SEASONS, DAYS_PER, DAY_S, YEAR_DAYS, LEVELS, ABILITIES, PRODUCTS, ORDER, GIFTS, MORE, CENTER, BUILD_TIME } from './data.js';
-import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, quests, questReady, questClaim, chestClaim, QUESTS, WILD, albumCount, befriend, weekHoney, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
-import { HEX, COMB_W, COMB_H, cellXY, combCanvas, cellIcon, slotSprite, selSprite, drawBee, treeCanvas, patchCanvas, drawFlowers, flowerSprite, flowerSpots, snow, leaves } from './art.js';
+import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, quests, questReady, questClaim, chestClaim, QUESTS, WILD, albumCount, befriend, weekHoney, DECOR, decorOpen, decorOn, decorToggle, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
+import { HEX, COMB_W, COMB_H, cellXY, combCanvas, cellIcon, slotSprite, selSprite, drawBee, treeCanvas, patchCanvas, drawFlowers, flowerSprite, flowerSpots, snow, leaves, decorSprite } from './art.js';
 import { play, music, ambience, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
 import { buy, restore, priceText } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
@@ -126,11 +126,43 @@ function seasonBar(c) {
   rect(c, mx - 1, y - 2, 5, 8, PAL.bk5); rect(c, mx, y - 1, 3, 6, PAL.cream);
   text(c, L(['Year {0}', 'År {0}'], S.year), x + w, y - 1 + 0, { align: 'r', color: PAL.cream, outline: PAL.bk5 });
 }
+// s5: dekoren runt hålet. Hålets kant är samma superellips som treeCanvas ritar (exponent 2,6), så att mossa och
+// svampar står på kanten. Lyktorna hänger på stammen ovanför hålet och lyser med ett svagt fladder.
+function rim(t) {
+  const cav = H.cav, cx = cav.x + cav.w / 2, cy = cav.y + cav.h / 2, RX = cav.w / 2 + 6, RY = cav.h / 2 + 5, e = 2 / 2.6;
+  const co = Math.cos(t), si = Math.sin(t);
+  return { x: Math.round(cx + RX * Math.sign(co) * Math.pow(Math.abs(co), e)), y: Math.round(cy + RY * Math.sign(si) * Math.pow(Math.abs(si), e)) };
+}
+function drawDecor(c, s) {
+  const cav = H.cav, deg = Math.PI / 180;
+  if (decorOn('moss')) {
+    // tuvor på hålets golv (inne) och på stammen ovanför hålets övre kant
+    [[88, 0, 11], [66, 1, 11], [236, 2, 9], [304, 1, 9]].forEach(([a, i, dy]) => { const p = rim(a * deg); blit(c, decorSprite('moss_' + i, s), p.x - 8, p.y - dy); });
+  }
+  if (decorOn('fungi')) {
+    const lx = Math.max(1, cav.x - 23), cy = cav.y + cav.h / 2;
+    [[-12, 1], [-2, 0], [8, 2]].forEach(([dy, dx]) => blit(c, decorSprite('shelf', s), lx + dx, cy + dy));
+    [[160, 0], [168, 5]].forEach(([a, d]) => { const p = rim(a * deg); blit(c, decorSprite('toad', s), p.x - 1 + d, p.y - 13); });
+  }
+  if (decorOn('pots')) { const p = rim(122 * deg); blit(c, decorSprite('pots', s), p.x - 22, p.y - 14); }
+  if (decorOn('lanterns')) {
+    const top = Math.max(H.hudY + H.hudH + 9, cav.y - 26), night = s >= 2 ? 1.5 : 1;
+    [rim(232 * deg).x - 3, rim(308 * deg).x - 8].forEach((x, i) => {
+      const sw = Math.round(Math.sin(G.t * 1.2 + i * 2) * 0.6), ly = top + 5;
+      rect(c, x + 5, top, 1, 5, PAL.bk5); rect(c, x + 3, top - 1, 5, 1, PAL.s2);
+      const f = 0.10 + 0.04 * Math.sin(G.t * 7 + i * 3) + 0.02 * Math.sin(G.t * 13 + i);
+      c.fillStyle = `rgba(255,214,120,${(f * night).toFixed(3)})`;
+      c.fillRect(x + sw - 5, ly + 1, 21, 17); c.fillRect(x + sw - 2, ly - 2, 15, 23);
+      blit(c, decorSprite('lantern', s), x + sw - 1, ly - 1);
+    });
+  }
+}
 export function drawHive(c, dt) {
   layout();
   const s = season();
   blit(c, treeCanvas(V.W, V.H, H.cav, H.ent, s), 0, 0);
   if (s === 2) leaves(c, 0, V.top, V.W, H.combY - V.top, G.t, 8);
+  drawDecor(c, s);
   hud(c); seasonBar(c);
   // kakan
   const img = combImage();
@@ -872,9 +904,28 @@ M.settings = (c) => {
     const q = await vanner.nollstall(); G.resetAsk = null;
     say1(q.ok ? L(['Erased. You have a new code.', 'Raderat. Du har fått en ny kod.']) : L(['Could not reach the server. Try again later.', 'Kunde inte nå servern. Försök igen senare.']), q.ok ? 'good' : 'bad');
   });
-  b(L(['Privacy', 'Integritet']), 'info', () => openUrl(WEB + 'privacy.html'));
-  b(L(['Support', 'Support']), 'info', () => openUrl(WEB + 'support.html'));
+  // s5: kupans utseende; integritet och support delar en rad så att rutan inte växer
+  b(L(['Hive decor', 'Kupans utseende']), 'hive', () => { G.modal = 'decor'; G.st8('dekor_oppnad'); }, 'honey');
+  const hw = Math.floor((r.w - 4) / 2);
+  button(c, r.x, y, hw, 22, L(['Privacy', 'Integritet']), () => openUrl(WEB + 'privacy.html'), { kind: 'wood', icon: 'info' });
+  button(c, r.x + hw + 4, y, r.w - hw - 4, 22, L(['Support', 'Support']), () => openUrl(WEB + 'support.html'), { kind: 'wood', icon: 'info' }); y += 25;
   text(c, `Combhollow Hive ${VERSION}${G.appinfo ? ' · ' + G.appinfo : ''} · 8bitcat`, r.x + r.w / 2, r.y + r.h - 9, { align: 'c', color: PAL.pp4 });
+};
+// --- s5: kupans utseende – dekor som låses upp med åren och kan slås av och på ---
+M.decor = (c) => {
+  const r = modal(c, 232, 300, L(['Hive decor', 'Kupans utseende']), () => { G.modal = 'settings'; }, 'paper');
+  let y = r.y;
+  para(c, L(['New decor for the hive unlocks every year. Tap to turn it on or off.', 'Ny dekor till kupan låses upp varje år. Tryck för att slå på eller av.']), r.x, y, r.w, { color: PAL.tr3 }); y += 26;
+  for (const [k, d] of Object.entries(DECOR)) {
+    const open = decorOpen(k), on = decorOn(k);
+    panel(c, r.x, y, r.w, 54, open ? 'wood' : 'paper');
+    const sp = decorSprite(k === 'moss' ? 'moss_2' : k === 'fungi' ? 'shelf' : k === 'pots' ? 'pots' : 'lantern', season());
+    if (open) blit(c, sp, r.x + 24 - Math.round(sp.width / 2), y + 28 - Math.round(sp.height / 2)); else { rect(c, r.x + 8, y + 17, 32, 22, PAL.pp2); icon(c, 'lock', r.x + 16, y + 20); }
+    text(c, L(d.name), r.x + 50, y + 6, { color: open ? PAL.cream : PAL.tr3, outline: open ? PAL.tr4 : undefined });
+    para(c, open ? L(d.what) : L(['Unlocks in year {0}', 'Låses upp år {0}'], d.year), r.x + 50, y + 19, r.w - 102, { color: open ? PAL.pp1 : PAL.pp4 });
+    if (open) button(c, r.x + r.w - 48, y + 16, 44, 22, on ? L(['On', 'På']) : L(['Off', 'Av']), () => { decorToggle(k); play('klick'); }, { kind: on ? 'leaf' : 'wood' });
+    y += 58;
+  }
 };
 // --- «Fler spel» (appar.8bitcat.io via flerspel8.js; reserv utan nät) ---
 const moreReserv = () => MORE.filter((g) => !g.bara || g.bara === LANG).map((g) => ({ id: g.id, namn: g[LANG] || g.en || g.sv, ikon: `img/more/${g.id}.jpg`, url: `https://apps.apple.com/app/id${g.id}?pt=129555837&ct=combhollow-flerspel&mt=8` }));
