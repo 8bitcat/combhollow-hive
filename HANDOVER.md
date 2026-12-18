@@ -62,6 +62,11 @@
 | AI audio «Eget ljud» | GPU queue | See BESLUT; release as the next free self-update version (1.0.10 or later). |
 | «Nya bin i kupan» | **Carl** (which steps) | Build on master as a self-update; no new App Store build needed. |
 
+**When woken:**
+- **Apple changes the Lindblomningen event:** approved means nothing to do. Rejected means fix it and resubmit.
+- **Carl picks steps for «Nya bin i kupan»:** build them and release as self-update 1.0.10 or later.
+- **Not before Carl's answer:** a new App Store version (1.2) is only needed when the shell changes.
+
 ## Open questions / later
 - **G6:** the ASN signature chain is not verified yet (the log grants nothing) and there is no CONSUMPTION_REQUEST reply. Planned for a later version.
 - **After approval (base rules, without asking):**
@@ -71,7 +76,8 @@
 
 ## Evidence
 - Build: inskickskoll 0 errors and 1 warning (iPad, screenshots uploaded), VALID 07:58. The log was in the session's scratchpad. Build history in ASC/TestFlight.
-- Submission: `node app/tools/asc-app.mjs inskick` (WAITING_FOR_REVIEW, 5 purchases READY_FOR_REVIEW).
+- Submission: `node app/tools/asc-app.mjs inskick` (217f8eaa COMPLETE, 1.1 + 4 purchases APPROVED, 18 Dec).
+- Self-update 1.0.9: npm test passed, the version.json and zip sha256 on Pages match (d3476840…).
 - Server: `node server/test.mjs` → SERVERTEST GODKÄNT (including ASN).
 - Guide: `node tools/dbg/guide.mjs en|de|fi` → GUIDEPROV GODKÄNT. Screenshots in `shots/guide-*.png`.
 - Offline start: `node tools/dbg/offline.mjs` (ready in ~1.2 s, no page errors).
