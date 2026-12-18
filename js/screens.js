@@ -392,19 +392,19 @@ M.winter = (c, d) => {
   if (!d.res) {
     const ok = S.res.honey >= need;
     para(c, ok ? L(['The stores hold {0} honey and the winter needs {1}. The colony huddles together around the queen.', 'Förrådet har {0} honung och vintern kräver {1}. Samhället kryper ihop kring drottningen.'], fmt(S.res.honey), fmt(need)) : L(['The stores hold {0} honey but the winter needs {1}. Some bees will not make it – but the hive lives on.', 'Förrådet har {0} honung men vintern kräver {1}. Några bin klarar sig inte – men kupan lever vidare.'], fmt(S.res.honey), fmt(need)), r.x, y, r.w, { color: PAL.b3 });
-    button(c, r.x, r.y + r.h - 24, r.w, 22, L(['Go into winter', 'Gå in i vintern']), () => { play('storm'); d.res = winter(); d.t0 = G.t; G.combDirty = true; G.onWinter?.(d.res); }, { kind: ok ? 'leaf' : 'red', icon: 'snow' });
+    button(c, r.x, r.y + r.h - 24, r.w, 22, L(['Go into winter', 'Gå in i vintern']), () => { if (d.res) { G.st8('vinter_dubbeltryck'); return; } play('storm'); d.res = winter(); d.t0 = G.t; G.combDirty = true; G.onWinter?.(d.res); }, { kind: ok ? 'leaf' : 'red', icon: 'snow' });
     return;
   }
-  const res = d.res;
+  const res = d.res; // resultatknappen tar inte emot tryck de första 0,6 s, så ett dubbeltryck inte hoppar över resultatet
   if (res.ok) {
     text(c, L(['The hive made it!', 'Kupan klarade vintern!']), r.x + r.w / 2, y, { align: 'c', color: PAL.gr5, scale: 1 }); y += 13;
     y += para(c, L(['Year {0} begins. The queen has learned something new.', 'År {0} börjar. Drottningen har lärt sig något nytt.'], S.year), r.x, y, r.w, { color: PAL.b3, align: 'c' }) * LINE + 2;
     if (res.zone) para(c, L(['New meadow: {0}!', 'Ny äng: {0}!'], L(ZONES.find((z) => z.id === res.zone).name)), r.x, y, r.w, { color: PAL.r2, align: 'c' });
-    button(c, r.x, r.y + r.h - 24, r.w, 22, L(['Choose the queen\'s gift', 'Välj drottningens gåva']), () => { G.close(); G.show('ability'); }, { kind: 'honey', icon: 'crown' });
+    button(c, r.x, r.y + r.h - 24, r.w, 22, L(['Choose the queen\'s gift', 'Välj drottningens gåva']), () => { if (G.t - (d.t0 || 0) < 0.6) return; G.close(); G.show('ability'); }, { kind: 'honey', icon: 'crown' });
   } else {
     text(c, L(['A smaller spring', 'En mindre vår']), r.x + r.w / 2, y, { align: 'c', color: PAL.b3 }); y += 13;
     para(c, L(['{0} bees were lost in the cold. Year {1} starts again – build more honey stores this time.', '{0} bin gick förlorade i kylan. År {1} börjar om – bygg fler honungsförråd den här gången.'], res.lost, S.year), r.x, y, r.w, { color: PAL.b3, align: 'c' });
-    button(c, r.x, r.y + r.h - 24, r.w, 22, L(['Welcome the spring', 'Välkomna våren']), () => { G.close(); G.onSpring?.(); }, { kind: 'leaf', icon: 'spring' });
+    button(c, r.x, r.y + r.h - 24, r.w, 22, L(['Welcome the spring', 'Välkomna våren']), () => { if (G.t - (d.t0 || 0) < 0.6) return; G.close(); G.onSpring?.(); }, { kind: 'leaf', icon: 'spring' });
   }
 };
 // --- drottningens gåva: välj en av två ---
