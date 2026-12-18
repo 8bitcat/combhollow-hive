@@ -1,13 +1,18 @@
-# Combhollow Hive – final handover (2026-12-15 09:25, session combhollow-hive-35)
+# Combhollow Hive – handover (2026-12-18 10:40, session kingensdator-robust-sun)
 
 ## Current state
-- **App Store:** 1.0 build 1 is submitted together with all 5 purchases, AFTER_APPROVAL (goes out automatically once approved).
-  - reviewSubmission `cd978954-c6d0-48d3-9f31-2d98f0865ce2`, status WAITING_FOR_REVIEW.
+- **App Store:** 1.0 is out (READY_FOR_SALE since 16 Dec). **1.1 build 2 is submitted** (reviewSubmission
+  `217f8eaa-82fa-4df7-8a7b-6c2cfaf18c69`, WAITING_FOR_REVIEW, AFTER_APPROVAL), with 4 new purchases in the same
+  submission (bloom, rosewax, heatherwax, moonwax) and Game Center (2 leaderboards) on the version.
+  - New store name «Bee Colony: Hive City Builder», subtitle translated per language, screenshots in all 15 languages.
   - App id 6847474246, bundle `io.eightbitcat.combhollowhive`.
-- **TestFlight:** build 1 is VALID and IN_BETA_TESTING. Carl stood as INVITED and the invite was resent.
-- **Self-update:** 1.0.3 «Miljöljud» is live (17 dec, verified on Pages: version.json + sha256, bikupa 404). Before that 1.0.2 (16 Dec, «Ljudet spelas nu på iPhone»: audio accepts status 0 from the Capacitor file server, LJUDFIX-16-DEC.md). 1.0.1 = the guide (base rule 1c). Test: `node tools/dbg/ljud-status0.mjs`.
-- **Server:** https://combhollow.8bitcat.io: friends, swarm bees, push, «come back» notifications, `/asn` (purchase log).
-- **Concept JSON:** fas = «inskickad». **Repo:** https://github.com/8bitcat/combhollow-hive (master). Push only with `bash tools/push.sh`.
+- **In-App Event** «Lindblomningen 2027» (6849023484) is in review (reviewSubmission 67e79ca3); it publishes 1 Jan 2027, runs 15–22 Jan.
+- **TestFlight:** 1.1 build 2 IN_BETA_TESTING, Carl INSTALLED.
+- **Self-update:** 1.0.8 «Kupans utseende och Lindblomningen» is live. The purchase code (bloom/wax) and the Game Center button are
+  already in the JS but stay hidden or idle until 1.1 is approved. **Do not bump version.json before that.**
+- **Report:** https://kingensdator.taildec823.ts.net/rapport/combhollow-hive/ – all 30 proposals done (framsteg 30/30).
+- **Server:** https://combhollow.8bitcat.io: friends, swarm bees, push, weekly honey (vh/vk), `/asn`.
+- **Repo:** https://github.com/8bitcat/combhollow-hive (master). Push only with `bash tools/push.sh origin master`.
 
 ## Done
 - The game, 15 languages, pixel art in code (Drömgården style), the guide (6 steps, skippable, reopenable from settings).
@@ -21,43 +26,23 @@
   - ASN URL (V2)
   - screenshots for en-US, sv, de-DE, fr-FR
 
-## Miljöljud (17 dec, Carls ja 16 dec 22:17 på «Slingor att godkänna»)
-- **Nu (självuppdatering 1.0.3 «Miljöljud»):** humlorna (CC0, egna inspelningar kortade till sömlösa 90 s-slingor) i
-  Äppelgläntan och Klöverfältet på sommaren och på Ljungheden sommar och höst. Kupan har CC0-humlorna som reserv. Eget
-  reglage «Miljöljud» i inställningarna, 15 språk. Prov: `node tools/miljo-prov.mjs`, nivåer: `node tools/prov-mix.mjs`.
-- **Sonniss-slingorna** `bikupa` (kupan, −12 dB) och `bikupa_nara` (många bin) ligger bara lokalt i `audio/miljo/`
-  (.gitignore). Repot är publikt, så de committas aldrig, och `app/build.mjs` filtrerar bort dem ur app/www (spärr i
-  `app/paket.mjs`). JS-delen är redan klar och ute: `js/sound.js` frågar `Capacitor.Plugins.Miljo` och faller tillbaka
-  på CC0-humlorna. Filerna kommer med i nästa App Store-bygge, se nedan.
-- AI-ljudet (gpu:44) släpps som nästa lediga version «Eget ljud» (1.0.3 blev miljöljudet, 1.0.4 vinterrättningen 18 dec).
-
-## Inför nästa bygge
-**Sonniss-slingorna i app-skalet (gäller tills Carl säger annat).** Bygg inget nytt bara för det här, utan gör det i nästa
-bygge som ändå görs (t.ex. efter godkännandet av 1.0). Samma recept som Hollowmere (d83ef27).
-1. **Filerna:** i `ios-linux/forbered.sh`, efter `rsync … "$UT/res/"`: `mkdir -p "$UT/res/miljo" && cp
-   /mnt/d/GamesProjects/combhollow-hive/audio/miljo/{bikupa,bikupa_nara}.m4a "$UT/res/miljo/"` (stoppa bygget om de saknas),
-   och lägg `  - res/miljo` under `resources:` i `ios-linux/mall/xtool.yml` (hamnar som `<App>.app/miljo/`). De ligger
-   inte i public/ (build.mjs filtrerar redan bort dem).
-2. **Pluginet:** `ios-linux/mall/MiljoPlugin.swift` är färdigt (jsName `Miljo`, `sokvag()`). Kopiera det till Sources som
-   GameCenterPlugin i forbered.sh, lägg `MiljoPlugin.self` i `XtoolPluginer.swift` och `'MiljoPlugin'` i
-   packageClassList (python-blocket i forbered.sh + grep-kollen).
-3. **Prov:** `node tools/miljo-prov.mjs` (läget «skal» låtsas pluginet). Kolla att `app-paket/*.zip` saknar bikupa
-   (`unzip -l`), och på TestFlight att kupans surr hörs även efter en självuppdatering (starta två gånger).
+## Miljöljud
+- 1.0.3 «Miljöljud» (CC0 bumblebees) is live. The Sonniss loops `bikupa`/`bikupa_nara` are **in the 1.1 shell**
+  (forbered.sh → res/miljo, MiljoPlugin), never in the repo or the zip (.gitignore, build.mjs/paket.mjs filter).
+  Check on TestFlight that the hive hum is heard, also after a self-update.
 
 ## Waiting (nothing needs to happen in this window)
-| What | Waits on | Next step when the tower wakes the session |
+| What | Waits on | Next step |
 |---|---|---|
-| 1.0 build 1 + 5 purchases | **Apple** (App Review) | Approved: goes out automatically. Then `node app/tools/asc-ny-version.mjs` (1.0.1 in ASC) and `node app/tools/asc-app.mjs bilder` for the 11 languages without screenshots (the images are already in `app/store/skarmbilder/`). Rejected: read the email/ASC, fix, add a row to `D:\GamesProjects\APPLE-FEL.md`, resubmit. |
-| AI audio, job gpu:44 | **The GPU queue** (`_lock/KO.md`) | Runs standalone as **node PID 114512** (`jobb.mjs kor gpu:44 --utan-heavy … -- bash ai-ljud/ch_fristaende.sh`): ch_kedja.sh → `ch_valj.py auto` + `kontroll` → `audio/`. When done: read `ai-ljud/ut-ch-valj.log` (no silent files), run `node tools/shot.mjs`, then `node tools/slapp.mjs <next free version> "Eget ljud"`. Send «din tur» to the next session in KO.md if the job system hasn't. |
-| Carl's TestFlight invite | **Carl** (View in TestFlight in the email) | `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.combhollowhive` should show ACCEPTED or INSTALLED. |
-| Build queue | – | Nothing queued (job bygg:88 is done). |
+| 1.1 build 2 + 4 purchases | **Apple** (App Review) | Approved: goes out automatically. Then release self-update **1.0.9** (`node tools/slapp.mjs 1.0.9 "Blomsterregn, vaxfärger och topplistor"`) so 1.0 players also get the shop items and the crown button. Rejected: read ASC, fix, add a row to `D:\GamesProjects\APPLE-FEL.md`, resubmit (`asc-app.mjs skicka` resubmits the rejected submission). |
+| In-App Event Lindblomningen | **Apple** | `node app/tools/asc-event.mjs koll`. Rejected: fix the text/images and resubmit. |
+| AI audio «Eget ljud» | GPU queue | See BESLUT; release as the next free self-update version after 1.0.9. |
 
 ## Open questions / later
 - **G6:** the ASN signature chain is not verified yet (the log grants nothing) and there is no CONSUMPTION_REQUEST reply. Planned for a later version.
 - **After approval (base rules, without asking):**
   - E1–E6 expansion
-  - bonus items 11–15: In-App Event, Game Center, PPO, season pass, «we miss you»
-  - Game Center needs the capability on the App ID + a new profile (APPLE-FEL ITMS-90163)
+  - remaining bonus items: PPO, season pass, «we miss you» (In-App Event and Game Center are done)
 - **Optional:** a nicer winter scene (the trees look like lollipops).
 
 ## Evidence
