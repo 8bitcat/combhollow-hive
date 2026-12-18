@@ -210,13 +210,19 @@ function meadowBar(c) {
   text(c, fit(next != null ? L(['Next home in {0}', 'Nästa hem om {0}'], mmss(next)) : L(['Today: {0} ×2', 'I dag: {0} ×2'], L(PATCHES[df].name)), w - 84), x + 22, y + 12, { color: PAL.g1 });
   button(c, x + w - 54, y, 54, 22, L(['Send', 'Skicka']), () => { const n = sendAll(); if (n) { play('bi_ut'); say1(L(['{0} bees flew out.', '{0} bin flög ut.'], n), 'good'); G.st8('skicka_alla'); } else say1(hm ? L(['No meadow is blooming with room right now.', 'Ingen äng blommar med plats just nu.']) : L(['All bees are already out.', 'Alla bin är redan ute.'])); }, { kind: hm ? 'honey' : 'dark', dot: hm > 0 && S.days.length > 0 });
 }
+// svärmbin som väntar: frågar servern högst var 5:e minut, och bara om spelaren har vänner (rapporten 18 dec, u6)
+let svT = -1e9;
+function svarmVantar() {
+  if (G.t - svT > 300) { svT = G.t; const c = vanner.cachad(); if (c?.vanner?.length) vanner.lista().then((l) => { if (l && !l.cachad) { fr.list = l; } }).catch(() => {}); }
+  return (fr.list?.gavor | 0) > 0;
+}
 function tabs(c) {
   const y = H.tabY, w = Math.floor((V.cw - 8) / 4), x0 = V.cx + 4;
   const T = [
     ['build', L(['Build', 'Bygg']), () => { G.show('build', {}); if (G.guide === 1) G.guideNext(2); }, S.res.wax >= nextCost() && slots().length > 0],
     ['meadow', L(['Meadow', 'Ängen']), () => goMeadow(), home() > 0],
     ['shop', L(['Shop', 'Butik']), () => openShop(), starterOn()],
-    ['friends', L(['Friends', 'Vänner']), () => G.show('friends'), false],
+    ['friends', L(['Friends', 'Vänner']), () => G.show('friends'), svarmVantar()],
   ];
   T.forEach(([ic, lab, fn, dt], i) => {
     const x = x0 + i * w, d = hit(x, y, w - 2, 30, fn);
@@ -344,7 +350,7 @@ function patchCard(c, p, x, y, w, h, open, s) {
   const bx = x + w - 78;
   iconButton(c, bx, ty - 2, 'minus', () => { if (assign(p.id, -1)) play('klick'); }, { size: 22, kind: a ? 'wood' : 'dark' });
   text(c, `${a}/${p.slots}`, bx + 39, ty + 5, { align: 'c', color: PAL.cream, outline: PAL.tr4 });
-  iconButton(c, bx + 56, ty - 2, 'plus', () => { if (assign(p.id, 1)) { play('bi_ut', 0.6); if (G.guide === 4) G.guideNext(5); G.st8('forsta_flygtur'); } else say1(home() ? L(['This meadow is full.', 'Den här ängen är full.']) : L(['No bees at home. The nursery raises more.', 'Inga bin hemma. Barnkammaren föder fler.'])); }, { size: 22, kind: home() ? 'leaf' : 'dark' });
+  iconButton(c, bx + 56, ty - 2, 'plus', () => { if (assign(p.id, 1)) { play('bi_ut', 0.6); if (G.guide === 4) G.guideNext(5); if (!S.seen.flygtur) { S.seen.flygtur = 1; persist(); G.st8('forsta_flygtur'); } } else say1(home() ? L(['This meadow is full.', 'Den här ängen är full.']) : L(['No bees at home. The nursery raises more.', 'Inga bin hemma. Barnkammaren föder fler.'])); }, { size: 22, kind: home() ? 'leaf' : 'dark' });
   if (a) { const f = (S.trips[p.id] || 0) / T; rect(c, ix, iy + ih - 3, iw, 3, PAL.bk5); rect(c, ix, iy + ih - 3, Math.round(iw * f), 3, PAL.g2); }
   if (G.guide === 4 && p.id === 'dandelion') guideArrow(c, bx + 67, ty - 4, L(['Tap + to send bees to the dandelions.', 'Tryck på + för att skicka bin till maskrosorna.']), { x: Math.round(bx + 56) - 3, y: Math.round(ty - 2) - 3, w: 28, h: 28 });
 }
@@ -488,7 +494,7 @@ M.welcome = (c, d) => {
   }
   if (d.full) {
     para(c, L(['The stores filled up while you were away. A great honey store doubles them – for good.', 'Förrådet blev fullt medan du var borta. Ett stort honungsförråd fördubblar det – för alltid.']), r.x, r.y + r.h - 64, r.w, { color: PAL.r2 });
-    button(c, r.x, r.y + r.h - 24, r.w, 22, productName('bigstore'), () => { G.close(); openShop('bigstore'); G.st8('erbjudande_visat'); }, { kind: 'honey', icon: 'jar' });
+    button(c, r.x, r.y + r.h - 24, r.w, 22, productName('bigstore'), () => { G.close(); openShop('bigstore'); G.st8('erbjudande_visat'); G.st8('erbjudande_visat:bigstore'); }, { kind: 'honey', icon: 'jar' });
   } else button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 22, L(['Lovely', 'Härligt']), G.close, { kind: 'leaf' });
 };
 // --- belöningsruta ---
@@ -525,16 +531,30 @@ M.gift = (c) => {
 };
 // --- butiken ---
 const productWhat = (k) => L(PRODUCTS[k].what);
+// ett köp från vilken knapp som helst: samma svar och samma mätning överallt (rapporten 18 dec, u5 och p1)
+let kopPagar = false;
+async function kopNu(k, klar) {
+  if (kopPagar) return; kopPagar = true;
+  try {
+    const res = await buy(k);
+    if (res === 'ok') { play('kop'); G.combDirty = true; G.st8(`kop:${k}:d${S.days.length}`); klar?.(); }
+    else if (res === 'web') say1(L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.']));
+    else if (res === 'pending') say1(L(['Waiting for approval.', 'Väntar på godkännande.']));
+    else if (res === 'cancel') G.st8('kop_avbrutet:' + k);
+    else if (res === 'error') say1(L(['Could not reach the App Store.', 'Kunde inte nå App Store.']), 'bad');
+  } finally { kopPagar = false; }
+}
+const tack = (k) => { G.close(); G.show('reward', { icon: PRODUCTS[k].icon, title: productName(k), body: L(['Thank you! The bees are delighted.', 'Tack! Bina är förtjusta.']) }); };
 M.shop = (c, d) => {
   const list = ORDER.filter((k) => k !== 'starter' || starterOn() || owns('starter'));
   const iw = Math.min(236, V.cw - 8) - 16;
-  const cardH = (k) => 24 + wrap(productWhat(k), iw - 12).length * LINE + 22;
+  const cardH = (k) => 24 + wrap(productWhat(k), iw - 12).length * LINE + 28;
   const foot = wrap(L(['No ads, no loot boxes. Every season can be won for free. Purchases follow your Apple account.', 'Inga annonser, inga slumplådor. Varje säsong går att klara gratis. Köpen följer ditt Apple-konto.']), iw).length * LINE;
   const pitchH = d.pitch ? wrap(d.pitch, iw).length * LINE + 4 : 0;
   const listH = 6 + pitchH + list.reduce((a, k) => a + cardH(k) + 6, 0);
-  const r = modal(c, 236, listH + 30 + foot + 10, L(['The hive shop', 'Kupans butik']), G.close, 'paper');
-  const fixedH = 26 + foot + 4, boxH = r.h - fixedH;
-  if (d.mark && !d.rolled) { d.rolled = true; let o = pitchH; for (const k of list) { if (k === d.mark) break; o += cardH(k) + 6; } scrollTo('shop', Math.max(0, o - 4)); G.st8('erbjudande_visat'); }
+  const r = modal(c, 236, listH + 32 + foot + 10, L(['The hive shop', 'Kupans butik']), G.close, 'paper');
+  const fixedH = 28 + foot + 4, boxH = r.h - fixedH;
+  if (d.mark && !d.rolled) { d.rolled = true; let o = pitchH; for (const k of list) { if (k === d.mark) break; o += cardH(k) + 6; } scrollTo('shop', Math.max(0, o - 4)); G.st8('erbjudande_visat'); G.st8('erbjudande_visat:' + d.mark); }
   const off = scroll(c, 'shop', r.x - 2, r.y, r.w + 4, boxH, listH);
   let y = r.y - off + 6;
   if (d.pitch) y += para(c, d.pitch, r.x, y, r.w, { color: PAL.r2 }) * LINE + 4;
@@ -547,20 +567,14 @@ M.shop = (c, d) => {
     const badge = P.best ? L(['Best value', 'Bäst värde']) : P.popular ? L(['Most popular', 'Populärast']) : k === 'starter' ? L(['{0} h left', '{0} h kvar'], Math.max(0, Math.ceil((S.starterUntil - Date.now()) / 3600e3))) : null;
     if (badge && !own) { const bw = textW(badge) + 6; rect(c, r.x + r.w - bw - 6, y - 4, bw, 11, PAL.r2); text(c, badge, r.x + r.w - bw - 3, y - 3, { color: PAL.cream }); }
     para(c, productWhat(k), r.x + 6, y + 22, r.w - 16, { color: k === 'tree' ? PAL.tr3 : PAL.g1 });
-    button(c, r.x + r.w - 82, y + h - 21, 74, 17, own ? L(['✓ Yours', '✓ Din']) : priceText(k), async () => {
-      if (own) return;
-      const res = await buy(k);
-      if (res === 'ok') { play('kop'); G.close(); G.combDirty = true; G.st8(`kop:${k}:d${S.days.length}`); G.show('reward', { icon: P.icon, title: productName(k), body: L(['Thank you! The bees are delighted.', 'Tack! Bina är förtjusta.']) }); }
-      else if (res === 'web') say1(L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.']));
-      else if (res === 'pending') say1(L(['Waiting for approval.', 'Väntar på godkännande.']));
-      else if (res === 'error') say1(L(['Could not reach the App Store.', 'Kunde inte nå App Store.']), 'bad');
-    }, { kind: own ? 'dark' : 'leaf', disabled: own });
+    // prisknappen är 22 bildpunkter hög = 44 punkter (förr 17)
+    button(c, r.x + r.w - 86, y + h - 26, 78, 22, own ? L(['✓ Yours', '✓ Din']) : priceText(k), () => { if (!own) kopNu(k, () => tack(k)); }, { kind: own ? 'dark' : 'leaf', disabled: own });
     y += h + 6;
   }
   endScroll(c);
   y = r.y + boxH + 4;
-  button(c, r.x, y, r.w, 20, L(['Restore purchases', 'Återställ köp']), async () => { const n = await restore(); say1(n === 'web' ? L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.']) : n === 'error' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : n > 0 ? L(['Purchases restored.', 'Köpen är återställda.']) : L(['Nothing to restore.', 'Inget att återställa.'])); }, { kind: 'paper' });
-  para(c, L(['No ads, no loot boxes. Every season can be won for free. Purchases follow your Apple account.', 'Inga annonser, inga slumplådor. Varje säsong går att klara gratis. Köpen följer ditt Apple-konto.']), r.x, y + 24, r.w, { color: PAL.pp4 });
+  button(c, r.x, y, r.w, 22, L(['Restore purchases', 'Återställ köp']), async () => { const n = await restore(); say1(n === 'web' ? L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.']) : n === 'error' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : n > 0 ? L(['Purchases restored.', 'Köpen är återställda.']) : L(['Nothing to restore.', 'Inget att återställa.'])); }, { kind: 'paper' });
+  para(c, L(['No ads, no loot boxes. Every season can be won for free. Purchases follow your Apple account.', 'Inga annonser, inga slumplådor. Varje säsong går att klara gratis. Köpen följer ditt Apple-konto.']), r.x, y + 26, r.w, { color: PAL.pp4 });
 };
 // --- vänner: kod, knappsats, lista med kupor och svärmbin ---
 const fr = { t: -99, list: null, code: '' };
@@ -572,25 +586,27 @@ function miniHive(c, code, x, y) {
 }
 M.friends = (c) => {
   if (G.t - fr.t > 20 || !fr.list) { fr.t = G.t; vanner.lista().then((l) => { fr.list = l; }).catch(() => {}); if (!fr.list) fr.list = vanner.cachad() || { vanner: [] }; }
-  const r = modal(c, 232, 330, L(['Friends', 'Vänner']), () => { fr.code = ''; G.close(); }, 'paper');
+  const r = modal(c, 232, 356, L(['Friends', 'Vänner']), () => { fr.code = ''; G.close(); }, 'paper');
   const kod = vanner.kod();
   text(c, L(['Your code: {0}', 'Din kod: {0}'], kod ? kod.slice(0, 3) + ' ' + kod.slice(3) : '…'), r.x, r.y + 2, { color: PAL.bk5 });
-  text(c, nick(), r.x, r.y + 14, { color: PAL.tr3 });
-  iconButton(c, r.x + r.w - 22, r.y, 'more', () => { rollNick(); fr.t = -99; }, { size: 20, kind: 'paper' });
-  button(c, r.x, r.y + 28, r.w, 22, L(['Invite a friend', 'Bjud in en vän']), () => G.invite?.(), { kind: 'leaf', icon: 'share' });
-  let y = r.y + 56;
+  // smeknamnet och en knapp med text (förr bara en ikon med fyra rutor)
+  const nb = L(['New name', 'Nytt namn']), nbw = textW(nb) + 14;
+  text(c, fit(nick(), r.w - nbw - 6), r.x, r.y + 14, { color: PAL.tr3 });
+  button(c, r.x + r.w - nbw, r.y + 8, nbw, 22, nb, () => { rollNick(); fr.t = -99; }, { kind: 'paper' });
+  button(c, r.x, r.y + 34, r.w, 22, L(['Invite a friend', 'Bjud in en vän']), () => G.invite?.(), { kind: 'leaf', icon: 'share' });
+  let y = r.y + 62;
   rect(c, r.x, y, r.w, 16, PAL.bk4); rect(c, r.x + 1, y + 1, r.w - 2, 14, PAL.pp0); text(c, fr.code.padEnd(6, '·'), r.x + r.w / 2, y + 4, { align: 'c', color: PAL.bk5 });
   y += 19;
-  const kw = Math.floor(r.w / 6);
-  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '<', '+'].forEach((ch, i) => {
-    const x = r.x + (i % 6) * kw, yy = y + Math.floor(i / 6) * 19;
-    button(c, x, yy, kw - 2, 17, ch === '+' ? '' : ch, async () => {
-      if (ch === '<') { fr.code = fr.code.slice(0, -1); return; }
-      if (ch === '+') { const res = await vanner.laggTill(fr.code); say1(res.ok ? L(['Friend added!', 'Vän tillagd!']) : res.fel === 'egen' ? L(['That is your own code.', 'Det är din egen kod.']) : res.fel === 'nat' ? L(['No connection right now.', 'Ingen kontakt just nu.']) : L(['No one has that code.', 'Ingen har den koden.']), res.ok ? 'good' : 'bad'); if (res.ok) { fr.code = ''; fr.t = -99; G.st8('van_tillagd'); } return; }
-      if (fr.code.length < 6) fr.code += ch;
-    }, { kind: ch === '+' ? 'leaf' : 'wood', icon: ch === '+' ? 'plus' : null });
+  // knappsatsen: fem siffror per rad, 22 bildpunkter höga (44 punkter), sist sudda och «Lägg till» i text
+  const kw = Math.floor((r.w + 2) / 5);
+  const addFriend = async () => { const res = await vanner.laggTill(fr.code); say1(res.ok ? L(['Friend added!', 'Vän tillagd!']) : res.fel === 'egen' ? L(['That is your own code.', 'Det är din egen kod.']) : res.fel === 'nat' ? L(['No connection right now.', 'Ingen kontakt just nu.']) : L(['No one has that code.', 'Ingen har den koden.']), res.ok ? 'good' : 'bad'); if (res.ok) { fr.code = ''; fr.t = -99; G.st8('van_tillagd'); } };
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].forEach((ch, i) => {
+    button(c, r.x + (i % 5) * kw, y + Math.floor(i / 5) * 24, kw - 2, 22, ch, () => { if (fr.code.length < 6) fr.code += ch; }, { kind: 'wood' });
   });
-  y += 42;
+  y += 48;
+  button(c, r.x, y, kw - 2, 22, '<', () => { fr.code = fr.code.slice(0, -1); }, { kind: 'wood' });
+  button(c, r.x + kw, y, r.w - kw, 22, L(['Add friend', 'Lägg till vän']), addFriend, { kind: fr.code.length === 6 ? 'leaf' : 'dark', icon: 'plus' });
+  y += 28;
   // svärmbin som väntar
   const gav = fr.list?.gavor | 0;
   if (gav > 0) { button(c, r.x, y, r.w, 26, L(['{0} swarm bees arrived – take them!', '{0} svärmbin har kommit – ta emot!'], gav), async () => { const j = await vanner.taSvarm?.(); if (j?.ok && j.n) { S.res.pollen += 30 * j.n; S.bees += j.n; persist(); play('gava'); say1(L(['+{0} bees and +{1} pollen', '+{0} bin och +{1} pollen'], j.n, 30 * j.n), 'good'); fr.t = -99; if (fr.list) fr.list.gavor = 0; } }, { kind: 'honey', icon: 'bee' }); y += 30; }
@@ -600,10 +616,11 @@ M.friends = (c) => {
   list.forEach((f, i) => {
     const yy = y + i * 34 - off;
     panel(c, r.x, yy, r.w - 4, 31, 'wood');
-    if (f.inne) rect(c, r.x + 4, yy + 5, 4, 4, PAL.gr0);
-    text(c, fit(f.namn || '?', r.w - 104), r.x + 10, yy + 4, { color: PAL.cream, outline: PAL.tr4 });
-    text(c, fit(rangText(f.rang), r.w - 104), r.x + 10, yy + 16, { color: PAL.g1 });
-    miniHive(c, f.kupa, r.x + r.w - 88, yy + 2);
+    // kompisens kupa till vänster, så att namn och rang får hela mitten (rangen kapades förr)
+    miniHive(c, f.kupa, r.x + 2, yy + 1);
+    if (f.inne) rect(c, r.x + 40, yy + 6, 3, 3, PAL.gr0);
+    text(c, fit(f.namn || '?', r.w - 82), r.x + 45, yy + 4, { color: PAL.cream, outline: PAL.tr4 });
+    text(c, fit(rangText(f.rang), r.w - 80), r.x + 45, yy + 16, { color: PAL.g1 });
     const sent = S.swarm.sent[f.kod] === new Date().toDateString();
     iconButton(c, r.x + r.w - 28, yy + 5, sent ? 'check' : 'bee', async () => { if (sent) return; const j = await vanner.svarm?.(f.kod); if (j?.ok) { S.swarm.sent[f.kod] = new Date().toDateString(); persist(); play('bi_ut'); say1(L(['A swarm bee flew to {0}.', 'Ett svärmbi flög till {0}.'], f.namn), 'good'); G.st8('svarmbi'); } else say1(L(['No connection right now.', 'Ingen kontakt just nu.']), 'bad'); }, { size: 20, kind: sent ? 'dark' : 'honey' });
   });
@@ -699,17 +716,22 @@ M.notis = (c) => {
 };
 // --- startsvärmen (erbjudande en gång) ---
 M.starter = (c) => {
-  const r = modal(c, 214, 172, productName('starter'), G.close, 'wax');
+  const r = modal(c, 214, 184, productName('starter'), G.close, 'wax');
   for (let i = 0; i < 5; i++) drawBee(c, r.x + r.w / 2 - 30 + i * 15, r.y + 10 + Math.sin(G.t * 3 + i) * 3, G.t + i, i % 2 === 0);
-  para(c, L(PRODUCTS.starter.what), r.x, r.y + 26, r.w, { color: PAL.bk4, align: 'c' });
-  text(c, L(['Only for the next {0} hours', 'Bara i {0} timmar till'], Math.max(0, Math.ceil((S.starterUntil - Date.now()) / 3600e3))), r.x + r.w / 2, r.y + 72, { align: 'c', color: PAL.r2 });
-  button(c, r.x, r.y + r.h - 24, r.w, 22, priceText('starter'), () => { G.close(); openShop('starter'); }, { kind: 'leaf', icon: 'bee' });
+  let y = r.y + 26 + para(c, L(PRODUCTS.starter.what), r.x, r.y + 26, r.w, { color: PAL.bk4, align: 'c' }) * LINE + 4;
+  // vad det ger i spelarens egen kupa (rapporten 18 dec, u5)
+  const C = caps(), rows = [['bee', S.bees, S.bees + 5], ['honey', Math.floor(S.res.honey), Math.floor(Math.min(C.honey, S.res.honey + 300))]];
+  rows.forEach(([k, a, b], i) => { const t = `${fmt(a)} → ${fmt(b)}`, tw = textW(t) + 11, x = Math.round(r.x + r.w / 2 - tw / 2); icon8(c, k, x, y + i * 11); text(c, t, x + 11, y + i * 11, { color: PAL.gr5 }); });
+  y += 24;
+  text(c, L(['Only for the next {0} hours', 'Bara i {0} timmar till'], Math.max(0, Math.ceil((S.starterUntil - Date.now()) / 3600e3))), r.x + r.w / 2, y, { align: 'c', color: PAL.r2 });
+  // prisknappen köper direkt (förr stängde den rutan och öppnade butiken)
+  button(c, r.x, r.y + r.h - 24, r.w, 22, priceText('starter'), () => kopNu('starter', () => tack('starter')), { kind: 'leaf', icon: 'bee' });
 };
 // --- en droppe nektar (när förrådet nästan räcker) ---
 M.nectar = (c) => {
   const r = modal(c, 210, 150, productName('nectar'), G.close, 'wax');
   icon(c, 'drop', r.x + r.w / 2 - 8, r.y);
   para(c, L(['You are close to the winter goal. A drop of nectar fills your honey stores right now.', 'Du är nära vintermålet. En droppe nektar fyller honungsförrådet direkt.']), r.x, r.y + 20, r.w, { color: PAL.bk4, align: 'c' });
-  button(c, r.x, r.y + r.h - 24, r.w, 22, priceText('nectar'), async () => { const res = await buy('nectar'); if (res === 'ok') { play('kop'); G.close(); say1(L(['The stores are full!', 'Förrådet är fullt!']), 'good'); G.st8(`kop:nectar:d${S.days.length}`); } else if (res === 'web') say1(L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.'])); }, { kind: 'leaf', icon: 'drop' });
+  button(c, r.x, r.y + r.h - 24, r.w, 22, priceText('nectar'), () => kopNu('nectar', () => { G.close(); say1(L(['The stores are full!', 'Förrådet är fullt!']), 'good'); }), { kind: 'leaf', icon: 'drop' });
 };
 export { sel, happyMoment, hiveCode };

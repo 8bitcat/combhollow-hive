@@ -32,6 +32,7 @@ const musicFor = () => ['var', 'sommar', 'host'][season()];
 G.guide = 0;
 G.guideNext = (n) => {
   G.guide = n; S.guide = n; persist();
+  if (!S.seen.guide && n >= 2 && n <= 7) G.st8('intro_steg_' + (n - 1));   // var i guiden folk slutar (rapporten 18 dec, p1)
   if (n > 6) { G.guide = 0; S.seen.guide = 1; S.guide = 0; persist(); G.st8('intro_klar'); if (canAsk()) G.show('notis'); }
 };
 G.guideSkip = () => { G.guide = 0; S.guide = 0; S.seen.guide = 1; persist(); G.st8('intro_hoppad'); };
@@ -56,7 +57,7 @@ const rang = () => S.year * 100 + level();   // talet blir text på läsarens sp
 // en droppe nektar: en gång per år, på hösten, när förrådet rymmer målet och honungen nästan räcker
 function maybeNectar() {
   const need = winterNeed(), f = S.res.honey / need;
-  if (season() === 2 && f >= (S.ab === 'b' ? 0.6 : 0.75) && f < 1 && caps().honey >= need && S.seen.nectar !== S.year) { S.seen.nectar = S.year; persist(); G.show('nectar'); G.st8('erbjudande_visat'); }
+  if (season() === 2 && f >= (S.ab === 'b' ? 0.6 : 0.75) && f < 1 && caps().honey >= need && S.seen.nectar !== S.year) { S.seen.nectar = S.year; persist(); G.show('nectar'); G.st8('erbjudande_visat'); G.st8('erbjudande_visat:nectar'); }
 }
 
 // ---------- start ----------
@@ -80,7 +81,7 @@ function boot() {
   else {
     welcomeBack();
     if (giftReady()) G.show('gift');
-    if (starterOn() && S.seen.starterShown !== S.sessions) { S.seen.starterShown = S.sessions; persist(); G.show('starter'); G.st8('erbjudande_visat'); }
+    if (starterOn() && S.seen.starterShown !== S.sessions) { S.seen.starterShown = S.sessions; persist(); G.show('starter'); G.st8('erbjudande_visat'); G.st8('erbjudande_visat:starter'); }
     else if (maybeStarter()) G.show('starter');
   }
   vanner.rapportera({ dag: new Date().toISOString().slice(0, 10), rang: rang(), streak: streakNow(), kupa: hiveCode() }).catch?.(() => {});
