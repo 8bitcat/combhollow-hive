@@ -1,4 +1,4 @@
-# Combhollow Hive – handover (2026-12-18 11:40, session kingensdator-robust-sun)
+# Combhollow Hive – handover (2026-12-18 16:35, session kingensdator-sparkling-thunder)
 
 ## Nya bin i kupan (förslag, väntar på Carls besked)
 - **Artefakt:** https://claude.ai/artifact/7Lvm5SJvPqc47yPXmkKEZS (version 2, «Mindre bin, getingar»). **Källa:** `docs/forslag/nya-bin/nya-bin.html`.
@@ -26,15 +26,14 @@
 - **Släpp:** självuppdatering. Den går ut tillsammans med **1.0.9 när 1.1 är godkänd**, eftersom köpkoden redan ligger i master. Bygg på master.
 
 ## Current state
-- **App Store:** 1.0 is out (READY_FOR_SALE since 16 Dec). **1.1 build 2 is submitted** (reviewSubmission
-  `217f8eaa-82fa-4df7-8a7b-6c2cfaf18c69`, WAITING_FOR_REVIEW, AFTER_APPROVAL), with 4 new purchases in the same
-  submission (bloom, rosewax, heatherwax, moonwax) and Game Center (2 leaderboards) on the version.
+- **App Store:** **1.1 build 2 is out** (READY_FOR_SALE 18 Dec, reviewSubmission `217f8eaa` COMPLETE), and all 4 new
+  purchases (bloom, rosewax, heatherwax, moonwax) are APPROVED. Game Center (2 leaderboards) is on the version.
   - New store name «Bee Colony: Hive City Builder», subtitle translated per language, screenshots in all 15 languages.
   - App id 6847474246, bundle `io.eightbitcat.combhollowhive`.
 - **In-App Event** «Lindblomningen 2027» (6849023484) is in review (reviewSubmission 67e79ca3); it publishes 1 Jan 2027, runs 15–22 Jan.
 - **TestFlight:** 1.1 build 2 IN_BETA_TESTING, Carl INSTALLED.
-- **Self-update:** 1.0.8 «Kupans utseende och Lindblomningen» is live. The purchase code (bloom/wax) and the Game Center button are
-  already in the JS but stay hidden or idle until 1.1 is approved. **Do not bump version.json before that.**
+- **Self-update:** 1.0.9 «Blomsterregn, vaxfärger och topplistor» is live (18 Dec, sha256 checked on Pages). It gives
+  1.0 and 1.1 players the shop items. The crown button only shows in the 1.1 shell (the GameCenter plugin is missing in 1.0).
 - **Report:** https://kingensdator.taildec823.ts.net/rapport/combhollow-hive/ – all 30 proposals done (framsteg 30/30).
 - **Server:** https://combhollow.8bitcat.io: friends, swarm bees, push, weekly honey (vh/vk), `/asn`.
 - **Repo:** https://github.com/8bitcat/combhollow-hive (master). Push only with `bash tools/push.sh origin master`.
@@ -59,9 +58,9 @@
 ## Waiting (nothing needs to happen in this window)
 | What | Waits on | Next step |
 |---|---|---|
-| 1.1 build 2 + 4 purchases | **Apple** (App Review) | Approved: goes out automatically. Then release self-update **1.0.9** (`node tools/slapp.mjs 1.0.9 "Blomsterregn, vaxfärger och topplistor"`) so 1.0 players also get the shop items and the crown button. Rejected: read ASC, fix, add a row to `D:\GamesProjects\APPLE-FEL.md`, resubmit (`asc-app.mjs skicka` resubmits the rejected submission). |
 | In-App Event Lindblomningen | **Apple** | `node app/tools/asc-event.mjs koll`. Rejected: fix the text/images and resubmit. |
-| AI audio «Eget ljud» | GPU queue | See BESLUT; release as the next free self-update version after 1.0.9. |
+| AI audio «Eget ljud» | GPU queue | See BESLUT; release as the next free self-update version (1.0.10 or later). |
+| «Nya bin i kupan» | **Carl** (which steps) | Build on master as a self-update; no new App Store build needed. |
 
 ## Open questions / later
 - **G6:** the ASN signature chain is not verified yet (the log grants nothing) and there is no CONSUMPTION_REQUEST reply. Planned for a later version.
