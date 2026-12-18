@@ -4,12 +4,12 @@ Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks un
 
 **Name**
 ```
-Combhollow Hive
+Bee Colony: Hive City Builder
 ```
 
 **Subtitle**
 ```
-Bee city in an apple tree
+Grow honey, survive winter
 ```
 
 **Promotional Text**
@@ -43,7 +43,7 @@ Made by 8bitcat.
 
 **What's New**
 ```
-The first version of Combhollow Hive.
+New in 1.1: three daily tasks with a chest, events in the meadow (wasps, summer rain, wild swarms), a bee album with four wild bees, a weekly honey contest with your friends, hive decor that unlocks year by year, Game Center leaderboards, new wax colours and Flower rain. In January the lindens bloom in midwinter: double nectar in Linden Avenue for everyone.
 ```
 
 **Keywords**

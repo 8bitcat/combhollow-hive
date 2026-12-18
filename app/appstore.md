@@ -4,12 +4,12 @@ Läses av `node app/tools/asc-app.mjs info|version` (kodblocken under de feta ru
 
 **Name**
 ```
-Combhollow Hive
+Bee Colony: Hive City Builder
 ```
 
 **Subtitle**
 ```
-Bistad i ett ihåligt äppelträd
+Odla honung, klara vintern
 ```
 
 **Promotional Text**
@@ -43,7 +43,7 @@ Gjort av 8bitcat.
 
 **What's New**
 ```
-Första versionen av Combhollow Hive.
+Nytt i 1.1: tre dagliga uppdrag med en kista, händelser på ängen (getingar, sommarregn, vilda svärmar), ett bialbum med fyra vilda bin, veckans honungstävling med vännerna, dekor till kupan som låses upp år för år, topplistor i Game Center, nya vaxfärger och Blomsterregn. I januari blommar lindarna mitt i vintern: dubbel nektar i Lindallén för alla.
 ```
 
 **Keywords**

@@ -1,10 +1,10 @@
 {
  "store": {
-  "name": "Combhollow Hive",
-  "subtitle": "Cidade de abelhas na macieira",
+  "name": "Bee Colony: Hive City Builder",
+  "subtitle": "Faça mel e vença o inverno",
   "promo": "Construa uma cidade de abelhas dentro de uma macieira oca. Mande as operárias ao prado, encha os depósitos de mel e leve a colônia através do inverno.",
   "description": "Combhollow Hive é um aconchegante construtor de cidades em pixel art dentro de uma macieira oca. Construa sua colônia de abelhas uma célula de cera por vez, mande as operárias aos prados e encha os depósitos antes de o inverno chegar.\n\nCONSTRUA O FAVO\nCada célula é uma construção: depósitos de mel, despensas de pólen, berçários que criam novas abelhas e oficinas de cera que transformam mel na cera da próxima célula. Planeje o favo, reforce suas células e veja a colmeia crescer de poucas células até uma cidade dourada.\n\nMANDE AS OPERÁRIAS TRABALHAR\nPonha suas abelhas nos dentes-de-leão, na flor de macieira, no trevo, nas tílias e na urze. Cada flor floresce em sua estação e dá sua própria mistura de néctar e pólen. Todo dia uma flor dá néctar em dobro.\n\nATRAVESSE O INVERNO\nPrimavera, verão, outono e depois a meta do inverno. Guarde mel suficiente e a rainha aprende algo novo, um novo prado se abre e surgem novos tipos de célula: o muro de própolis, a geleia real e o cofre de mel de urze. Se perder a meta, você recomeça numa primavera menor. Nada se perde para sempre.\n\nA COLMEIA TRABALHA ENQUANTO VOCÊ ESTÁ FORA\nSuas abelhas continuam voando com o app fechado, até o limite dos depósitos. Volte e encontre os potes cheios, além de um presente diário.\n\nAMIGOS\nCompartilhe o código de seis dígitos da sua colmeia, veja as colmeias dos amigos e mande a eles uma abelha de enxame com pólen uma vez por dia. Não precisa de conta.\n\nGrátis do começo ao fim. Compras opcionais: uma gota de néctar, um enxame inicial, um grande depósito de mel, a chave da Charneca de Urze e a árvore inteira. Sem anúncios, sem loot boxes. Em 15 idiomas.\n\nFeito pela 8bitcat.",
-  "whatsNew": "A primeira versão de Combhollow Hive.",
+  "whatsNew": "Novidades da 1.1: três tarefas diárias com um baú, eventos no prado (vespas, chuva de verão, enxames selvagens), um álbum com quatro abelhas selvagens, um concurso semanal de mel com amigos, decoração da colmeia liberada ano a ano, classificações do Game Center, novas cores de cera e a chuva de flores. Em janeiro as tílias florescem em pleno inverno: néctar em dobro na Alameda das Tílias para todos.",
   "keywords": "abelha,colmeia,mel,construção,colônia,idle,tycoon,prado,flores,relaxante,pixel,rainha,estações"
  },
  "iap": {

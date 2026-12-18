@@ -1,10 +1,10 @@
 {
  "store": {
-  "name": "Combhollow Hive",
-  "subtitle": "Ciudad de abejas en un manzano",
+  "name": "Bee Colony: Hive City Builder",
+  "subtitle": "Haz miel y aguanta el invierno",
   "promo": "Construye una ciudad de abejas dentro de un manzano hueco. Envía a tus obreras al prado, llena los depósitos de miel y lleva a la colonia a superar el invierno.",
   "description": "Combhollow Hive es un acogedor juego de construcción en pixel art dentro de un manzano hueco. Haz crecer tu colonia de abejas celda a celda, envía obreras a los prados y llena los depósitos antes de que llegue el invierno.\n\nCONSTRUYE EL PANAL\nCada celda es un edificio: depósitos de miel, despensas de polen, guarderías que crían abejas nuevas y talleres de cera que convierten la miel en cera para la siguiente celda. Planifica el panal, refuerza tus celdas y mira cómo la colmena pasa de unas pocas celdas a una ciudad dorada.\n\nENVÍA A LAS OBRERAS\nPon a tus abejas en los dientes de león, la flor de manzano, el trébol, los tilos y el brezo. Cada flor florece en su estación y da su propia mezcla de néctar y polen. Cada día, una flor da néctar doble.\n\nSUPERA EL INVIERNO\nPrimavera, verano, otoño y después la meta de invierno. Guarda suficiente miel y la reina aprende algo nuevo, se abre un prado nuevo y aparecen nuevos tipos de celda: el muro de propóleo, la jalea real y la bóveda de miel de brezo. Si no llegas a la meta, empiezas una primavera más pequeña. Nada se pierde para siempre.\n\nLA COLMENA TRABAJA MIENTRAS NO ESTÁS\nTus abejas siguen volando con la app cerrada, hasta el límite de tus depósitos. Vuelve a encontrar los tarros llenos y un regalo diario.\n\nAMIGOS\nComparte el código de tu colmena de seis dígitos, mira las colmenas de tus amigos y envíales una abeja de enjambre con polen una vez al día. No hace falta cuenta.\n\nGratis de principio a fin. Compras opcionales: una gota de néctar, un enjambre inicial, un gran depósito de miel, la llave del Brezal y el árbol entero. Sin anuncios ni cajas de botín. En 15 idiomas.\n\nCreado por 8bitcat.",
-  "whatsNew": "La primera versión de Combhollow Hive.",
+  "whatsNew": "Novedades en 1.1: tres tareas diarias con un cofre, eventos en el prado (avispas, lluvia de verano, enjambres silvestres), un álbum con cuatro abejas silvestres, un concurso semanal de miel con tus amigos, decoración de la colmena que se desbloquea año tras año, clasificaciones de Game Center, nuevos colores de cera y lluvia de flores. En enero los tilos florecen en pleno invierno: doble néctar en el paseo de tilos para todos.",
   "keywords": "abejas,colmena,miel,construcción,ciudad,colonia,idle,prado,flores,acogedor,pixel,reina,estaciones"
  },
  "iap": {

@@ -1,10 +1,10 @@
 {
  "store": {
-  "name": "Combhollow Hive",
-  "subtitle": "Bybygning i et æbletræ",
+  "name": "Bee Colony: Hive City Builder",
+  "subtitle": "Lav honning, overlev vinteren",
   "promo": "Byg en biby inde i et hult æbletræ. Send dine arbejdere ud på engen, fyld honninglagrene og få kolonien igennem vinteren.",
   "description": "Combhollow Hive er et hyggeligt pixelspil, hvor du bygger by inde i et hult æbletræ. Byg din bikoloni celle for celle af voks, send arbejdsbier ud på engene og fyld lagrene, før vinteren kommer.\n\nBYG KAGEN\nHver celle er en bygning: honninglagre, pollenlagre, børnekamre, der opfostrer nye bier, og vokseværksteder, der gør honning til voks til den næste celle. Planlæg kagen, styrk dine celler og se kuben vokse fra et par celler til en gylden by.\n\nSEND ARBEJDERNE UD\nSæt dine bier på mælkebøtter, æbleblomst, kløver, lindetræer og lyng. Hver blomst blomstrer i sin egen sæson og giver sin egen blanding af nektar og pollen. Hver dag giver én blomst dobbelt nektar.\n\nKOM IGENNEM VINTEREN\nForår, sommer, efterår – og så vintermålet. Gem honning nok, så lærer dronningen noget nyt, en ny eng åbner sig, og nye celletyper dukker op: propolisvæggen, gelé royale og lynghonninghvælvingen. Rammer du ikke målet, starter du et mindre forår. Intet går tabt for altid.\n\nKUBEN ARBEJDER, MENS DU ER VÆK\nDine bier flyver videre, mens appen er lukket, op til grænsen for dine lagre. Kom tilbage til fyldte krukker – og en daglig gave.\n\nVENNER\nDel din sekscifrede kubekode, se dine venners kuber og send dem en sværmbi med pollen en gang om dagen. Ingen konto nødvendig.\n\nGratis at spille fra start til slut. Valgfrie køb: en dråbe nektar, en startsværm, et stort honninglager, nøglen til Lynghedden og hele træet. Ingen reklamer, ingen lootbokse. På 15 sprog.\n\nLavet af 8bitcat.",
-  "whatsNew": "Den første version af Combhollow Hive.",
+  "whatsNew": "Nyt i 1.1: tre daglige opgaver med en kiste, begivenheder på engen (hvepse, sommerregn, vilde sværme), et bialbum med fire vilde bier, ugens honningkonkurrence med vennerne, pynt til bistadet, der låses op år for år, ranglister i Game Center, nye voksfarver og blomsterregn. I januar blomstrer lindetræerne midt om vinteren: dobbelt nektar i Lindealléen for alle.",
   "keywords": "bi,bikube,honning,byggespil,koloni,idle,tycoon,eng,blomster,hyggelig,pixel,dronning,årstider"
  },
  "iap": {

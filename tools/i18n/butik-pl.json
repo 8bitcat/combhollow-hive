@@ -1,10 +1,10 @@
 {
  "store": {
-  "name": "Combhollow Hive",
-  "subtitle": "Pszczele miasto w jabłoni",
+  "name": "Bee Colony: Hive City Builder",
+  "subtitle": "Zbieraj miód, przetrwaj zimę",
   "promo": "Zbuduj pszczele miasto w dziupli jabłoni. Wyślij robotnice na łąkę, napełnij spichlerze miodu i przeprowadź kolonię przez zimę.",
   "description": "Combhollow Hive to przytulny pixel-artowy symulator miasta w dziupli starej jabłoni. Buduj swoją pszczelą kolonię komórka po komórce, wysyłaj robotnice na łąki i napełniaj zapasy, zanim nadejdzie zima.\n\nBUDUJ PLASTER\nKażda komórka to budynek: spichlerze miodu, zapasy pyłku, żłobki, w których rosną nowe pszczoły, i warsztaty wosku, które zamieniają miód w wosk na kolejną komórkę. Zaplanuj plaster, wzmacniaj komórki i patrz, jak ul rośnie z kilku komórek w złote miasto.\n\nWYSYŁAJ ROBOTNICE\nPosyłaj pszczoły do mleczy, kwiatów jabłoni, koniczyny, lip i wrzosów. Każdy kwiat kwitnie w swojej porze i daje własną mieszankę nektaru i pyłku. Każdego dnia jeden kwiat daje podwójny nektar.\n\nPRZETRWAJ ZIMĘ\nWiosna, lato, jesień – a potem cel zimy. Zbierz dość miodu, a królowa nauczy się czegoś nowego, otworzy się nowa łąka i pojawią się nowe komórki: mur z propolisu, mleczko pszczele i skarbiec miodu wrzosowego. Nie osiągniesz celu? Zaczynasz mniejszą wiosnę. Nic nie przepada na zawsze.\n\nUL PRACUJE, GDY CIEBIE NIE MA\nTwoje pszczoły latają dalej, gdy aplikacja jest zamknięta, aż do limitu zapasów. Wróć do pełnych słojów – i codziennego prezentu.\n\nZNAJOMI\nPodaj swój sześciocyfrowy kod ula, oglądaj ule znajomych i raz dziennie wysyłaj im pszczołę z roju z pyłkiem. Konto nie jest potrzebne.\n\nDarmowa od początku do końca. Opcjonalne zakupy: kropla nektaru, rój na start, wielki spichlerz miodu, klucz do wrzosowiska i całe drzewo. Bez reklam, bez loot boxów. W 15 językach.\n\nStworzone przez 8bitcat.",
-  "whatsNew": "Pierwsza wersja Combhollow Hive.",
+  "whatsNew": "Nowości w 1.1: trzy codzienne zadania ze skrzynią, wydarzenia na łące (osy, letni deszcz, dzikie roje), album z czterema dzikimi pszczołami, cotygodniowy konkurs miodu ze znajomymi, wystrój ula odblokowywany rok po roku, rankingi Game Center, nowe kolory wosku i deszcz kwiatów. W styczniu lipy kwitną w środku zimy: podwójny nektar w Alei lipowej dla wszystkich.",
   "keywords": "pszczoły,ul,miód,budowanie miasta,kolonia,idle,symulator,łąka,kwiaty,przytulna,królowa,pory roku"
  },
  "iap": {
