@@ -1,4 +1,29 @@
-# Combhollow Hive – handover (2026-12-18 10:40, session kingensdator-robust-sun)
+# Combhollow Hive – handover (2026-12-18 11:40, session kingensdator-robust-sun)
+
+## Nya bin i kupan (förslag, väntar på Carls besked)
+- **Artefakt:** https://claude.ai/artifact/7Lvm5SJvPqc47yPXmkKEZS (version 2, «Mindre bin, getingar»). **Källa:** `docs/forslag/nya-bin/nya-bin.html`.
+  Den innehåller en levande kupa med de nya figurerna ritade i ARK.Pix och spelets palett. Figurerna kan kopieras rakt in i `js/art.js`.
+- **Carls önskemål (18 dec):**
+  - större drottning, fler detaljer och olika bin: ammor, byggare, samlare med pollen, vaktbin/soldater och en drönare
+  - personligheter, och mer interaktivt
+  - **«lite mindre»** än första förslaget
+  - **getingar i stället för rövarbin:** det ska synas att de slåss, en geting är mycket starkare än ett bi och tar **3–5 bin**
+- **Version 2 har:**
+  - **Storlekar:** arbetsbi 14×9, drottning 22×14 (mantel och krona), geting 22×13 (bildpunkter utan kontur).
+  - **Striden:**
+    - Bibollen bildas runt getingen när den har kommit en bit in. Under striden syns dammoln, smällar och en livsmätare.
+    - Döda bin faller på rygg till botten. Nya soldatbin kommer ut ur kakan.
+    - Getingens styrka: hp 22, 1 hp/s per bi och ett dödat bi per 0,65–1,0 s. Minst 3 och högst 5 dödade bin per geting. Ett tryck = −3 hp.
+    - Provkört: 4,0–4,3 bin per geting.
+  - **Personligheter:** namn och 7 humör, med repliker per yrke.
+- **Nästa steg när Carl säger vilka steg:** bygg planen i artefakten i den här ordningen:
+  1. Nya figurer.
+  2. Yrkena syns i kupan.
+  3. Tryck på bi, med namn och humör på 13 språk.
+  4. Getingar anfaller: högst 1 gång om dagen, aldrig under guiden, bina dras från `S.bees`.
+  5. Drottningens påbud.
+  6. Bina byter yrke med åldern.
+- **Släpp:** självuppdatering. Den går ut tillsammans med **1.0.9 när 1.1 är godkänd**, eftersom köpkoden redan ligger i master. Bygg på master.
 
 ## Current state
 - **App Store:** 1.0 is out (READY_FOR_SALE since 16 Dec). **1.1 build 2 is submitted** (reviewSubmission

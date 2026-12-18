@@ -1,0 +1,550 @@
+<title>Nya bin i kupan</title>
+<meta name="claude:search" content="Förslag på ny grafik och nya figurer för kupan i ett mysigt pixelspel om ett bisamhälle. En levande kupa där man trycker på bina: drottningen, ammor, byggare, samlare, vaktbin med ekollonhjälm och en sömnig drönare, var och en med namn och personlighet. Getingar kan anfalla kupan, och soldatbin slåss mot dem i en biboll där många bin stryker med. Sidan har också före och efter mot dagens kupa och en prioriterad lista över vad som kan byggas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#1e130b);--card:light-dark(#f2e0b8,#2e1d10);--ink:light-dark(#3a2414,#f6ead2);--soft:light-dark(#7c4a2a,#d8b890);--line:light-dark(#e0c890,#4e2f19);--honey:#f2b134;--red:#c23e3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans",Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px);color:#fff0a0}
+h2{font-size:clamp(28px,4vw,38px);margin-bottom:10px}
+h3{font-size:22px}
+p{margin:.4em 0;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#2a1a0f;color:#f6ead2}
+.hero .lead{color:#e8c98e;font-size:17px}
+.stage{position:relative;margin:18px auto 0;width:fit-content;max-width:100%}
+#scene{display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;cursor:pointer;touch-action:manipulation;max-width:100%}
+.bubble{position:absolute;transform:translate(-50%,-100%);background:#fff8ec;color:#3a2414;border:3px solid #3a2414;border-radius:4px;padding:6px 10px;font-size:14px;line-height:1.3;width:max-content;max-width:min(240px,70vw);pointer-events:none;box-shadow:3px 3px 0 #0006}
+.bubble b{font-family:"Pixelify Sans",sans-serif;font-size:15px}
+.bubble i{display:block;color:#7c4a2a;font-style:normal;font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+button{font:700 15px Nunito,sans-serif;min-height:44px;padding:8px 14px;border-radius:6px;border:3px solid #3a2414;background:#f2e0b8;color:#3a2414;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 0 #3a2414}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #3a2414}
+button:focus-visible{outline:3px solid #fff0a0;outline-offset:2px}
+button img{image-rendering:pixelated;height:24px}
+button.raid{background:#e8604c;color:#fff8ec}
+.status{text-align:center;color:#e8c98e;min-height:1.6em;margin-top:8px;font-weight:600}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:8px;padding:16px}
+.card canvas{image-rendering:pixelated;display:block;margin:4px auto 10px;height:auto}
+.spr{display:flex;align-items:flex-end;justify-content:center;min-height:120px}
+.card .role{color:var(--soft);font-weight:800;font-size:14px;margin-bottom:6px}
+.card dl{margin:8px 0 0;display:grid;gap:6px}
+.card dt{font-weight:800;font-size:13px;color:var(--soft)}
+.card dd{margin:0;font-size:15px}
+.q{font-style:italic}
+.cmp{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start;margin-top:16px}
+.cmp img{width:100%;border-radius:8px;border:3px solid var(--line)}
+.cap{font-size:13px;color:var(--soft);margin-top:4px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.pair>div{background:var(--card);border:3px solid var(--line);border-radius:8px;padding:12px;text-align:center}
+.pair canvas{image-rendering:pixelated;margin:6px}
+.tag{display:inline-block;font:700 12px Nunito;padding:2px 8px;border-radius:99px;background:var(--honey);color:#3a2414}
+.tag.ny{background:#86c04a}
+.plan{display:grid;gap:12px;margin-top:16px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,170px);gap:14px;background:var(--card);border:3px solid var(--line);border-radius:8px;padding:14px;align-items:start}
+.num{font:700 26px "Pixelify Sans";color:var(--honey);text-align:center}
+.row h3{font-size:19px;margin-bottom:4px}
+.meta{font-size:14px;color:var(--soft)}
+.meta b{color:var(--ink)}
+.note{background:var(--card);border-left:6px solid var(--honey);padding:12px 16px;border-radius:6px;margin-top:18px}
+@media(max-width:700px){.cmp{grid-template-columns:1fr}.cmp img{max-width:280px;margin:0 auto;display:block}.row{grid-template-columns:34px minmax(0,1fr)}.row .meta{grid-column:2}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+
+<section class="band hero"><div class="wrap">
+  <h1>Nya bin i kupan</h1>
+  <p class="lead">Ett förslag för hemskärmen i Combhollow Hive. Bina är lite större än i dag, och var och en har ett yrke man ser på håll, ett namn och ett humör. Tryck på ett bi för att höra vad det säger. Tryck på «Getingar anfaller» och se bina slåss: en geting är mycket starkare än ett bi och tar 3–5 bin innan bibollen får ner den. Tryck på getingen för att hjälpa till.</p>
+  <div class="stage" id="stage"><canvas id="scene" width="400" height="300" aria-label="Levande kupa med drottning, ammor, byggare, samlare, vaktbin och en drönare"></canvas></div>
+  <div class="bar" id="chips"></div>
+  <div class="bar"><button class="raid" id="raid" type="button">Getingar anfaller!</button></div>
+  <div class="status" id="status">Tryck på ett bi i kupan.</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Sex sorters bin</h2>
+  <p>Yrkena följer hur ett riktigt bisamhälle fungerar, och var och en syns i kupan med sin egen sak. Ammorna har hätta och bimat, byggarna bär en vaxplatta och samlarna har pollenkorgar i ängens färg. Vaktbina bär ekollonhjälm och tallbarrsspjut, och drönaren sover. Allt är ritat bildpunkt för bildpunkt i Drömgården-stilen med spelets egen palett. Här visas figurerna fem gånger förstorade.</p>
+  <div class="cast" id="cast"></div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h2>I dag och nytt</h2>
+  <p>Arbetsbiet går från 11×9 till 14×9 bildpunkter (utan kontur) och drottningen från 16×13 till 22×14. Med 2×2 skärmpixlar per bildpunkt blir drottningen 44 punkter bred, ungefär två celler, och syns mitt i kakan utan att täcka den. Getingen är 22×13, större än alla bina.</p>
+  <div class="cmp">
+    <div><img src="fore.jpg" alt="Dagens hemskärm med kupan, där bina är små gula prickar på kakan"><div class="cap">Hemskärmen i dag (iPhone, 390 punkter bred). Drottningen är svår att hitta.</div></div>
+    <div id="pairs"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Så kan det byggas, i den här ordningen</h2>
+  <p>Allt är grafik och spelkod. Inget behöver ett nytt bygge eller Apples granskning, så det kan gå ut som självuppdatering.</p>
+  <div class="plan" id="plan"></div>
+  <div class="note"><b>När det kan gå ut:</b> nästa självuppdatering (1.0.9) väntar på att Apple godkänner 1.1, eftersom koden för de nya köpen redan ligger i spelet. De nya bina kan gå ut i samma självuppdatering, eller tidigare från 1.0.8 om du hellre vill det.</div>
+</div></section>
+
+<script>
+{
+// ---------- palett (spelets egen, gfx.js) ----------
+const H = s => parseInt(s.slice(1), 16);
+const C = {ink:H('#2a1c1e'),cream:H('#fff8ec'),cream2:H('#f0e4cc'),cream3:H('#d8c8ac'),pp0:H('#fff4dc'),pp1:H('#f2e0b8'),pp2:H('#e0c890'),pp3:H('#c8a468'),pp4:H('#9c7a48'),
+ tr0:H('#e8b878'),tr1:H('#c98e52'),tr2:H('#a46a3a'),tr3:H('#7c4a2a'),tr4:H('#56321e'),bk0:H('#a8703a'),bk1:H('#8a5a2b'),bk2:H('#6b4423'),bk3:H('#4e2f19'),bk4:H('#3a2414'),bk5:H('#2a1a0f'),
+ g0:H('#fff0a0'),g1:H('#fbe7a1'),g2:H('#f6d050'),g3:H('#f2b134'),g4:H('#d8a030'),g5:H('#a87020'),g6:H('#7a4e18'),gr1:H('#86c04a'),gr3:H('#67a63e'),gr4:H('#4c8a36'),gr5:H('#386c2e'),
+ r0:H('#ff9a84'),r1:H('#e8604c'),r2:H('#c23e3a'),r3:H('#8c2636'),b0:H('#b8d8ff'),b1:H('#5a90dc'),l0:H('#e0b8f0'),l1:H('#a874d0'),l2:H('#7a4ca8'),l3:H('#52307c'),s0:H('#d8d0c0'),W:0xffffff};
+const KONTUR = 0x2a1c1e;
+const mul = (c, f) => { const r = Math.min(255, ((c >> 16) & 255) * f) | 0, g = Math.min(255, ((c >> 8) & 255) * f) | 0, b = Math.min(255, (c & 255) * f) | 0; return (r << 16) | (g << 8) | b; };
+const mix = (a, b, t) => { const ar=(a>>16)&255,ag=(a>>8)&255,ab=a&255; return (((ar+(((b>>16)&255)-ar)*t)|0)<<16)|(((ag+(((b>>8)&255)-ag)*t)|0)<<8)|((ab+((b&255)-ab)*t)|0); };
+const hash = (x, y, s = 0) => { let n = Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,2147483647); n = Math.imul(n^(n>>>13),1274126177); return ((n^(n>>>16))>>>0)/4294967295; };
+
+// ---------- pixelbufferten (ARK.Pix ur kit.js) ----------
+function Pix(w, h) {
+  const d = new Int32Array(w*h).fill(-1), a = new Float32Array(w*h);
+  const P = { w, h,
+    px(x,y,c,al=1){ x=Math.floor(x); y=Math.floor(y); if(x<0||y<0||x>=w||y>=h||c==null||c<0) return; const i=y*w+x; if(al>=1||d[i]<0){ d[i]=c; a[i]=al>=1?1:Math.max(a[i],al); return; } d[i]=mix(d[i],c,al); },
+    rect(x,y,rw,rh,c,al){ for(let j=0;j<rh;j++) for(let i=0;i<rw;i++) P.px(x+i,y+j,c,al); },
+    ellips(cx,cy,rx,ry,c,al){ for(let y=-ry;y<=ry;y++) for(let x=-rx;x<=rx;x++) if((x*x)/(rx*rx+.5)+(y*y)/(ry*ry+.5)<=1) P.px(cx+x,cy+y,c,al); },
+    inE(x,y,rx,ry){ return (x*x)/(rx*rx+.5)+(y*y)/(ry*ry+.5)<=1; },
+    kontur(){ const s=d.slice(), sa=a.slice(); for(let y=0;y<h;y++) for(let x=0;x<w;x++){ if(s[y*w+x]>=0) continue; for(const [dx,dy] of [[0,1],[0,-1],[-1,0],[1,0]]){ const xx=x+dx,yy=y+dy; if(xx<0||yy<0||xx>=w||yy>=h) continue; const j=yy*w+xx; if(s[j]<0||sa[j]<0.99) continue; d[y*w+x]=mix(mul(s[j],0.42),KONTUR,0.4); a[y*w+x]=1; break; } } },
+    canvas(){ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'), im=g.createImageData(w,h), p=im.data; for(let i=0;i<w*h;i++){ const v=d[i]; if(v<0) continue; p[i*4]=(v>>16)&255; p[i*4+1]=(v>>8)&255; p[i*4+2]=v&255; p[i*4+3]=Math.round((a[i]||1)*255); } g.putImageData(im,0,0); return c; }
+  };
+  return P;
+}
+const CACHE = new Map();
+function art(key, w, h, fn, kontur = true) { if (CACHE.has(key)) return CACHE.get(key); const P = Pix(w, h); fn(P); if (kontur) P.kontur(); const c = P.canvas(); CACHE.set(key, c); return c; }
+
+// ---------- dagens bin (kopierade ur js/art.js) ----------
+const oldBee = f => art('old'+f, 11, 9, P => { P.ellips(6,5,4,3,C.g2); P.rect(5,2,1,7,C.bk4); P.rect(8,3,1,5,C.bk4); P.ellips(2,5,2,2,C.bk4); P.px(1,4,C.cream); P.px(10,5,C.bk4); P.px(4,4,C.g0); if(f){P.ellips(6,1,2,1,C.cream);P.px(5,0,C.W);}else{P.ellips(7,2,2,1,C.b0);P.px(6,1,C.W);} });
+const oldQueen = f => art('oldq'+f, 16, 13, P => { P.ellips(9,8,6,3,C.g3); P.rect(8,5,1,7,C.bk4); P.rect(11,6,1,5,C.bk4); P.rect(13,7,1,3,C.bk4); P.ellips(3,7,3,3,C.bk3); P.px(2,6,C.cream); P.px(1,7,C.bk5); P.px(6,7,C.g0); P.px(7,6,C.g1); if(f) P.ellips(9,4,3,1,C.cream); else P.ellips(10,4,3,2,C.b0); P.rect(1,2,5,2,C.g2); P.px(1,1,C.g2); P.px(3,0,C.g1); P.px(5,1,C.g2); P.px(3,2,C.r1); P.rect(1,3,5,1,C.g4); });
+
+// ---------- de nya bina ----------
+// grundbiet tittar åt vänster: huvud, mellankropp (pälsig), randig bakkropp, vingar. o = { x, y, f, ab:[4 toner], st, sw, rx, ry, sting, eye, ant }
+function bee(P, o) {
+  const X = o.x, Y = o.y, rx = o.rx || 3, ry = o.ry || 2;
+  const hx = X + 2, hy = Y + 4, tx = X + 5, ty = Y + 4, ax = X + 6 + rx, ay = Y + 5;
+  const ab = o.ab || [C.g1, C.g2, C.g3, C.g4], st = o.st ?? C.bk4, sw = o.sw || 1;
+  P.px(tx - 1, ty + 3, C.bk4); P.px(tx + 1, ty + 3, C.bk4); P.px(ax - 1, ay + ry + 1, C.bk4);
+  for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) {
+    if (!P.inE(x, y, rx, ry)) continue;
+    const t = x * 0.45 + y;
+    let col = t < -2.4 ? ab[0] : t < 0.8 ? ab[1] : t < 3 ? ab[2] : ab[3];
+    const band = (x === -1 || x === 2 || (rx > 4 && x === 5) || (sw > 1 && (x === 0 || x === 3)));
+    if (band && st >= 0) col = y > 1 ? mul(st, 0.8) : st;
+    P.px(ax + x, ay + y, col);
+  }
+  if (o.sting !== false) P.px(ax + rx + 1, ay, C.bk4);
+  P.ellips(tx, ty, 2, 2, C.g4); P.px(tx - 1, ty - 1, C.g3); P.px(tx, ty - 2, C.g3); P.px(tx - 2, ty, C.g3); P.px(tx + 1, ty + 1, C.g5);
+  P.ellips(hx, hy, 2, 2, C.bk4); P.px(hx, hy - 2, C.bk2); P.px(hx + 1, hy - 1, C.bk3); P.px(hx - 1, hy - 2, C.bk3);
+  if (o.eye !== false) { P.px(hx - 1, hy - 1, C.cream); P.px(hx - 1, hy, C.ink); P.px(hx, hy - 1, C.cream3); }
+  P.px(hx, hy + 1, C.r1);
+  if (o.ant !== false) { P.px(hx, hy - 3, C.bk4); P.px(hx - 1, hy - 4, C.bk4); P.px(hx - 2, hy - 4, C.bk3); }
+  if (o.wings !== false) {
+    if (o.f) { P.ellips(tx + 3, Y + 2, 3, 1, C.cream, 0.95); P.px(tx + 2, Y + 2, C.W); }
+    else { P.ellips(tx + 2, Y + 1, 2, 1, C.b0, 0.95); P.ellips(tx + 4, Y + 1, 1, 1, C.b0, 0.9); P.px(tx + 1, Y + 1, C.W); }
+  }
+  return { hx, hy, tx, ty, ax, ay };
+}
+const worker = f => art('w'+f, 16, 11, P => bee(P, { x: 1, y: 1, f }));
+const nurse = f => art('n'+f, 17, 11, P => {
+  const k = bee(P, { x: 2, y: 1, f, ant: false });
+  P.rect(k.hx - 2, k.hy - 3, 5, 2, C.cream); P.px(k.hx - 3, k.hy - 2, C.cream); P.px(k.hx + 2, k.hy - 1, C.cream2); P.px(k.hx, k.hy - 3, C.r1); P.px(k.hx - 1, k.hy - 2, C.cream2);
+  P.px(k.hx - 3, k.hy + 2, C.cream); P.px(k.hx - 3, k.hy + 3, C.cream3); P.px(k.hx - 2, k.hy + 2, C.W);
+});
+const builder = f => art('b'+f, 16, 11, P => {
+  const k = bee(P, { x: 1, y: 1, f });
+  P.rect(k.tx - 3, k.ty + 3, 5, 1, C.g1); P.rect(k.tx - 2, k.ty + 4, 3, 1, C.g3); P.rect(k.tx - 2, k.ty + 2, 3, 1, C.cream); P.px(k.tx - 3, k.ty + 3, C.cream); P.px(k.tx + 1, k.ty + 3, C.g3);
+  P.px(k.ax + 1, k.ay - 1, C.cream);
+});
+const forager = (f, pc) => art('f'+f+':'+pc, 16, 11, P => {
+  const k = bee(P, { x: 1, y: 1, f });
+  P.ellips(k.ax - 2, k.ay + 2, 1, 1, pc); P.px(k.ax - 3, k.ay + 2, mul(pc, 1.15)); P.px(k.ax - 1, k.ay + 3, mul(pc, 0.78));
+  P.px(k.tx, k.ty + 1, pc); P.px(k.tx + 1, k.ty - 1, mul(pc, 1.1));
+});
+const soldier = f => art('s'+f, 18, 12, P => {
+  const k = bee(P, { x: 3, y: 1, f, ab: [C.g3, C.g4, C.g5, C.g6], st: C.bk5, sw: 2, ant: false, eye: false });
+  // ekollonhjälm
+  for (let x = -2; x <= 2; x++) for (let y = -3; y <= -1; y++) if (Math.abs(x) + (y + 3) * 0.6 <= 2.6) P.px(k.hx + x, k.hy + y, ((x + y) & 1) ? C.tr2 : C.tr1);
+  P.rect(k.hx - 3, k.hy - 1, 6, 1, C.tr3); P.px(k.hx, k.hy - 4, C.tr4); P.px(k.hx - 1, k.hy - 3, C.tr0);
+  P.px(k.hx - 1, k.hy, C.cream); P.px(k.hx - 2, k.hy, C.ink); P.px(k.hx - 1, k.hy - 1 + 1, C.cream);
+  // tallbarrsspjut
+  for (let y = 1; y <= 10; y++) P.px(1, y, y < 3 ? C.s0 : C.gr4);
+  P.px(1, 1, C.W); P.px(2, k.hy + 2, C.bk4);
+});
+const drone = f => art('d'+f, 16, 11, P => {
+  const k = bee(P, { x: 1, y: 1, f, ab: [C.g2, C.g3, C.g4, C.g5], sting: false, eye: false });
+  P.rect(k.hx - 2, k.hy - 1, 2, 2, C.cream); P.px(k.hx - 2, k.hy, C.ink); P.px(k.hx - 1, k.hy - 2, C.bk2);
+});
+const sleeper = () => art('dz', 16, 11, P => {
+  const k = bee(P, { x: 1, y: 1, f: 1, ab: [C.g2, C.g3, C.g4, C.g5], sting: false, eye: false });
+  P.rect(k.hx - 2, k.hy, 2, 1, C.bk2);
+});
+// getingen: större än ett bi, smal midja, spetsig randig bakkropp, gult ansikte och arga ögon, bärnstensvingar, hängande ben
+const wasp = (f, hit = 0) => art('x'+f+hit, 25, 15, P => {
+  const X = 1, Y = 1, hx = X + 3, hy = Y + 6, tx = X + 7, ty = Y + 6, ax = X + 15, ay = Y + 8, rx = 5, ry = 3;
+  const Y1 = hit ? C.W : C.g2, Y2 = hit ? C.cream : C.g3, BK = hit ? C.cream3 : C.bk5;
+  for (const [x, y] of [[tx - 1, ty + 3], [tx - 1, ty + 4], [tx + 1, ty + 3], [tx + 2, ty + 4], [ax - 4, ay + 3], [ax - 3, ay + 4]]) P.px(x, y, y > ty + 3 ? C.g4 : BK);
+  for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx + 2; x++) {
+    const inside = x <= 0 ? P.inE(x, y, rx, ry) : Math.abs(y) <= ry * (1 - x / (rx + 3)) + 0.3;
+    if (!inside) continue;
+    let col = y > 1 ? Y2 : Y1;
+    if (x === -3 || x === 0 || (x === 3 && Math.abs(y) < 2) || (x === -2 && y === -ry + 1) || (x === 1 && y === 0)) col = BK;
+    P.px(ax + x, ay + y, col);
+  }
+  P.px(ax - 4, ay - 2, hit ? C.W : C.g0); P.px(ax + rx + 3, ay, BK); P.px(ax + rx + 4, ay, BK);
+  P.px(X + 11, ay - 1, BK); P.px(X + 10, ay - 1, BK);
+  P.ellips(tx, ty, 2, 2, BK); P.px(tx - 1, ty - 1, hit ? C.W : C.bk3); P.px(tx, ty + 1, Y1); P.px(tx + 1, ty - 1, Y1);
+  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (P.inE(x, y, 2, 2)) P.px(hx + x, hy + y, (y < 0 && x >= -1) ? BK : Y1);
+  P.px(hx - 1, hy - 1, C.r2); P.px(hx, hy - 1, C.r3); P.px(hx - 1, hy - 2, C.ink); P.px(hx - 2, hy - 2, C.ink);
+  P.px(hx - 3, hy + 1, BK); P.px(hx - 2, hy + 2, BK);
+  P.px(hx, hy - 3, BK); P.px(hx - 1, hy - 4, BK); P.px(hx - 2, hy - 5, BK); P.px(hx - 3, hy - 5, BK);
+  if (f) { P.ellips(tx + 5, Y + 4, 5, 1, 0xf6e4b0, 0.9); P.px(tx + 2, Y + 4, C.W); }
+  else { P.ellips(tx + 4, Y + 2, 4, 1, 0xf0d090, 0.88); P.ellips(tx + 7, Y + 3, 3, 1, 0xe8c078, 0.85); P.px(tx + 1, Y + 2, C.W); }
+});
+const queen = f => art('q'+f, 24, 16, P => {
+  const X = 1, Y = 1, hx = X + 3, hy = Y + 7, tx = X + 7, ty = Y + 8, ax = X + 14, ay = Y + 9, rx = 6, ry = 3;
+  P.px(tx - 1, ty + 3, C.bk4); P.px(tx + 1, ty + 3, C.bk4); P.px(ax - 3, ay + ry + 1, C.bk4); P.px(ax, ay + ry + 1, C.bk4);
+  for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) {
+    if (!P.inE(x, y, rx, ry)) continue;
+    const t = x * 0.3 + y; let col = t < -2 ? C.g1 : t < 0.6 ? C.g3 : t < 2.4 ? C.g4 : C.g5;
+    if (x === -2 || x === 1 || x === 4) col = y > 1 ? C.bk5 : C.bk4;
+    P.px(ax + x, ay + y, col);
+  }
+  P.px(ax - 3, ay - 1, C.g0); P.px(ax - 4, ay - 2, C.g0); P.px(ax + rx + 1, ay, C.bk4);
+  P.ellips(tx, ty, 2, 2, C.g4); P.px(tx - 1, ty - 1, C.g3);
+  if (f) { P.ellips(tx + 5, Y + 5, 3, 1, C.cream, 0.95); P.px(tx + 3, Y + 5, C.W); }
+  else { P.ellips(tx + 4, Y + 3, 3, 1, C.b0, 0.95); P.ellips(tx + 7, Y + 4, 2, 1, C.b0, 0.9); P.px(tx + 2, Y + 3, C.W); }
+  // manteln med hermelinkant
+  for (let y = -2; y <= 2; y++) for (let x = -3; x <= 3; x++) {
+    if (!P.inE(x, y, 3, 2)) continue;
+    const yy = ty - 1 + y, xx = tx + x;
+    if (y >= 2) P.px(xx, yy, (xx % 3 === 0) ? C.bk4 : C.cream);
+    else P.px(xx, yy, x + y < -2 ? C.r1 : x + y > 2 ? C.r3 : C.r2);
+  }
+  // huvud
+  P.ellips(hx, hy, 2, 2, C.bk4); P.px(hx + 1, hy - 1, C.bk3);
+  P.rect(hx - 2, hy - 1, 2, 2, C.cream); P.px(hx - 2, hy, C.ink); P.px(hx - 2, hy - 2, C.ink);
+  P.px(hx + 1, hy + 1, C.r1);
+  // kronan
+  P.rect(hx - 2, hy - 4, 5, 2, C.g2); P.rect(hx - 2, hy - 3, 5, 1, C.g4);
+  P.px(hx - 2, hy - 5, C.g2); P.px(hx, hy - 6, C.g1); P.px(hx, hy - 5, C.g2); P.px(hx + 2, hy - 5, C.g2);
+  P.px(hx - 1, hy - 4, C.r1); P.px(hx + 1, hy - 4, C.b1); P.px(hx - 2, hy - 4, C.g0);
+});
+
+// ---------- kakan (cellerna kopierade ur js/art.js, förenklade) ----------
+function inHex(x, y, ox, oy, inset = 0) { const dy = Math.abs(y + .5 - (oy + 9)), dx = Math.abs(x + .5 - (ox + 10)); const b = 9 - inset, a = 10 - inset * 1.15; return dy <= b && dx <= a - dy * (a / 2) / b; }
+function eachHex(ox, oy, inset, fn) { for (let y = oy; y < oy + 18; y++) for (let x = ox; x < ox + 20; x++) if (inHex(x, y, ox, oy, inset)) fn(x, y); }
+function drawCell(P, ox, oy, v) {
+  const Wc = [C.cream, C.g1, C.g2, C.g4], prog = Math.min(1, v.b);
+  eachHex(ox, oy, 0, (x, y) => { if (inHex(x, y, ox, oy, 2)) return; if (prog < 1) { const a = (Math.atan2(y - oy - 9, x - ox - 10) + Math.PI) / (2 * Math.PI); if (a > prog) return; } const t = (x - ox - 10) * .6 + (y - oy - 9); P.px(x, y, t < -5 ? Wc[0] : t < 1 ? Wc[1] : t < 6 ? Wc[2] : Wc[3]); });
+  const ins = fn => eachHex(ox, oy, 2, fn);
+  if (prog < 1) { ins((x, y) => P.px(x, y, (x + y) % 4 === 0 && hash(x, y, 3) < prog ? C.g2 : C.g6)); return; }
+  const cx = ox + 10, cy = oy + 9, k = v.k;
+  if (k === 'H') {
+    const lvl = oy + 16 - Math.round(13 * v.fill);
+    ins((x, y) => { if (v.fill >= .98) { P.px(x, y, ((x * 3 + y * 5) % 7 === 0) ? C.g1 : y < cy - 2 ? C.cream : C.pp1); return; } if (y < lvl) { P.px(x, y, C.g6); return; } P.px(x, y, y === lvl ? C.g0 : x < cx - 3 ? C.g3 : x > cx + 3 ? C.g5 : C.g4); });
+  } else if (k === 'P') {
+    ins((x, y) => P.px(x, y, C.g6)); const cols = [C.g3, C.r1, C.g2, 0xd87a30, C.l1, C.g4];
+    for (let i = 0; i < 26; i++) { const x = ox + 4 + Math.floor(hash(i, 1, ox) * 12), y = oy + 4 + Math.floor(hash(i, 2, oy) * 10); if (inHex(x, y, ox, oy, 3)) { const col = cols[i % 6]; P.px(x, y, col); P.px(x + 1, y, mul(col, .8)); P.px(x, y + 1, mul(col, .7)); } }
+  } else if (k === 'C') {
+    ins((x, y) => P.px(x, y, y < cy - 3 ? C.pp1 : C.pp2)); ins((x, y) => { if (inHex(x, y, ox, oy, 3.5)) P.px(x, y, x + y < cx + cy - 4 ? C.tr0 : x + y > cx + cy + 4 ? C.tr2 : C.tr1); });
+  } else if (k === 'B') {
+    ins((x, y) => P.px(x, y, y < cy - 3 ? C.pp1 : C.pp2)); const f = v.frame ? 1 : 0;
+    P.ellips(cx, cy + 1, 4, 3, C.cream); P.ellips(cx + 1, cy + 1, 2, 1, C.pp1); P.px(cx - 4 + f, cy - 1, C.cream); P.px(cx - 3 + f, cy - 2, C.cream);
+    for (const xx of [-2, 0, 2]) P.px(cx + xx, cy + 3, C.cream3); P.px(cx - 3 + f, cy - 1, C.tr3);
+  } else if (k === 'V') {
+    ins((x, y) => P.px(x, y, y < cy ? C.pp0 : C.pp1));
+    for (const [x, y, w] of [[-5, 2, 4], [1, 2, 5], [-2, -1, 5], [-4, -4, 3], [2, -4, 3]]) { P.rect(cx + x, cy + y, w, 2, C.g1); P.rect(cx + x, cy + y, w, 1, C.cream); }
+  }
+}
+const LAYOUT = ['.sHPHs.', 'sHBCBHs', 'PBCHCBP', 'sHBBBHs', '.sHVHs.'];
+const cellXY = (q, r) => ({ x: 1 + q * 15, y: 1 + r * 18 + (q & 1) * 9 });
+const COMB = { x: 44, y: 18, w: 6 * 15 + 22, h: 4 * 18 + 9 + 20 };
+const cells = [];
+LAYOUT.forEach((row, r) => [...row].forEach((ch, q) => { if (ch !== '.') cells.push({ q, r, k: ch === 's' ? 'H' : ch, slot: ch === 's', b: ch === 's' ? 0 : 1, fill: .35 + hash(q, r, 7) * .65 }); }));
+const cc = cell => { const p = cellXY(cell.q, cell.r); return { x: COMB.x + p.x + 10, y: COMB.y + p.y + 9 }; };
+let combDirty = true, combImg = null, larva = 0;
+function combCanvas() {
+  if (!combDirty) return combImg; combDirty = false;
+  const P = Pix(COMB.w, COMB.h);
+  for (const c of cells) { const p = cellXY(c.q, c.r); if (c.slot && c.b <= 0) continue; drawCell(P, p.x, p.y, { ...c, frame: larva }); }
+  P.kontur();
+  for (const c of cells) if (c.slot && c.b <= 0) { const p = cellXY(c.q, c.r); eachHex(p.x, p.y, 0, (x, y) => { if (!inHex(x, y, p.x, p.y, 1.2) && (x + y) % 3 !== 0) P.px(x, y, C.g3, .75); }); P.rect(p.x + 9, p.y + 6, 2, 6, C.g2); P.rect(p.x + 7, p.y + 8, 6, 2, C.g2); }
+  return combImg = P.canvas();
+}
+
+// ---------- trädet ----------
+const SW = 200, SH = 150, ENT = { x: 171, y: 118 };
+const bark = art('bark', SW, SH, P => {
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    const g = hash(x >> 1, (y / 7) | 0, 2) < .18 ? 1 : 0, s = Math.sin(x * .19 + Math.sin(y * .05) * 2);
+    P.px(x, y, s > .82 ? C.tr2 : s < -.9 || g ? C.tr4 : C.tr3);
+  }
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) {
+    const nx = (x - 100) / 79, ny = (y - 72) / 63, e = Math.abs(nx) ** 2.4 + Math.abs(ny) ** 2.4;
+    if (e < 1) P.px(x, y, e > .9 ? C.bk3 : e > .8 ? C.bk4 : (hash(x, y, 4) < .06 ? C.bk4 : C.bk5));
+    if (e >= 1 && e < 1.1) P.px(x, y, C.tr1);
+  }
+  P.ellips(ENT.x, ENT.y, 8, 6, C.tr1); P.ellips(ENT.x, ENT.y + 1, 8, 5, C.tr2); P.ellips(ENT.x, ENT.y, 6, 4, C.bk5); P.ellips(ENT.x - 1, ENT.y - 1, 4, 2, 0x140c06);
+  for (let i = -6; i <= 6; i += 3) P.px(ENT.x + i, ENT.y - 6 + Math.abs(i) / 3, C.tr0);
+  for (const [x, y] of [[44, 18], [150, 16], [36, 120], [158, 128]]) for (let i = 0; i < 7; i++) P.px(x + i, y + (i % 3 === 0 ? -1 : 0), i % 2 ? C.gr3 : C.gr1);
+}, false);
+
+// ---------- personligheterna ----------
+const NAMN = ['Saga', 'Bosse', 'Mira', 'Tuva', 'Olle', 'Stina', 'Juni', 'Vera', 'Knut', 'Elsa', 'Melker', 'Frans', 'Lova', 'Ines', 'Sixten', 'Alva'];
+const HUMOR = ['flitig', 'nyfiken', 'sömnig', 'modig', 'pratig', 'blyg', 'busig'];
+const ROLL = {
+  queen: { t: 'Drottningen', yrke: 'drottning', spr: queen, gor: 'Lägger äggen, upp till 1 500 om dagen på sommaren, och styr samhället med sin doft.', tryck: 'Vinkar och visar dagens påbud (dagens uppdrag).',
+    rep: ['Mitt samhälle är det vackraste i hela trädet.', 'Dagens påbud: tre uppdrag före kvällen!', 'Bygg fler honungsceller. Vintern kommer.', 'Jag har lagt tolvhundra ägg i dag. Inte illa.'] },
+  nurse: { t: 'Ammor', yrke: 'amma', spr: nurse, gor: 'Matar larverna med bimat. De unga bina börjar alltid här.', tryck: 'Larven i närmaste yngelcell vickar, och ammorna skyndar dit.',
+    rep: ['Sch, larverna sover.', 'Den här lilla blir en riktig samlare.', 'Bimat, bimat, bimat. Hela dagen bimat.', 'Hon har vuxit dubbelt sedan i går!'] },
+  builder: { t: 'Byggare', yrke: 'byggare', spr: builder, gor: 'Svettas fram vax och bygger cellerna. Står vid de tomma platserna och bygger färdigt dem.', tryck: 'Ett gnistrande vaxflak och en kort rad om cellen.',
+    rep: ['Sex kanter, varje gång. Det är hela hemligheten.', 'Vaxet kommer från magen. Fråga inte hur.', 'Den här cellen blir min bästa hittills.', 'Mer honung, mer vax, fler celler!'] },
+  forager: { t: 'Samlare', yrke: 'samlare', spr: f => forager(f, C.g3), gor: 'Flyger ut genom flustret och kommer hem med nektar och pollen i ängens färger.', tryck: 'Berättar vilken äng som blommar bäst.',
+    rep: ['Klövern doftar bäst i dag!', 'Jag dansade vägen till maskrosorna för de andra.', 'Korgarna är fulla. Tillbaka strax!', 'Bortom ljungen finns en hel äng med lindar…'] },
+  soldier: { t: 'Vaktbin', yrke: 'vakt', spr: soldier, gor: 'Vaktar flustret och luktar på alla som kommer hem. När getingar anfaller rusar de ut och gör en biboll runt getingen.', tryck: 'Gör honnör med spjutet.',
+    rep: ['Ingen kommer in utan att lukta rätt.', 'Ekollonhjälmen? Den är äkta.', 'Allt lugnt vid flustret.', 'Getingar? Vi är fler.'] },
+  drone: { t: 'Drönaren', yrke: 'drönare', spr: drone, gor: 'Gör ingenting, precis som en riktig drönare. Sover mest uppe på kakan.', tryck: 'Vaknar, gäspar och somnar om.',
+    rep: ['Zzz… är det middag?', 'Jag är här för drottningens skull. Och för honungen.', 'Jobba? Drönare jobbar inte. Vi är dekorativa.', 'Fem minuter till…'] },
+};
+const POLLEN = [C.g3, C.r1, C.l1, 0xd87a30, C.gr1];
+
+// ---------- bina i kupan ----------
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0];
+let nameI = 0;
+const agents = [];
+function add(role, x, y, extra = {}) { const a = { role, x, y, tx: x, ty: y, wait: rnd(0, 1), name: NAMN[nameI++ % NAMN.length], humor: pick(HUMOR), t0: Math.random() * 9, hop: 0, ...extra }; agents.push(a); return a; }
+const qc = cc(cells.find(c => c.q === 3 && c.r === 2));
+const Q = add('queen', qc.x, qc.y - 1, { name: 'Drottning Hedda', humor: 'stolt' });
+const brood = () => cells.filter(c => c.k === 'B' || c.k === 'C');
+const honeyCells = () => cells.filter(c => c.k === 'H' && !c.slot);
+for (let i = 0; i < 3; i++) { const c = cc(pick(brood())); add('nurse', c.x, c.y, { home: c }); }
+for (let i = 0; i < 2; i++) add('builder', 100, 70, { slot: null });
+for (let i = 0; i < 4; i++) add('forager', ENT.x, ENT.y, { st: 'out', timer: i * 1.6, pc: pick(POLLEN) });
+add('soldier', ENT.x - 9, ENT.y - 6, { home: { x: ENT.x - 9, y: ENT.y - 6 } });
+add('soldier', ENT.x - 12, ENT.y + 3, { home: { x: ENT.x - 12, y: ENT.y + 3 } });
+const topCell = cc(cells.find(c => c.q === 2 && c.r === 0));
+const D = add('drone', topCell.x, topCell.y - 9, { awake: 0 });
+let wasps = [], dead = [], floats = [], zs = [], sparks = [], puffs = [], raid = null;
+// botten av hålet i stammen (samma form som i bark nedan)
+const floorAt = x => { const nx = Math.min(.97, Math.abs((x - 100) / 79)); return Math.round(72 + 63 * (1 - nx ** 2.4) ** (1 / 2.4)) - 5; };
+const attackers = w => agents.filter(a => a.target === w && a.att && !a.gone);
+function killBee(a) { a.gone = true; dead.push({ img: sprite(a), x: a.x, y: a.y, vy: -20, flip: a.flip, t: 0, fy: floorAt(a.x) }); }
+
+function moveTo(a, x, y, sp, dt) { const dx = x - a.x, dy = y - a.y, d = Math.hypot(dx, dy); if (d < .5) { a.x = x; a.y = y; return true; } const s = Math.min(d, sp * dt); a.x += dx / d * s; a.y += dy / d * s; if (Math.abs(dx) > .3) a.flip = dx > 0; return false; }
+function wander(a, hx, hy, r, sp, dt) { if (a.wait > 0) { a.wait -= dt; return; } if (moveTo(a, a.tx, a.ty, sp, dt)) { a.wait = rnd(.4, 1.6); a.tx = hx + rnd(-r, r); a.ty = hy + rnd(-r * .6, r * .6); } }
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let T = 0, lastLarva = 0;
+function step(dt) {
+  T += dt;
+  if (T - lastLarva > .5) { lastLarva = T; larva ^= 1; combDirty = true; }
+  for (const a of agents) {
+    if (a.hop > 0) a.hop -= dt;
+    if (a.spin > 0) { a.spin -= dt; continue; }
+    if (a.role === 'nurse') { if (Math.random() < dt / 6) { const c = cc(pick(brood())); a.home = c; } wander(a, a.home.x, a.home.y - 3, 6, 14, dt); }
+    else if (a.role === 'builder') {
+      if (!a.slot || a.slot.b >= 1) { const free = cells.filter(c => c.slot && c.b < 1 && !agents.some(o => o !== a && o.slot === c)); a.slot = free.length ? pick(free) : null; }
+      if (a.slot) { const p = cc(a.slot); if (moveTo(a, p.x + (a === agents.find(o => o.role === 'builder') ? -6 : 6), p.y - 4, 16, dt)) { a.slot.b = Math.min(1, a.slot.b + dt * .07); a.flip = p.x > a.x; combDirty = true; if (Math.random() < dt * 4) sparks.push({ x: p.x + rnd(-6, 6), y: p.y + rnd(-6, 6), t: .5 }); } }
+      else { wander(a, 100, 70, 20, 12, dt); if (!a.resetAt) a.resetAt = T + 6; if (T > a.resetAt) { cells.forEach(c => { if (c.slot) c.b = 0; }); combDirty = true; agents.forEach(o => o.resetAt = 0); } }
+    }
+    else if (a.role === 'forager') {
+      if (a.st === 'out') { a.timer -= dt; a.hidden = true; if (a.timer <= 0) { a.st = 'in'; a.hidden = false; a.x = ENT.x; a.y = ENT.y; a.pc = pick(POLLEN); a.dest = cc(pick(cells.filter(c => c.k === 'P' || (c.k === 'H' && !c.slot)))); } }
+      else if (a.st === 'in') { if (moveTo(a, a.dest.x, a.dest.y - 4, 26, dt)) { a.st = 'drop'; a.timer = 1.4; } }
+      else if (a.st === 'drop') { a.timer -= dt; a.y = a.dest.y - 4 + Math.sin(T * 9) * .8; if (a.timer <= 0) { a.pc = null; a.st = 'back'; } }
+      else if (a.st === 'back') { if (moveTo(a, ENT.x, ENT.y, 26, dt)) { a.st = 'out'; a.timer = rnd(2, 5); } }
+    }
+    else if (a.role === 'soldier') {
+      if (a.target && (a.target.st === 'dead' || !wasps.includes(a.target))) { a.target = null; a.att = false; }
+      if (!a.target && raid) { const live = wasps.filter(w => w.st !== 'dead' && w.x < ENT.x - 30).sort((p, q) => attackers(p).length - attackers(q).length || Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)); if (live.length && attackers(live[0]).length < 7) { a.target = live[0]; a.ang = rnd(0, 6.28); } }
+      const w = a.target;
+      if (w) {
+        const ox = Math.cos(a.ang) * 12, oy = Math.sin(a.ang) * 9;
+        if (!a.att) { if (moveTo(a, w.x + ox, w.y + oy, 34, dt) || Math.hypot(w.x - a.x, w.y - a.y) < 13) a.att = true; }
+        else { a.ang += dt * 2.6; a.x = w.x + ox + Math.sin(T * 37 + a.t0) * 1.2; a.y = w.y + oy + Math.cos(T * 31 + a.t0); a.flip = w.x > a.x; }
+      }
+      else if (a.extra && !raid) { if (moveTo(a, qc.x, qc.y, 22, dt)) a.gone = true; }
+      else wander(a, a.home.x, a.home.y, 4, 10, dt);
+    }
+    else if (a.role === 'drone') { if (a.awake > 0) a.awake -= dt; else if (Math.random() < dt * .8) zs.push({ x: a.x - 4, y: a.y - 7, t: 1.6 }); }
+  }
+  for (let i = agents.length - 1; i >= 0; i--) if (agents[i].gone) agents.splice(i, 1);
+  // getingarna: en geting är mycket starkare än ett bi och tar 3–5 bin innan bibollen får ner den
+  for (const w of wasps) {
+    if (w.hitT > 0) w.hitT -= dt;
+    if (w.st === 'dead') { if (w.y < w.fy) { w.vy += 90 * dt; w.y = Math.min(w.fy, w.y + w.vy * dt); } else w.t += dt; continue; }
+    const at = attackers(w);
+    if (w.st === 'go') { moveTo(w, w.dest.x, w.dest.y - 4, 20, dt); w.y += Math.sin(T * 6) * .3; if (at.length) w.st = 'fight'; }
+    else if (w.st === 'fight') {
+      if (!at.length) { w.st = 'go'; continue; }
+      w.x += Math.sin(T * 47) * .5; w.y += Math.cos(T * 41) * .4;
+      w.hp -= at.length * dt * 1.0;
+      if (Math.random() < dt * 14) puffs.push({ x: w.x + rnd(-9, 9), y: w.y + rnd(-7, 7), t: .35, r: Math.random() < .5 ? 1 : 2 });
+      if (Math.random() < dt * 5) sparks.push({ x: w.x + rnd(-6, 6), y: w.y + rnd(-5, 5), t: .3, pow: 1 });
+      w.next -= dt;
+      if (w.next <= 0) { const v = pick(at); killBee(v); w.kills++; raid.lost++; w.hitT = .12; w.next = rnd(.65, 1.0); floats.push({ x: v.x, y: v.y - 6, s: '−1 bi', t: 1.2, red: 1 }); }
+      if (w.kills >= 5) w.hp = Math.min(w.hp, 0);
+      if (w.hp <= 0 && w.kills < 3 && !w.helped) w.hp = .4;
+      if (w.hp <= 0) { w.st = 'dead'; w.vy = -10; w.fy = floorAt(w.x); w.t = 0; raid.dead++; floats.push({ x: w.x, y: w.y - 9, s: 'Getingen faller!', t: 1.6 }); for (let i = 0; i < 10; i++) puffs.push({ x: w.x + rnd(-10, 10), y: w.y + rnd(-8, 8), t: rnd(.3, .7), r: 2 }); at.forEach(a => { a.target = null; a.att = false; a.hop = .8; }); }
+    }
+  }
+  wasps = wasps.filter(w => !(w.st === 'dead' && w.t > 5));
+  for (const d of dead) { if (d.y < d.fy) { d.vy += 80 * dt; d.y = Math.min(d.fy, d.y + d.vy * dt); d.x += Math.sin(d.y * .6) * .3; } else d.t += dt; }
+  dead = dead.filter(d => d.t < 6);
+  if (raid) {
+    if (raid.left > 0 && T > raid.next) { raid.left--; raid.next = T + rnd(2.2, 3.2); wasps.push({ role: 'wasp', x: ENT.x + 4, y: ENT.y, st: 'go', dest: cc(pick(brood())), hp: 22, max: 22, kills: 0, next: rnd(.5, .8), flip: false, hitT: 0 }); }
+    // fler bin kommer ut ur kakan och ersätter dem som strök med
+    if (wasps.some(w => w.st !== 'dead') && agents.filter(a => a.role === 'soldier').length < 9 && T > raid.spawn) { raid.spawn = T + .35; add('soldier', qc.x + rnd(-10, 10), qc.y + rnd(-6, 6), { extra: true, home: { x: ENT.x - 16, y: ENT.y - 6 } }); }
+    if (raid.left === 0 && !wasps.some(w => w.st !== 'dead')) {
+      const n = raid.lost, k = raid.dead; raid = null;
+      say(Q, `${n} systrar strök med, men alla ${k} getingar är döda. Kupan står kvar.`);
+      setStatus(`Anfallet slut: ${k} getingar döda, ${n} bin strök med (${(n / k).toFixed(1).replace('.', ',')} per geting).`);
+      for (const h of [{ x: ENT.x - 9, y: ENT.y - 6 }, { x: ENT.x - 12, y: ENT.y + 3 }]) if (!agents.some(a => a.role === 'soldier' && !a.extra && a.home.x === h.x)) add('soldier', qc.x, qc.y, { home: h });
+    }
+    else setStatus(`Getingar i kupan! Tryck på getingen för att hjälpa bibollen. Döda getingar: ${raid.dead} · bin som strök med: ${raid.lost}`);
+  }
+  floats = floats.filter(f => (f.t -= dt) > 0); zs = zs.filter(z => (z.t -= dt) > 0); sparks = sparks.filter(s => (s.t -= dt) > 0); puffs = puffs.filter(p => (p.t -= dt) > 0);
+}
+
+// ---------- rita ----------
+const cv = document.getElementById('scene'), stage = document.getElementById('stage');
+const buf = document.createElement('canvas'); buf.width = SW; buf.height = SH; const g = buf.getContext('2d');
+let S = 2;
+function fit() {
+  const w = Math.min(stage.parentElement.clientWidth, 1000);
+  S = Math.max(1, Math.floor(w / SW)); let cw = SW * S;
+  if (S < 2) cw = w;
+  cv.width = SW * Math.max(S, 2); cv.height = SH * Math.max(S, 2); cv.style.width = cw + 'px'; cv.style.height = (cw * SH / SW) + 'px';
+}
+const ro = new ResizeObserver(fit); ro.observe(stage.parentElement); fit();
+function blit(img, x, y, flip) { x = Math.round(x - img.width / 2); y = Math.round(y - img.height / 2); if (!flip) { g.drawImage(img, x, y); return; } g.save(); g.translate(x + img.width, y); g.scale(-1, 1); g.drawImage(img, 0, 0); g.restore(); }
+function sprite(a) {
+  const f = reduce ? 0 : Math.floor((T + a.t0) * 14) % 2;
+  if (a.role === 'queen') return queen(Math.floor((T + a.t0) * 3) % 2 && a.hop > 0 ? 1 : f);
+  if (a.role === 'drone') return a.awake > 0 ? drone(f) : sleeper();
+  if (a.role === 'forager') return a.pc ? forager(f, a.pc) : worker(f);
+  if (a.role === 'wasp') return wasp(a.st === 'dead' ? 1 : Math.floor((T + 0.3) * 20) % 2, a.hitT > 0 ? 1 : 0);
+  return ROLL[a.role].spr(f);
+}
+function blitV(img, x, y, flip, alpha) { g.save(); g.globalAlpha = alpha; g.translate(Math.round(x - img.width / 2) + (flip ? img.width : 0), Math.round(y + img.height / 2)); g.scale(flip ? -1 : 1, -1); g.drawImage(img, 0, 0); g.restore(); }
+function shadow(x, y, rx) { g.fillStyle = 'rgba(20,12,6,.35)'; g.fillRect(Math.round(x - rx), Math.round(y), rx * 2, 1); g.fillRect(Math.round(x - rx + 1), Math.round(y + 1), rx * 2 - 2, 1); }
+function draw() {
+  g.imageSmoothingEnabled = false; g.clearRect(0, 0, SW, SH); g.drawImage(bark, 0, 0); g.drawImage(combCanvas(), COMB.x, COMB.y);
+  // döda bin och getingar ligger på rygg på botten och bleknar bort
+  for (const d of dead) blitV(d.img, d.x, d.y, d.flip, d.t > 4 ? Math.max(0, 1 - (d.t - 4) / 2) : 1);
+  for (const w of wasps) if (w.st === 'dead') blitV(sprite(w), w.x, w.y, w.flip, w.t > 3.5 ? Math.max(0, 1 - (w.t - 3.5) / 1.5) : 1);
+  for (const s of sparks) if (!s.pow) { g.fillStyle = s.t > .25 ? '#fff8ec' : '#fbe7a1'; g.fillRect(Math.round(s.x), Math.round(s.y), 1, 1); }
+  // getingarna ritas sist, ovanpå bibollen, så att man ser dem slåss
+  const all = [...agents.filter(a => !a.hidden).sort((p, q) => p.y - q.y), ...wasps.filter(w => w.st !== 'dead')];
+  for (const a of all) {
+    let y = a.y; if (a.role === 'queen') y += Math.round(Math.sin(T * 2) * .8) - (a.hop > 0 ? Math.round(Math.abs(Math.sin(a.hop * 12)) * 2) : 0);
+    else if (a.hop > 0) y -= Math.round(Math.abs(Math.sin(a.hop * 10)) * 3);
+    if (a.spin > 0 && a.role !== 'soldier') { y += Math.round(Math.sin(a.spin * 14) * 2); }
+    const img = sprite(a);
+    if (a.role === 'queen' || a.role === 'drone') shadow(a.x, y + img.height / 2 - 1, a.role === 'queen' ? 9 : 5);
+    blit(img, a.x + (a.spin > 0 && a.role === 'soldier' ? Math.round(Math.sin(T * 40)) : 0), y, a.flip);
+    if (a.role === 'wasp') { const bx = Math.round(a.x - 6), by = Math.round(a.y - 11); g.fillStyle = '#2a1a0f'; g.fillRect(bx - 1, by - 1, 14, 4); g.fillStyle = '#8c2636'; g.fillRect(bx, by, 12, 2); g.fillStyle = '#e8604c'; g.fillRect(bx, by, Math.max(0, Math.round(12 * a.hp / a.max)), 2); }
+  }
+  // dammoln och smällar där de slåss
+  for (const p of puffs) { g.fillStyle = p.t > .2 ? '#f0e4cc' : '#d8c8ac'; const x = Math.round(p.x), y = Math.round(p.y); g.fillRect(x, y, p.r, p.r); g.fillRect(x - 1, y + 1, p.r + 2, p.r - 0 || 1); }
+  for (const s of sparks) if (s.pow) { const x = Math.round(s.x), y = Math.round(s.y); g.fillStyle = '#fff8ec'; g.fillRect(x, y - 2, 1, 5); g.fillRect(x - 2, y, 5, 1); g.fillStyle = '#fff0a0'; g.fillRect(x - 1, y - 1, 1, 1); g.fillRect(x + 1, y + 1, 1, 1); g.fillRect(x + 1, y - 1, 1, 1); g.fillRect(x - 1, y + 1, 1, 1); }
+  for (const z of zs) { const x = Math.round(z.x - (1.6 - z.t) * 3), y = Math.round(z.y - (1.6 - z.t) * 5); g.fillStyle = '#fff8ec'; for (const [dx, dy] of [[0, 0], [1, 0], [2, 0], [1, 1], [0, 2], [1, 2], [2, 2]]) g.fillRect(x + dx, y + dy, 1, 1); }
+  const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.drawImage(buf, 0, 0, cv.width, cv.height);
+  const sc = cv.width / SW;
+  k.font = `700 ${Math.round(5.5 * sc)}px "Pixelify Sans", sans-serif`; k.textAlign = 'center'; k.lineWidth = Math.max(2, sc * 1.2); k.strokeStyle = '#2a1a0f';
+  for (const f of floats) { const y = (f.y - (1.4 - f.t) * 8) * sc; k.strokeText(f.s, f.x * sc, y); k.fillStyle = f.red ? '#ff9a84' : '#fff0a0'; k.fillText(f.s, f.x * sc, y); }
+  placeBubble();
+}
+
+// ---------- pratbubblan ----------
+let bub = null, bubA = null, bubT = 0;
+function say(a, text) {
+  if (!bub) { bub = document.createElement('div'); bub.className = 'bubble'; stage.appendChild(bub); }
+  const r = ROLL[a.role]; const who = document.createElement('b'); who.textContent = a.name; const sub = document.createElement('i');
+  sub.textContent = a.role === 'robber' ? 'rövarbi från grannträdet' : a.role === 'queen' ? 'drottning · stolt' : `${r.yrke} · ${a.humor}`;
+  const q = document.createElement('span'); q.textContent = '«' + text + '»';
+  bub.replaceChildren(who, sub, q); bub.hidden = false; bubA = a; bubT = 4.2;
+}
+function placeBubble() { if (!bub || bub.hidden) return; const w = cv.clientWidth / SW, hb = bub.offsetWidth / 2 + 2; bub.style.left = Math.max(hb, Math.min(cv.clientWidth - hb, bubA.x * w)) + 'px'; bub.style.top = Math.max(60, (bubA.y - 9) * w) + 'px'; }
+function line(a) {
+  const r = ROLL[a.role]; let t = pick(r.rep);
+  if (a.humor === 'sömnig' && a.role !== 'drone') t = '*gäsp* ' + t;
+  if (a.humor === 'blyg') t = 'Åh… hej. ' + t;
+  if (a.humor === 'pratig') t = t + ' Och vet du vad mer?';
+  return t;
+}
+function tap(a) {
+  if (a.role === 'wasp') { a.hp -= 3; a.helped = true; a.hitT = .15; for (let i = 0; i < 3; i++) sparks.push({ x: a.x + rnd(-5, 5), y: a.y + rnd(-4, 4), t: .3, pow: 1 }); floats.push({ x: a.x, y: a.y - 13, s: 'Pang!', t: .8 }); return; }
+  a.hop = .8; if (a.role !== 'queen' && a.role !== 'drone') a.spin = .6;
+  if (a.role === 'drone') { a.awake = 3.5; zs.length = 0; }
+  if (a.role === 'nurse') { const b = cells.filter(c => c.k === 'B'); if (b.length) { const c = cc(pick(b)); agents.filter(o => o.role === 'nurse').forEach(o => o.home = c); } }
+  say(a, line(a));
+}
+cv.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * SW, y = (e.clientY - r.top) / r.height * SH;
+  let best = null, bd = 13;
+  for (const a of [...wasps.filter(w => w.st !== 'dead'), ...agents.filter(o => !o.hidden)]) { const d = Math.hypot(a.x - x, a.y - y) - (a.role === 'wasp' ? 8 : 0); if (d < bd) { bd = d; best = a; } }
+  if (best) tap(best);
+});
+const statusEl = document.getElementById('status'); const setStatus = s => { statusEl.textContent = s; };
+document.getElementById('raid').addEventListener('click', () => {
+  if (raid) return; raid = { left: 3, next: T + .3, dead: 0, lost: 0, spawn: T };
+  for (let i = 0; i < 4; i++) add('soldier', qc.x + rnd(-8, 8), qc.y + rnd(-6, 6), { extra: true, home: { x: ENT.x - 20 - i * 6, y: ENT.y - 10 + i * 6 } });
+  say(agents.find(a => a.role === 'soldier'), 'Getingar! Alla soldater till flustret!');
+});
+
+// knapparna per yrke
+const chips = document.getElementById('chips');
+chips.innerHTML = Object.entries(ROLL).map(([k, r]) => `<button type="button" data-r="${k}"><img alt="" src="${r.spr(0).toDataURL()}">${r.t}</button>`).join('');
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const list = agents.filter(a => a.role === b.dataset.r && !a.hidden); if (list.length) tap(pick(list)); });
+
+// ---------- loopen ----------
+let last = performance.now();
+function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; if (!reduce) step(dt); else { T += dt; } if (bub && !bub.hidden && (bubT -= dt) <= 0) bub.hidden = true; draw(); requestAnimationFrame(loop); }
+if (reduce) step(0);
+requestAnimationFrame(loop);
+
+// ---------- figurerna en och en ----------
+const CAST = [['queen', 'Drottning Hedda'], ['nurse', 'Mira'], ['builder', 'Knut'], ['forager', 'Saga'], ['soldier', 'Sixten'], ['drone', 'Bosse']];
+const cast = document.getElementById('cast');
+cast.innerHTML = CAST.map(([k, n]) => { const r = ROLL[k]; return `<div class="card"><div class="spr"><canvas data-k="${k}"></canvas></div><h3>${r.t}</h3><div class="role">t.ex. ${n}</div><p>${r.gor}</p><dl><dt>Tryck på den</dt><dd>${r.tryck}</dd><dt>Säger till exempel</dt><dd class="q">«${r.rep[0]}» · «${r.rep[2]}»</dd></dl></div>`; }).join('')
+  + `<div class="card"><div class="spr"><canvas data-k="wasp"></canvas></div><h3>Getingar</h3><div class="role">fienden</div><p>Större än bina, med smal midja, spetsig randig bakkropp, arga ögon och gadd. De kommer in genom flustret och går mot larverna. En geting tar 3–5 bin innan den faller. Bina gör en biboll runt den, som riktiga bin gör mot getingar och bålgetingar.</p><dl><dt>Tryck på den</dt><dd>Varje tryck är ett slag (livsmätaren över getingen sjunker), så färre bin stryker med.</dd><dt>När den dör</dt><dd>Den ramlar ner på botten av hålet, liksom bina som strök med, och bleknar bort.</dd></dl></div>`
+  + `<div class="card"><div class="spr"><canvas data-k="pollen"></canvas></div><h3>Samlarnas korgar</h3><div class="role">ängens färger</div><p>Pollenkorgarna får färgen på ängen biet kommer från: maskros, vallmo, ljung, ringblomma och klöver. Så ser man i kupan var bina har varit.</p></div>`;
+const cards = [...cast.querySelectorAll('canvas')];
+function drawCards() {
+  const f = reduce ? 0 : Math.floor(performance.now() / 90) % 2;
+  for (const c of cards) {
+    const k = c.dataset.k; let imgs;
+    if (k === 'pollen') imgs = POLLEN.map(p => forager(f, p)); else imgs = [k === 'wasp' ? wasp(f) : ROLL[k].spr(f)];
+    const z = k === 'queen' ? 5 : k === 'pollen' ? 3 : 6, gap = 4;
+    const w = imgs.reduce((s, i) => s + i.width, 0) + gap * (imgs.length - 1), h = Math.max(...imgs.map(i => i.height));
+    if (c.width !== w * z) { c.width = w * z; c.height = h * z; c.style.width = Math.min(w * z, 260) + 'px'; }
+    const x2 = c.getContext('2d'); x2.imageSmoothingEnabled = false; x2.clearRect(0, 0, c.width, c.height);
+    let x = 0; for (const i of imgs) { x2.drawImage(i, x * z, (h - i.height) * z, i.width * z, i.height * z); x += i.width + gap; }
+  }
+  if (!reduce) setTimeout(() => requestAnimationFrame(drawCards), 90);
+}
+drawCards();
+
+// ---------- i dag och nytt ----------
+const pairs = document.getElementById('pairs');
+const PAIRS = [['Arbetsbiet', oldBee(0), worker(0), '11×9', '14×9'], ['Drottningen', oldQueen(0), queen(0), '16×13', '22×14']];
+pairs.innerHTML = PAIRS.map(([n, , , a, b], i) => `<h3 style="margin:4px 0 8px">${n}</h3><div class="pair"><div><span class="tag">I dag · ${a}</span><br><canvas data-p="${i}" data-w="0"></canvas><canvas data-p="${i}" data-w="0" data-z="6"></canvas></div><div><span class="tag ny">Nytt · ${b}</span><br><canvas data-p="${i}" data-w="1"></canvas><canvas data-p="${i}" data-w="1" data-z="6"></canvas></div></div>`).join('')
+  + '<p class="cap">Den lilla bilden är storleken i spelet (2×2 skärmpixlar per bildpunkt). Den stora är förstorad sex gånger.</p>';
+for (const c of pairs.querySelectorAll('canvas')) { const p = PAIRS[+c.dataset.p], img = p[1 + +c.dataset.w], z = +(c.dataset.z || 2); c.width = img.width * z; c.height = img.height * z; const x2 = c.getContext('2d'); x2.imageSmoothingEnabled = false; x2.drawImage(img, 0, 0, c.width, c.height); c.style.maxWidth = '100%'; }
+
+// ---------- planen ----------
+const PLAN = [
+  ['Större bin och en riktig drottning', 'Nya figurer för arbetsbiet och drottningen (mantel, krona, ögon). Drottningen sitter i mitten av kakan och syns direkt.', 'Kupan ser levande ut på första skärmbilden, och skärmbilderna i App Store blir bättre.', '½ dag'],
+  ['Yrkena syns i kupan', 'Ammor vid yngelcellerna, byggare vid de tomma platserna (de bygger på riktigt när du bygger), samlare som flyger in och ut genom flustret med pollen i ängens färg, vakter vid flustret och drönaren som sover. Antalet följer spelet: fler yngelceller ger fler ammor, fler bin på ängen ger fler samlare.', 'Spelaren ser vad cellerna gör utan att läsa. Bygg och Ängen hänger ihop med kupan.', '1 dag'],
+  ['Tryck på ett bi: namn och humör', 'Varje bi får ett namn och ett av sju humör (flitig, nyfiken, sömnig, modig, pratig, blyg, busig) med repliker per yrke, på alla 13 språken. Biet hoppar till när du trycker, och ett tryck om dagen kan ge en droppe honung.', 'Något att göra mellan turerna till ängen. Mäts med händelsen bi_tryck.', '1 dag'],
+  ['Getingar anfaller', 'Högst en gång om dagen när spelaren är i kupan, aldrig under guiden: 2–3 getingar kommer in genom flustret, soldatbin med ekollonhjälm rusar ut och gör en biboll. Man ser dem slåss (dammoln, smällar, livsmätare). Varje geting tar 3–5 bin, som dras från bina i kupan och faller till botten. Tryck på getingen för att hjälpa till, så stryker färre med. Yngelcellerna fyller på bina igen.', 'En kort spänningstopp per dag och en anledning att bygga fler yngelceller och vaktbin. Mäts med geting_start, geting_dod och bin_forlorade.', '1½ dag'],
+  ['Drottningens påbud', 'Tryck på drottningen: hon vinkar och läser upp dagens uppdrag. Dagens uppdrag finns redan, de får bara ett ansikte.', 'Fler hittar dagens uppdrag.', '½ dag'],
+  ['Bina blir äldre och byter yrke', 'Som i ett riktigt samhälle: ett bi börjar som amma, blir byggare, sedan vakt och sist samlare. «Veckans bi» visar det flitigaste biet med namn.', 'Bina blir egna figurer man följer. Kan vänta tills 1–4 är ute.', '1 dag'],
+];
+document.getElementById('plan').innerHTML = PLAN.map(([t, v, e, a], i) => `<div class="row"><div class="num">${i + 1}</div><div><h3>${t}</h3><p>${v}</p><p class="meta"><b>Effekt:</b> ${e}</p></div><div class="meta"><b>Arbete:</b> ${a}<br><b>Släpp:</b> självuppdatering</div></div>`).join('');
+}
+</script>
