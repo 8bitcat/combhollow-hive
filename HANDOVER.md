@@ -29,7 +29,7 @@
   (.gitignore). Repot är publikt, så de committas aldrig, och `app/build.mjs` filtrerar bort dem ur app/www (spärr i
   `app/paket.mjs`). JS-delen är redan klar och ute: `js/sound.js` frågar `Capacitor.Plugins.Miljo` och faller tillbaka
   på CC0-humlorna. Filerna kommer med i nästa App Store-bygge, se nedan.
-- AI-ljudet (gpu:44) släpps nu som **1.0.4** «Eget ljud» (1.0.3 blev miljöljudet).
+- AI-ljudet (gpu:44) släpps som nästa lediga version «Eget ljud» (1.0.3 blev miljöljudet, 1.0.4 vinterrättningen 18 dec).
 
 ## Inför nästa bygge
 **Sonniss-slingorna i app-skalet (gäller tills Carl säger annat).** Bygg inget nytt bara för det här, utan gör det i nästa
@@ -48,7 +48,7 @@ bygge som ändå görs (t.ex. efter godkännandet av 1.0). Samma recept som Holl
 | What | Waits on | Next step when the tower wakes the session |
 |---|---|---|
 | 1.0 build 1 + 5 purchases | **Apple** (App Review) | Approved: goes out automatically. Then `node app/tools/asc-ny-version.mjs` (1.0.1 in ASC) and `node app/tools/asc-app.mjs bilder` for the 11 languages without screenshots (the images are already in `app/store/skarmbilder/`). Rejected: read the email/ASC, fix, add a row to `D:\GamesProjects\APPLE-FEL.md`, resubmit. |
-| AI audio, job gpu:44 | **The GPU queue** (`_lock/KO.md`) | Runs standalone as **node PID 114512** (`jobb.mjs kor gpu:44 --utan-heavy … -- bash ai-ljud/ch_fristaende.sh`): ch_kedja.sh → `ch_valj.py auto` + `kontroll` → `audio/`. When done: read `ai-ljud/ut-ch-valj.log` (no silent files), run `node tools/shot.mjs`, then `node tools/slapp.mjs 1.0.4 "Eget ljud"`. Send «din tur» to the next session in KO.md if the job system hasn't. |
+| AI audio, job gpu:44 | **The GPU queue** (`_lock/KO.md`) | Runs standalone as **node PID 114512** (`jobb.mjs kor gpu:44 --utan-heavy … -- bash ai-ljud/ch_fristaende.sh`): ch_kedja.sh → `ch_valj.py auto` + `kontroll` → `audio/`. When done: read `ai-ljud/ut-ch-valj.log` (no silent files), run `node tools/shot.mjs`, then `node tools/slapp.mjs <next free version> "Eget ljud"`. Send «din tur» to the next session in KO.md if the job system hasn't. |
 | Carl's TestFlight invite | **Carl** (View in TestFlight in the email) | `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.combhollowhive` should show ACCEPTED or INSTALLED. |
 | Build queue | – | Nothing queued (job bygg:88 is done). |
 
