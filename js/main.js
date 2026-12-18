@@ -71,6 +71,7 @@ G.onSpring = () => {
     if (maybeStarter()) G.show('starter');   // m4: erbjudandet efter drottningen
   });
 };
+const rapporteraNu = () => { const w = ST.weekHoney(); return vanner.rapportera({ dag: new Date().toISOString().slice(0, 10), rang: rang(), streak: streakNow(), kupa: hiveCode(), vh: w.h, vk: w.k }).catch?.(() => {}); };
 const rang = () => S.year * 100 + level();   // talet blir text på läsarens språk (screens.js rangText)
 // en droppe nektar: en gång per år, på hösten, när förrådet rymmer målet och honungen nästan räcker
 function maybeNectar() {
@@ -102,7 +103,8 @@ function boot() {
     if (starterOn() && S.seen.starterShown !== S.sessions) { S.seen.starterShown = S.sessions; persist(); G.show('starter'); G.st8('erbjudande_visat'); G.st8('erbjudande_visat:starter'); }
     else if (maybeStarter()) G.show('starter');
   }
-  vanner.rapportera({ dag: new Date().toISOString().slice(0, 10), rang: rang(), streak: streakNow(), kupa: hiveCode() }).catch?.(() => {});
+  rapporteraNu();
+  setInterval(() => { if (!document.hidden) rapporteraNu(); }, 10 * 60e3);   // s4: veckans honung till vännerna var 10:e minut
   // djuplänk combhollow://v/<kod> lägger till en kompis
   try {
     const App = window.Capacitor?.Plugins?.App;

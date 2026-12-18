@@ -6,7 +6,7 @@ import { hit, button, iconButton, modal, scroll, endScroll, scrollTo, dot, plate
 import { G, say1, queenSays, talking } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { CELLS, BUILD_ORDER, ZONES, PATCHES, SEASONS, DAYS_PER, DAY_S, YEAR_DAYS, LEVELS, ABILITIES, PRODUCTS, ORDER, GIFTS, MORE, CENTER, BUILD_TIME } from './data.js';
-import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, quests, questReady, questClaim, chestClaim, QUESTS, WILD, albumCount, befriend, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
+import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, quests, questReady, questClaim, chestClaim, QUESTS, WILD, albumCount, befriend, weekHoney, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
 import { HEX, COMB_W, COMB_H, cellXY, combCanvas, cellIcon, slotSprite, selSprite, drawBee, treeCanvas, patchCanvas, drawFlowers, flowerSprite, flowerSpots, snow, leaves } from './art.js';
 import { play, music, ambience, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
 import { buy, restore, priceText } from './shop.js';
@@ -138,6 +138,9 @@ export function drawHive(c, dt) {
   blit(c, img, H.combX, H.combY);
   // drottningen i sin kammare
   const qc = cellCenter(CENTER.q, CENTER.r);
+  // s4: leder spelaren veckans honungstävling bland vännerna får kupan en krona
+  const fl = fr.list?.vanner || [], wk = weekHoney();
+  if (fl.length && wk.h > 0 && fl.every((f) => f.vk !== wk.k || f.vh <= wk.h)) icon(c, 'crown', H.combX + COMB_W / 2 - 8, H.combY - 14);
   drawBee(c, qc.x + Math.round(Math.sin(G.t * 0.8) * 1.5), qc.y + 1, G.t * 0.4, Math.sin(G.t * 0.3) > 0, true);
   // tomma byggplatser
   const sl = slots(), afford = S.res.wax >= nextCost();
@@ -810,7 +813,14 @@ M.friends = (c) => {
   // svärmbin som väntar
   const gav = fr.list?.gavor | 0;
   if (gav > 0) { button(c, r.x, y, r.w, 26, L(['{0} swarm bees arrived – take them!', '{0} svärmbin har kommit – ta emot!'], gav), async () => { const j = await vanner.taSvarm?.(); if (j?.ok && j.n) { S.res.pollen += 30 * j.n; S.bees += j.n; persist(); play('gava'); say1(L(['+{0} bees and +{1} pollen', '+{0} bin och +{1} pollen'], j.n, 30 * j.n), 'good'); fr.t = -99; if (fr.list) fr.list.gavor = 0; } }, { kind: 'honey', icon: 'bee' }); y += 30; }
-  const list = fr.list?.vanner || [];
+  // s4: veckans honungstävling – vännernas honung den här veckan, kronan till den som leder
+  const vk = weekHoney().k, mine = Math.floor(weekHoney().h), list = (fr.list?.vanner || []).slice().sort((a, b) => (b.vk === vk ? b.vh : 0) - (a.vk === vk ? a.vh : 0));
+  if (list.length) {
+    const top = Math.max(mine, ...list.map((f) => (f.vk === vk ? f.vh : 0))), place = 1 + list.filter((f) => f.vk === vk && f.vh > mine).length;
+    text(c, fit(L(['This week: {0} honey · place {1}/{2}', 'Veckan: {0} honung · plats {1}/{2}'], fmt(mine), place, list.length + 1), r.w - 18), r.x, y, { color: PAL.bk5 });
+    if (mine > 0 && mine >= top) icon(c, 'crown', r.x + r.w - 16, y - 4);
+    y += 13;
+  }
   if (!list.length) para(c, L(['No friends yet. Share your code – you can see each other\'s hives and send swarm bees with pollen.', 'Inga vänner än. Dela din kod – ni ser varandras kupor och kan skicka svärmbin med pollen.']), r.x, y, r.w, { color: PAL.tr3 });
   const off = scroll(c, 'friends', r.x, y, r.w, r.y + r.h - y, list.length * 34);
   list.forEach((f, i) => {
@@ -820,7 +830,9 @@ M.friends = (c) => {
     miniHive(c, f.kupa, r.x + 2, yy + 1);
     if (f.inne) rect(c, r.x + 40, yy + 6, 3, 3, PAL.gr0);
     text(c, fit(f.namn || '?', r.w - 82), r.x + 45, yy + 4, { color: PAL.cream, outline: PAL.tr4 });
-    text(c, fit(rangText(f.rang), r.w - 80), r.x + 45, yy + 16, { color: PAL.g1 });
+    const fh = f.vk === vk ? f.vh | 0 : 0;
+    text(c, fit(`${rangText(f.rang)} · ${fmt(fh)}`, r.w - 80), r.x + 45, yy + 16, { color: PAL.g1 });
+    if (fh > 0 && i === 0 && fh >= mine) icon(c, 'crown', r.x + 22, yy - 3);
     const sent = S.swarm.sent[f.kod] === new Date().toDateString();
     iconButton(c, r.x + r.w - 28, yy + 5, sent ? 'check' : 'bee', async () => { if (sent) return; const j = await vanner.svarm?.(f.kod); if (j?.ok) { S.swarm.sent[f.kod] = new Date().toDateString(); persist(); play('bi_ut'); say1(L(['A swarm bee flew to {0}.', 'Ett svärmbi flög till {0}.'], f.namn), 'good'); G.st8('svarmbi'); } else say1(L(['No connection right now.', 'Ingen kontakt just nu.']), 'bad'); }, { size: 20, kind: sent ? 'dark' : 'honey' });
   });

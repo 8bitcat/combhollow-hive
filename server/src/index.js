@@ -352,7 +352,9 @@ export default {
     if (sok === '/dag') {
       const dag = String(d.dag || '');
       if (!dagOk(dag, nu)) return svar({ ok: false, fel: 'dag' });
-      const p = { dag, streak: d.streak == null ? null : heltal(d.streak, 0, 99999), rang: d.rang == null ? null : rangRen(d.rang), kupa: d.kupa == null ? null : kupaRen(d.kupa) };
+      const p = { dag, streak: d.streak == null ? null : heltal(d.streak, 0, 99999), rang: d.rang == null ? null : rangRen(d.rang), kupa: d.kupa == null ? null : kupaRen(d.kupa),
+        // veckans honungstävling (1.0.7): honung insamlad under veckan vk (ISO-vecka «2026-W51»)
+        vh: d.vh == null ? null : heltal(d.vh, 0, 1e9), vk: /^\d{4}-W\d{2}$/.test(String(d.vk || '')) ? String(d.vk) : null };
       return svar(await hub.dag(id, p, nu));
     }
     if (sok === '/svarm') {
@@ -388,7 +390,7 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS spelare_token ON spelare (token);
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));`);
     // nv = 1 när «en ny äng har öppnat» skickats (1.1)
-    for (const k of ['nv INTEGER NOT NULL DEFAULT 0', 'kupa TEXT', 'gavor INTEGER NOT NULL DEFAULT 0']) { try { this.sql.exec(`ALTER TABLE spelare ADD COLUMN ${k}`); } catch { /* finns redan */ } }
+    for (const k of ['nv INTEGER NOT NULL DEFAULT 0', 'kupa TEXT', 'gavor INTEGER NOT NULL DEFAULT 0', 'vh INTEGER', 'vk TEXT']) { try { this.sql.exec(`ALTER TABLE spelare ADD COLUMN ${k}`); } catch { /* finns redan */ } }
     this.sql.exec('CREATE TABLE IF NOT EXISTS svarm (fran TEXT NOT NULL, till TEXT NOT NULL, dag TEXT NOT NULL, PRIMARY KEY (fran, till, dag))');
     this.sql.exec(`CREATE TABLE IF NOT EXISTS kop (uuid TEXT PRIMARY KEY, t INTEGER NOT NULL, typ TEXT, sub TEXT, miljo TEXT, produkt TEXT,
       trans TEXT, orig TEXT, pris REAL, valuta TEXT, land TEXT)`);
@@ -442,10 +444,10 @@ export class Hub extends DurableObject {
   }
   antal(kod) { return this.rad('SELECT COUNT(*) AS n FROM vanner WHERE a = ?', kod).n; }
   lista(kod, dag, nu) {
-    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.kupa, s.sedd
+    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.kupa, s.sedd, s.vh, s.vk
       FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
       kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak, kupa: s.kupa || '',
-      inne: nu - s.sedd < INNE,
+      inne: nu - s.sedd < INNE, vh: s.vh ?? 0, vk: s.vk || '',
     }));
   }
   vanner(id, dag, nu) {
@@ -474,7 +476,7 @@ export class Hub extends DurableObject {
   dag(id, p, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
-    this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang), kupa = COALESCE(?, kupa), dag = ? WHERE id = ?', p.streak, p.rang, p.kupa, p.dag, id);
+    this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang), kupa = COALESCE(?, kupa), dag = ?, vh = COALESCE(?, vh), vk = COALESCE(?, vk) WHERE id = ?', p.streak, p.rang, p.kupa, p.dag, p.vh ?? null, p.vk ?? null, id);
     return { ok: true };
   }
   // ett svärmbi till en kompis: ett per avsändare, mottagare och dag. Mottagaren får högst 20 väntande och en push per dag.

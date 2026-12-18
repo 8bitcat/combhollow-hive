@@ -148,6 +148,7 @@ export const vanner = {
       if (r?.streak != null) v.streak = r.streak;
       if (r?.rang != null) v.rang = +r.rang || 0;
       if (r?.kupa != null) v.kupa = String(r.kupa).slice(0, 400);
+      if (r?.vh != null && r?.vk) { v.vh = Math.floor(+r.vh || 0); v.vk = String(r.vk); }
       let j = await anrop('POST', '/dag', { id: this.id(), ...v });
       if (j && j.fel === 'id' && (await this.reg())) j = await anrop('POST', '/dag', { id: this.id(), ...v });
       if (!j) { skriv('vantar', JSON.stringify(v)); return { ok: false, fel: 'nat' }; }

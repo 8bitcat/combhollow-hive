@@ -240,7 +240,7 @@ export function step(dt, ev = null, mul = 1) {
       const l = load(id), wasFull = S.res.honey >= C.honey;
       const ar = S.afterRain ? 2 : 1; if (S.afterRain) S.afterRain = 0;
       const h = Math.max(0, Math.min(a * l.n * mul * ar, C.honey - S.res.honey)), p = Math.max(0, Math.min(a * l.p * mul, C.pollen - S.res.pollen));
-      S.res.honey += h; S.res.pollen += p; S.total.honey += h; questAdd('honey', h); questAdd('pollen', p);
+      S.res.honey += h; S.res.pollen += p; S.total.honey += h; questAdd('honey', h); questAdd('pollen', p); weekAdd(h);
       ev?.({ t: 'trip', id, honey: h, pollen: p, a });
       if (!wasFull && S.res.honey >= C.honey) ev?.({ t: 'full' });
     }
@@ -356,3 +356,7 @@ export const WILD = {
 };
 export const albumCount = () => Object.keys(S.album || {}).length;
 export function befriend(k) { if (!WILD[k] || S.album?.[k]) return false; S.album = { ...(S.album || {}), [k]: today() }; persist(); return true; }
+
+// ---------- veckans honungstävling (rapporten 18 dec, s4): honung insamlad den här ISO-veckan ----------
+export function weekHoney() { const k = weekOf(today()); if (S.week?.k !== k) S.week = { k, h: 0 }; return S.week; }
+export function weekAdd(h) { if (h > 0) weekHoney().h += h; }
