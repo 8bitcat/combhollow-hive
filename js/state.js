@@ -178,7 +178,7 @@ export function dailyFlower(date = today()) {
 export const tripTime = (id) => PATCHES[id].t / (1 + 0.12 * ab('wings')) / (1 + 0.08 * typeCount('KG'));
 export function load(id) {
   const p = PATCHES[id], dbl = id === dailyFlower() ? 2 : 1;
-  return { n: p.n * (1 + 0.15 * ab('baskets')) * (owns('tree') ? 2 : 1) * dbl, p: p.p * (1 + 0.3 * ab('pollen')) };
+  return { n: p.n * (1 + 0.15 * ab('baskets')) * (owns('tree') ? 2 : 1) * dbl * (1 + 0.03 * albumCount()), p: p.p * (1 + 0.3 * ab('pollen')) };
 }
 export const out = () => Object.values(S.assign).reduce((a, b) => a + (b | 0), 0);
 export const home = () => Math.max(0, S.bees - out());
@@ -346,3 +346,13 @@ export function chestClaim() {
   S.bees += 1; S.res.wax = Math.min(C.wax, S.res.wax + wax);
   persist(); return { bees: 1, wax };
 }
+
+// ---------- bisorter att samla (rapporten 18 dec, s3): varje vild sort ger +3 % nektar för alltid ----------
+export const WILD = {
+  humla: { name: ['Bumblebee', 'Humla'], what: ['Big and fuzzy, flies even when it is cold.', 'Stor och luden, flyger även när det är kallt.'], s: [0, 1, 2] },
+  murarbi: { name: ['Mason bee', 'Murarbi'], what: ['Builds its nest with mud in old walls.', 'Bygger sitt bo med lera i gamla murar.'], s: [0] },
+  snickarbi: { name: ['Carpenter bee', 'Snickarbi'], what: ['Shiny black, gnaws its nest in dead wood.', 'Glänsande svart, gnager sitt bo i död ved.'], s: [1] },
+  sandbi: { name: ['Mining bee', 'Sandbi'], what: ['Digs tiny tunnels in sandy ground.', 'Gräver små gångar i sandig mark.'], s: [0, 1] },
+};
+export const albumCount = () => Object.keys(S.album || {}).length;
+export function befriend(k) { if (!WILD[k] || S.album?.[k]) return false; S.album = { ...(S.album || {}), [k]: today() }; persist(); return true; }

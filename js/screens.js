@@ -6,7 +6,7 @@ import { hit, button, iconButton, modal, scroll, endScroll, scrollTo, dot, plate
 import { G, say1, queenSays, talking } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { CELLS, BUILD_ORDER, ZONES, PATCHES, SEASONS, DAYS_PER, DAY_S, YEAR_DAYS, LEVELS, ABILITIES, PRODUCTS, ORDER, GIFTS, MORE, CENTER, BUILD_TIME } from './data.js';
-import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, quests, questReady, questClaim, chestClaim, QUESTS, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
+import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, quests, questReady, questClaim, chestClaim, QUESTS, WILD, albumCount, befriend, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
 import { HEX, COMB_W, COMB_H, cellXY, combCanvas, cellIcon, slotSprite, selSprite, drawBee, treeCanvas, patchCanvas, drawFlowers, flowerSprite, flowerSpots, snow, leaves } from './art.js';
 import { play, music, ambience, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
 import { buy, restore, priceText } from './shop.js';
@@ -258,7 +258,40 @@ function tabs(c) {
   if (G.guide === 3 && G.guideWait > G.t) guideArrow(c, V.W / 2, H.combY + 4, L(['Look – the bees are building your wax workshop!', 'Titta – bina bygger din vaxverkstad!']), null);
   else if (G.guide === 3) guideArrow(c, x0 + w * 1.5, y, L(['The bees need flowers. Tap Meadow.', 'Bina behöver blommor. Tryck på Ängen.']), { x: x0 + w, y, w: w - 2, h: 30 });
 }
-export function goMeadow() { G.go('meadow'); play('blomma'); ambience('amb_ang'); G.st8('angen'); if (G.guide === 3) G.guideNext(4); else maybeEvent(); }
+export function goMeadow() { G.go('meadow'); play('blomma'); ambience('amb_ang'); G.st8('angen'); if (G.guide === 3) G.guideNext(4); else { maybeEvent(); maybeWild(); } }
+// s3: en vild bisort som inte finns i albumet kan sitta på ängen (35 % per besök, efter guiden)
+let wild = null;
+export function maybeWild(force) {
+  if (G.guide || !S.seen.guide) return;
+  const s = season(), val = Object.keys(WILD).filter((k) => !S.album?.[k] && WILD[k].s.includes(s));
+  if (!val.length || (!force && Math.random() > 0.35)) return;
+  wild = { k: force || val[Math.floor(Math.random() * val.length)], t: G.t, sx: Math.random() };
+}
+function drawWild(c, k, x, y, t) {
+  // större och rundare än arbetsbina (12–16 bildpunkter), så att sorten syns på ängen och i albumet
+  x = Math.round(x); y = Math.round(y);
+  const f = Math.floor(t * 8) % 2, big = k === 'humla' || k === 'snickarbi', w = big ? 14 : k === 'murarbi' ? 12 : 10, h = big ? 10 : 8;
+  const wing = k === 'snickarbi' ? '#8a6ab0' : '#e8eef8';
+  shadow(c, x, y + h / 2 + 4, w / 2, 1, 0.25);
+  rect(c, x - 3, y - h / 2 - 4 - f, 5, 4, wing); rect(c, x + 1, y - h / 2 - 4 + f, 5, 4, wing === '#e8eef8' ? PAL.cream : wing);
+  const L0 = x - w / 2, T0 = y - h / 2;
+  rect(c, L0 + 1, T0, w - 2, h, PAL.bk5); rect(c, L0, T0 + 1, w, h - 2, PAL.bk5);   // kontur, rundad
+  const band = (bx, bw, col) => rect(c, L0 + bx, T0 + 1, bw, h - 2, col);
+  if (k === 'humla') { band(1, 3, PAL.bk4); band(4, 3, PAL.g2); band(7, 3, PAL.bk4); band(10, 3, PAL.cream); rect(c, L0 + 4, T0 + 1, 3, 1, PAL.g1); }
+  if (k === 'snickarbi') { band(1, 12, '#23222e'); rect(c, L0 + 3, T0 + 2, 6, 1, '#5a5a7a'); }
+  if (k === 'murarbi') { band(1, 4, '#20263a'); band(5, 6, PAL.r1); rect(c, L0 + 5, T0 + 1, 6, 1, PAL.r0); }
+  if (k === 'sandbi') { band(1, 3, PAL.tr4); band(4, 5, PAL.tr1); rect(c, L0 + 5, T0 + 1, 1, h - 2, PAL.g1); rect(c, L0 + 7, T0 + 1, 1, h - 2, PAL.g1); }
+  rect(c, L0 + 2, T0 + 2, 1, 1, PAL.cream);   // ögat
+  rect(c, L0 - 2, T0 - 1, 1, 2, PAL.bk5); rect(c, L0 - 1, T0 + 1, 1, 1, PAL.bk5);   // antenn
+}
+function drawWildOn(c, x0, y0, w) {
+  if (!wild || G.screen !== 'meadow') return;
+  const age = G.t - wild.t, x = x0 + 30 + wild.sx * (w - 60) + Math.sin(G.t * 0.8) * 6, y = y0 + 30 + Math.abs(Math.sin(G.t * 1.3)) * -3;
+  drawWild(c, wild.k, x, y, G.t);
+  hit(x - 20, y - 18, 40, 36, () => { if (befriend(wild.k)) { play('las_upp'); sparks(x, y, 10); G.show('reward', { icon: 'star', title: L(WILD[wild.k].name), body: L(['A new bee in your album! Every wild bee gives +3% nectar for good.', 'En ny bi i ditt album! Varje vild bi ger +3 % nektar för alltid.']) }); G.st8('album_' + wild.k); } wild = null; });
+  if (age < 10) bubble(c, x, y - 12, L(['A wild bee: {0}! Tap to befriend it.', 'Ett vilt bi: {0}! Tryck för att bli vänner.'], L(WILD[wild.k].name)));
+  if (age > 40) wild = null;
+}
 // ---------- s2: händelser på ängen (högst en per besök, minst 3 minuter mellan, aldrig under guiden) ----------
 let mev = null, mevT = -1e9;
 export function maybeEvent(force) {
@@ -390,8 +423,9 @@ export function drawMeadow(c, dt) {
   iconButton(c, x + 4, y + 3, 'back', () => goHive(), { size: 22 });
   text(c, L(['The meadow', 'Ängen']), x + 32, y + 5, { color: PAL.cream, outline: PAL.tr4 });
   const sa = L(['Send all', 'Skicka alla']), sw = Math.min(Math.floor(w / 2) - 10, Math.max(58, textW(sa) + 12));
-  text(c, fit(L(['{0} home · {1} out', '{0} hemma · {1} ute'], home(), out()), w - sw - 40), x + 32, y + 16, { color: PAL.g1 });
+  text(c, fit(L(['{0} home · {1} out', '{0} hemma · {1} ute'], home(), out()), w - sw - 66), x + 32, y + 16, { color: PAL.g1 });
   button(c, x + w - sw - 4, y + 5, sw, 20, sa, () => { const n = sendAll(); if (n) { play('bi_ut'); G.st8('skicka_alla'); } }, { kind: home() ? 'honey' : 'dark' });
+  if (!G.guide) iconButton(c, x + w - sw - 26, y + 7, 'star', () => { G.show('album'); G.st8('album_oppnat'); }, { size: 16, dot: !!wild });
   if (G.guide === 5) guideArrow(c, x + 15, y + 32 + 40, L(['Bees fly by themselves now. Tap back to the hive.', 'Nu flyger bina själva. Tryck tillbaka till kupan.']), { x: x + 1, y: y, w: 28, h: 28 });
   y += 34;
   // zonerna
@@ -415,6 +449,7 @@ export function drawMeadow(c, dt) {
     if (z.key) button(c, x + 20, by + 48, w - 40, 22, `${productName('heath')} · ${priceText('heath')}`, () => openShop('heath', L(['The heath blooms in autumn, when everything else has faded.', 'Ljungen blommar på hösten, när allt annat har blommat ut.'])), { kind: 'honey', icon: 'key' });
   }
   drawEvent(c, x, V.top + 60, w, V.H - V.bot - V.top - 60);
+  drawWildOn(c, x, V.top + 60, w);
   drawFx(c, dt);
 }
 // litet hänglås (7×8) som märke i flikens hörn
@@ -707,6 +742,19 @@ M.shop = (c, d) => {
   y = r.y + boxH + 4;
   button(c, r.x, y, r.w, 22, L(['Restore purchases', 'Återställ köp']), async () => { const n = await restore(); say1(n === 'web' ? L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.']) : n === 'error' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : n > 0 ? L(['Purchases restored.', 'Köpen är återställda.']) : L(['Nothing to restore.', 'Inget att återställa.'])); }, { kind: 'paper' });
   para(c, L(['No ads, no loot boxes. Every season can be won for free. Purchases follow your Apple account.', 'Inga annonser, inga slumplådor. Varje säsong går att klara gratis. Köpen följer ditt Apple-konto.']), r.x, y + 26, r.w, { color: PAL.pp4 });
+};
+// albumet: de fyra vilda sorterna
+M.album = (c) => {
+  const r = modal(c, 226, 250, L(['Bee album', 'Bialbum']), G.close, 'paper');
+  let y = r.y + para(c, L(['Wild bees visit the meadow now and then. Each one you befriend gives +3% nectar.', 'Vilda bin hälsar på ängen ibland. Varje bi du blir vän med ger +3 % nektar.']), r.x, r.y, r.w, { color: PAL.tr3 }) * LINE + 4;
+  for (const k of Object.keys(WILD)) {
+    const own = !!S.album?.[k];
+    panel(c, r.x, y, r.w - 2, 40, own ? 'wax' : 'wood');
+    if (own) drawWild(c, k, r.x + 18, y + 18, 0.2); else { rect(c, r.x + 8, y + 10, 20, 20, PAL.tr3); text(c, '?', r.x + 18, y + 16, { align: 'c', color: PAL.tr0 }); }
+    text(c, own ? L(WILD[k].name) : '???', r.x + 36, y + 5, { color: own ? PAL.bk5 : PAL.cream, outline: own ? null : PAL.tr4 });
+    para(c, own ? L(WILD[k].what) : L(['Not seen yet.', 'Inte sett än.']), r.x + 36, y + 16, r.w - 44, { color: own ? PAL.tr3 : PAL.tr0 });
+    y += 44;
+  }
 };
 // --- s1: dagens uppdrag ---
 M.quests = (c) => {
