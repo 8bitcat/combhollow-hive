@@ -99,6 +99,8 @@ function hud(c) {
     text(c, s, xx + 11, cy + 1, { color: full ? PAL.r0 : PAL.cream });
     const f = Math.max(0, Math.min(1, v / Math.max(1, cap)));
     rect(c, xx + 1, cy + 9, Math.round((bw - 2) * f), 1, full ? PAL.r0 : PAL.g2);
+    // p3: honungsräknaren öppnar butiken (ett litet «+» i hörnet), tryckytan täcker hela räknaren
+    if (k === 'honey') { hit(xx - 2, cy - 4, bw + 4, 18, () => openShop()); rect(c, xx + 5, cy + 6, 5, 3, PAL.bk5); rect(c, xx + 6, cy + 7, 3, 1, PAL.cream); rect(c, xx + 7, cy + 6, 1, 3, PAL.cream); }
     xx += ws[i];
   });
   // gåva och inställningar uppe i årstidsraden, så att alla fyra räknare syns (tryckytan är 22×22 = 44 punkter)
@@ -222,7 +224,7 @@ function tabs(c) {
   const T = [
     ['build', L(['Build', 'Bygg']), () => { G.show('build', {}); if (G.guide === 1) G.guideNext(2); }, S.res.wax >= nextCost() && slots().length > 0],
     ['meadow', L(['Meadow', 'Ängen']), () => goMeadow(), home() > 0],
-    ['shop', L(['Shop', 'Butik']), () => openShop(), starterOn()],
+    ['shop', L(['Shop', 'Butik']), () => openShop(), starterOn() || (S.res.honey >= caps().honey - 0.5 && !owns('bigstore'))],
     ['friends', L(['Friends', 'Vänner']), () => G.show('friends'), svarmVantar()],
   ];
   T.forEach(([ic, lab, fn, dt], i) => {
@@ -468,6 +470,11 @@ M.winter = (c, d) => {
   if (!d.res) {
     const ok = S.res.honey >= need;
     para(c, ok ? L(['The stores hold {0} honey and the winter needs {1}. The colony huddles together around the queen.', 'Förrådet har {0} honung och vintern kräver {1}. Samhället kryper ihop kring drottningen.'], fmt(S.res.honey), fmt(need)) : L(['The stores hold {0} honey but the winter needs {1}. Some bees will not make it – but the hive lives on.', 'Förrådet har {0} honung men vintern kräver {1}. Några bin klarar sig inte – men kupan lever vidare.'], fmt(S.res.honey), fmt(need)), r.x, y, r.w, { color: PAL.b3 });
+    // p2: räcker inte honungen men förrådet rymmer målet, erbjud nektarn innan man går in i vintern
+    if (!ok && caps().honey >= need) {
+      if (!d.nv) { d.nv = 1; G.st8('erbjudande_visat'); G.st8('erbjudande_visat:nectar_vinter'); }
+      button(c, r.x, r.y + r.h - 50, r.w, 22, L(['Fill the stores: {0}', 'Fyll förrådet: {0}'], priceText('nectar')), () => kopNu('nectar', () => say1(L(['The stores are full!', 'Förrådet är fullt!']), 'good')), { kind: 'honey', icon: 'drop' });
+    }
     button(c, r.x, r.y + r.h - 24, r.w, 22, L(['Go into winter', 'Gå in i vintern']), () => { if (d.res) { G.st8('vinter_dubbeltryck'); return; } play('storm'); d.res = winter(); d.t0 = G.t; G.combDirty = true; G.onWinter?.(d.res); }, { kind: ok ? 'leaf' : 'red', icon: 'snow' });
     return;
   }
