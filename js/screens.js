@@ -14,6 +14,7 @@ import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
 import { happyMoment } from './rate.js';
 import { APP_STORE_ID, VERSION, WEB } from './config.js';
+import { gcFinns, gcVisa } from './gamecenter.js';
 
 const fmt = (n) => { n = Math.floor(n); return n >= 100000 ? Math.round(n / 1000) + 'k' : n >= 10000 ? (n / 1000).toFixed(1) + 'k' : String(n); };
 const mmss = (s) => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -832,8 +833,10 @@ M.friends = (c) => {
   text(c, L(['Your code: {0}', 'Din kod: {0}'], kod ? kod.slice(0, 3) + ' ' + kod.slice(3) : '…'), r.x, r.y + 2, { color: PAL.bk5 });
   // smeknamnet och en knapp med text (förr bara en ikon med fyra rutor)
   const nb = L(['New name', 'Nytt namn']), nbw = textW(nb) + 14;
-  text(c, fit(nick(), r.w - nbw - 6), r.x, r.y + 14, { color: PAL.tr3 });
+  const gc = gcFinns();   // s7: topplistorna i Game Center (bara i appen)
+  text(c, fit(nick(), r.w - nbw - (gc ? 30 : 6)), r.x, r.y + 14, { color: PAL.tr3 });
   button(c, r.x + r.w - nbw, r.y + 8, nbw, 22, nb, () => { rollNick(); fr.t = -99; }, { kind: 'paper' });
+  if (gc) iconButton(c, r.x + r.w - nbw - 25, r.y + 8, 'crown', async () => { G.st8('gamecenter_oppnad'); const v = await gcVisa(); if (v === 'utloggad') say1(L(['Sign in to Game Center in Settings to see the leaderboards.', 'Logga in i Game Center under Inställningar för att se topplistorna.'])); }, { size: 22 });
   button(c, r.x, r.y + 34, r.w, 22, L(['Invite a friend', 'Bjud in en vän']), () => G.invite?.(), { kind: 'leaf', icon: 'share' });
   let y = r.y + 62;
   rect(c, r.x, y, r.w, 16, PAL.bk4); rect(c, r.x + 1, y + 1, r.w - 2, 14, PAL.pp0); text(c, fr.code.padEnd(6, '·'), r.x + r.w / 2, y + 4, { align: 'c', color: PAL.bk5 });

@@ -296,6 +296,7 @@ export const canWinter = () => season() === 2 && (S.res.honey >= winterNeed() ||
 export function winter() {
   const need = winterNeed(), ok = S.res.honey >= need;
   const r = { ok, need, year: S.year };
+  S.yh = 0;   // s7: årets honung börjar om (bästa året finns kvar i S.yhBest)
   if (ok) {
     S.res.honey -= need; S.wins++; S.year++;
     const z = ZONES.find((x) => x.year === S.year);
@@ -377,4 +378,4 @@ export function decorToggle(k) { if (!decorOpen(k)) return; S.decorOff = { ...(S
 
 // ---------- veckans honungstävling (rapporten 18 dec, s4): honung insamlad den här ISO-veckan ----------
 export function weekHoney() { const k = weekOf(today()); if (S.week?.k !== k) S.week = { k, h: 0 }; return S.week; }
-export function weekAdd(h) { if (h > 0) weekHoney().h += h; }
+export function weekAdd(h) { if (h > 0) { weekHoney().h += h; S.yh = (S.yh || 0) + h; S.yhBest = Math.max(S.yhBest || 0, S.yh); } }   // s7: årets honung (Game Center)

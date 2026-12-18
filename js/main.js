@@ -6,6 +6,7 @@ import { G, drawToast, drawTalk, say1, queenSays, talking } from './app.js';
 import { L } from './i18n.js';
 import { S, isNew, persist, markDay, step, catchUp, season, giftReady, maybeStarter, starterOn, winterNeed, caps, owns, level, streakNow, nick, hiveCode } from './state.js';
 import { QUEEN_LINES, LEVELS, ZONES, CELLS, BUILD_ORDER } from './data.js';
+import { gcStart, gcPoang } from './gamecenter.js';
 import * as ST from './state.js';
 import { drawHive, drawMeadow, drawModal, drawGuide, drawBanner, onEvent, goHive, goMeadow, valjZon, productName, miljoNu } from './screens.js';
 import { unlock, music, ambience, miljo, miljoBin } from './sound.js';
@@ -115,7 +116,10 @@ function boot() {
     setTimeout(eventIntro, 1200);
   }
   rapporteraNu();
-  setInterval(() => { if (!document.hidden) rapporteraNu(); }, 10 * 60e3);   // s4: veckans honung till vännerna var 10:e minut
+  // s7: Game Center – logga in tyst och skicka bästa årets honung och kupans storlek vid start och var 10:e minut
+  const gcNu = () => { gcPoang('honey', S.yhBest); gcPoang('hive', ST.cellCount()); };
+  gcStart().then(gcNu);
+  setInterval(() => { if (!document.hidden) { rapporteraNu(); gcNu(); } }, 10 * 60e3);   // s4: veckans honung till vännerna var 10:e minut
   // djuplänk combhollow://v/<kod> lägger till en kompis
   try {
     const App = window.Capacitor?.Plugins?.App;

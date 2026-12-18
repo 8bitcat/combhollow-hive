@@ -42,45 +42,29 @@ async function alla(p) { const out = []; let next = p; while (next) { const j = 
 const rel = (type, id) => ({ data: { type, id } });
 const steg = async (namn, fn) => { try { const r = await fn(); console.log(`✓ ${namn}${r ? ' – ' + r : ''}`); return true; } catch (e) { console.log(`✗ ${namn}\n  ${e.message}`); process.exitCode = 1; return false; } };
 
-// appens språk i App Store Connect
-const LOC = { sv: 'sv', en: 'en-US' };
-const SPRAK = ['sv', 'en'];
+// appens språk i App Store Connect (samma som LOKAL i asc-app.mjs)
+const LOC = { sv: 'sv', en: 'en-US', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
+const SPRAK = Object.keys(LOC);
 
-// ---------- prestationerna: [titel, beskrivning] (samma text före och efter) ----------
-export const PRESTATIONER = [
-  { id: 'combhollow.ach.first_night', ref: 'Första natten', poang: 10, text: { en: ['First Shift', 'Survive your first night at the desk.'], sv: ['Första skiftet', 'Klara din första natt vid disken.'] } },
-  { id: 'combhollow.ach.night_7', ref: 'Natt 7', poang: 20, text: { en: ['One Week of Nights', 'Survive night 7.'], sv: ['En vecka av nätter', 'Klara natt 7.'] } },
-  { id: 'combhollow.ach.night_20', ref: 'Natt 20', poang: 80, text: { en: ['End of Contract', 'Survive night 20, the last night of your contract.'], sv: ['Kontraktet är slut', 'Klara natt 20, den sista natten på kontraktet.'] } },
-  { id: 'combhollow.ach.all_endings', ref: 'Alla fem slut', poang: 100, text: { en: ['Every Ending', 'Find all five endings.'], sv: ['Alla slut', 'Hitta alla fem slut.'] } },
-  { id: 'combhollow.ach.secret_night', ref: 'Hemliga natten', poang: 40, text: { en: ['October 1961', 'Survive the Secret Night.'], sv: ['Oktober 1961', 'Klara Hemliga natten.'] } },
-  { id: 'combhollow.ach.lake_open', ref: 'Sjöflygeln natt 1', poang: 20, text: { en: ['Thin Ice', 'Survive your first night in the Lake Wing.'], sv: ['Tunn is', 'Klara din första natt i Sjöflygeln.'] } },
-  { id: 'combhollow.ach.lake_done', ref: 'Sjöflygeln klar', poang: 100, text: { en: ['The Ice Breaks', 'Survive all eight nights of the Lake Wing.'], sv: ['Isen brister', 'Klara alla åtta nätter i Sjöflygeln.'] } },
-  { id: 'combhollow.ach.register_10', ref: '10 i registret', poang: 30, text: { en: ['Collector of Faces', 'Unmask 10 different creatures for the Lake Register.'], sv: ['Ansiktssamlaren', 'Avslöja 10 olika varelser till Sjöregistret.'] } },
-  { id: 'combhollow.ach.register_all', ref: 'Hela registret', poang: 100, text: { en: ['The Full Register', 'Unmask all 25 creatures in the Lake Register.'], sv: ['Hela registret', 'Avslöja alla 25 varelser i Sjöregistret.'] } },
-  { id: 'combhollow.ach.lost_found', ref: 'Hela hittegodset', poang: 60, text: { en: ['Lost and Found', 'Find all 12 lost things at dawn.'], sv: ['Hittegodset', 'Hitta alla 12 borttappade saker i gryningen.'] } },
-  { id: 'combhollow.ach.streak_7', ref: 'En vecka i rad', poang: 30, text: { en: ['A Week in a Row', 'Meet the daily guest seven days in a row.'], sv: ['En vecka i rad', 'Möt dagens gäst sju dagar i rad.'] } },
-];
+// ---------- prestationerna (inga än – s7 i rapporten 18 dec gäller topplistorna) ----------
+export const PRESTATIONER = [];
 
-// ---------- topplistorna: [namn, ändelse (många), ändelse (en)] ----------
+// ---------- topplistorna (s7, 1.1): [namn, ändelse (många), ändelse (en)] – id:na är samma som LB i js/gamecenter.js ----------
 export const TOPPLISTOR = [
-  { id: 'combhollow.lb.perfect_nights', ref: 'Felfria nätter', text: { en: ['Perfect Nights', ' nights', ' night'], sv: ['Felfria nätter', ' nätter', ' natt'] } },
-  { id: 'combhollow.lb.lake_stars', ref: 'Stjärnor i Sjöflygeln', text: { en: ['Lake Wing Stars', ' stars', ' star'], sv: ['Stjärnor i Sjöflygeln', ' stjärnor', ' stjärna'] } },
-  { id: 'combhollow.lb.register', ref: 'Sjöregistret', text: { en: ['Lake Register', ' creatures', ' creature'], sv: ['Sjöregistret', ' varelser', ' varelse'] } },
+  { id: 'combhollow.lb.year_honey', ref: 'Årets honung (bästa året)', text: {
+    en: ['Best Year of Honey', ' honey', ' honey'], sv: ['Årets bästa honung', ' honung', ' honung'], de: ['Bestes Honigjahr', ' Honig', ' Honig'],
+    fr: ['Meilleure année de miel', ' miel', ' miel'], es: ['Mejor año de miel', ' miel', ' miel'], it: ['Miglior anno di miele', ' miele', ' miele'],
+    pt: ['Melhor ano de mel', ' mel', ' mel'], nl: ['Beste honingjaar', ' honing', ' honing'], nb: ['Beste honningår', ' honning', ' honning'],
+    da: ['Bedste honningår', ' honning', ' honning'], fi: ['Paras hunajavuosi', ' hunajaa', ' hunajaa'], pl: ['Najlepszy rok miodu', ' miodu', ' miodu'],
+    tr: ['En iyi bal yılı', ' bal', ' bal'], id: ['Tahun madu terbaik', ' madu', ' madu'], cs: ['Nejlepší rok medu', ' medu', ' medu'] } },
+  { id: 'combhollow.lb.hive_size', ref: 'Kupans storlek (celler)', text: {
+    en: ['Biggest Hive', ' cells', ' cell'], sv: ['Största kupan', ' celler', ' cell'], de: ['Größter Bienenstock', ' Zellen', ' Zelle'],
+    fr: ['Plus grande ruche', ' alvéoles', ' alvéole'], es: ['Colmena más grande', ' celdas', ' celda'], it: ['Alveare più grande', ' celle', ' cella'],
+    pt: ['Maior colmeia', ' células', ' célula'], nl: ['Grootste bijenkast', ' cellen', ' cel'], nb: ['Største kube', ' celler', ' celle'],
+    da: ['Største bistade', ' celler', ' celle'], fi: ['Suurin pesä', ' kennoa', ' kenno'], pl: ['Największy ul', ' komórek', ' komórka'],
+    tr: ['En büyük kovan', ' hücre', ' hücre'], id: ['Sarang terbesar', ' sel', ' sel'], cs: ['Největší úl', ' buněk', ' buňka'] } },
 ];
 
-// 1.2: titlar och texter på de övriga 13 språken ur tools/i18n/butik-<id>.json (gc: id utan prefix, lb.<id> för topplistorna)
-{
-  const LOKAL = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
-  for (const [id, loc] of Object.entries(LOKAL)) {
-    const f = new URL(`../../tools/i18n/butik-${id}.json`, import.meta.url);
-    if (!fs.existsSync(f)) continue;
-    const B = JSON.parse(fs.readFileSync(f, 'utf8')).gc;
-    let alla = true;
-    for (const p of PRESTATIONER) { const t = B[p.id.replace('combhollow.ach.', '')]; if (t) p.text[id] = t; else alla = false; }
-    for (const p of TOPPLISTOR) { const t = B[p.id.replace('combhollow.', '')]; if (t) p.text[id] = t; else alla = false; }
-    if (alla) { LOC[id] = loc; SPRAK.push(id); }
-  }
-}
 // kontroller: alla språk, inga emojier, högst 100 poäng var och 1000 totalt
 {
   let summa = 0;
