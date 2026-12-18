@@ -18,5 +18,6 @@ enum XtoolPluginer {
         CapacitorUpdaterPlugin.self,
         NativePurchasesPlugin.self,
         GameCenterPlugin.self,   // eget, i appens modul (mall/GameCenterPlugin.swift)
+        MiljoPlugin.self,        // eget (mall/MiljoPlugin.swift): mappen miljo/ med Sonniss-slingorna
     ]
 }
