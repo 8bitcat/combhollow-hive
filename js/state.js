@@ -192,6 +192,8 @@ export function sendAll() {
   let n = 0; for (const id of list) { if (!home()) break; n += assign(id, home()); }
   return n;
 }
+// platser för bin på ängar som blommar just nu (Skicka gör något bara om det finns plats)
+export const sendRoom = () => Object.keys(PATCHES).filter((id) => zoneOpen(PATCHES[id].zone) && blooming(id)).reduce((a, id) => a + Math.max(0, PATCHES[id].slots - (S.assign[id] | 0)), 0);
 export const winterNeed = () => {
   const pr = Math.min(0.3, 0.06 * typeCount('PR'));
   return Math.round(winterGoal(S.year) * (1 - pr) * Math.pow(0.9, ab('warm')));

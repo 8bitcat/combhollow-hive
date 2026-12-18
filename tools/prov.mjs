@@ -4,7 +4,7 @@
 import fs from 'fs'; import path from 'path'; import { spawnSync } from 'child_process'; import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROV = [['tools/i18n-ut.mjs'], ['tools/i18n-butik-koll.mjs'], ['tools/miljo-prov.mjs'],
-  ['tools/dbg/ljud-status0.mjs'], ['tools/dbg/offline.mjs'], ['tools/dbg/guide.mjs', 'en'], ['tools/dbg/guide.mjs', 'de'], ['tools/vinter-prov.mjs', 'sv'], ['tools/vinter-prov.mjs', 'de']];
+  ['tools/dbg/ljud-status0.mjs'], ['tools/dbg/offline.mjs'], ['tools/dbg/guide.mjs', 'en'], ['tools/dbg/guide.mjs', 'de'], ['tools/vinter-prov.mjs', 'sv'], ['tools/vinter-prov.mjs', 'de'], ['tools/kupa-prov.mjs', 'sv']];
 let fel = 0;
 for (const [f, ...a] of PROV) {
   if (!fs.existsSync(path.join(ROOT, f))) { console.log(`– ${f} finns inte, hoppas över`); continue; }

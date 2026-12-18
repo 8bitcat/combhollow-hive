@@ -6,7 +6,7 @@ import { hit, button, iconButton, modal, scroll, endScroll, scrollTo, dot, plate
 import { G, say1, queenSays } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { CELLS, BUILD_ORDER, ZONES, PATCHES, SEASONS, DAYS_PER, DAY_S, YEAR_DAYS, LEVELS, ABILITIES, PRODUCTS, ORDER, GIFTS, MORE, CENTER, BUILD_TIME } from './data.js';
-import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
+import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
 import { HEX, COMB_W, COMB_H, cellXY, combCanvas, cellIcon, slotSprite, selSprite, drawBee, treeCanvas, patchCanvas, drawFlowers, flowerSprite, snow, leaves } from './art.js';
 import { play, music, ambience, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
 import { buy, restore, priceText } from './shop.js';
@@ -82,19 +82,27 @@ function hud(c) {
   const C = caps(), s = season(), x = V.cx + 2, w = V.cw - 4, y = H.hudY;
   panel(c, x, y, w, H.hudH, 'wood');
   icon(c, seasonIcon(s), x + 5, y + 3);
-  text(c, `${L(SEASONS[s])} · ${L(['day {0}', 'dag {0}'], dayOfSeason())}`, x + 23, y + 5, { color: PAL.cream, outline: PAL.tr4 });
-  // räknare
+  text(c, fit(`${L(SEASONS[s])} · ${L(['day {0}', 'dag {0}'], dayOfSeason())}`, w - 72), x + 23, y + 5, { color: PAL.cream, outline: PAL.tr4 });
+  // räknare över hela bredden (rapporten 18 dec, u2): värde/tak när det får plats, annars värdet; en stapel visar hur fullt
   const cy = y + 20, cols = [['honey', S.res.honey, C.honey], ['pollen', S.res.pollen, C.pollen], ['wax', S.res.wax, C.wax], ['bee', S.bees, C.bees]];
-  const cw = Math.floor((w - 8) / 4);
+  // bredden följer texten: får alla «värde/tak» plats delas resten lika, annars lika breda med bara värdet
+  const both = cols.map(([, v, cap]) => `${fmt(v)}/${fmt(cap)}`), need = both.map((t) => textW(t) + 15), room = w - 8;
+  const sum = need.reduce((a, b) => a + b, 0), fits = sum <= room;
+  const ws = fits ? need.map((n) => n + Math.floor((room - sum) / 4)) : cols.map(() => Math.floor(room / 4));
+  let xx = x + 4;
   cols.forEach(([k, v, cap], i) => {
-    const xx = x + 4 + i * cw;
-    rect(c, xx, cy - 1, cw - 3, 11, PAL.tr3); icon8(c, k, xx + 1, cy);
+    const bw = ws[i] - 3;
+    rect(c, xx, cy - 1, bw, 12, PAL.tr3); icon8(c, k, xx + 1, cy);
     const full = v >= cap - 0.5;
-    text(c, fmt(v), xx + 11, cy + 1, { color: full ? PAL.r0 : PAL.cream });
+    const s = fits ? both[i] : fmt(v);
+    text(c, s, xx + 11, cy + 1, { color: full ? PAL.r0 : PAL.cream });
+    const f = Math.max(0, Math.min(1, v / Math.max(1, cap)));
+    rect(c, xx + 1, cy + 9, Math.round((bw - 2) * f), 1, full ? PAL.r0 : PAL.g2);
+    xx += ws[i];
   });
-  // gåva och inställningar
-  iconButton(c, x + w - 48, y + 3, 'gift', () => G.show('gift'), { size: 20, kind: giftReady() ? 'honey' : 'wood', dot: giftReady() });
-  iconButton(c, x + w - 25, y + 3, 'gear', () => G.show('settings'), { size: 20 });
+  // gåva och inställningar uppe i årstidsraden, så att alla fyra räknare syns (tryckytan är 22×22 = 44 punkter)
+  iconButton(c, x + w - 42, y + 2, 'gift', () => G.show('gift'), { size: 16, kind: giftReady() ? 'honey' : 'wood', dot: giftReady() });
+  iconButton(c, x + w - 20, y + 2, 'gear', () => G.show('settings'), { size: 16 });
 }
 function seasonBar(c) {
   // tunn kalender under HUD: tolv dagar, årstidernas färger, en markör
@@ -124,13 +132,17 @@ export function drawHive(c, dt) {
   for (const p of sl) {
     const r = cellRect(p.q, p.r), on = afford && Math.floor(G.t * 1.5 + p.q) % 3 !== 0;
     blit(c, slotSprite(on), r.x, r.y);
-    hit(r.x, r.y, r.w, r.h, () => { sel = p; G.show('build', { q: p.q, r: p.r }); if (G.guide === 1) G.guideNext(2); });
   }
-  // celler att trycka på
-  for (const k in S.cells) {
-    const [q, r] = k.split(',').map(Number), rr = cellRect(q, r);
-    hit(rr.x + 2, rr.y + 2, rr.w - 4, rr.h - 4, () => { sel = { q, r }; G.show('cell', { q, r }); });
-  }
+  // celler och byggplatser att trycka på: en tryckyta över kakan + 12 bildpunkter runt om, trycket går till närmaste
+  // cell eller byggplats (rapporten 18 dec, u3: cellerna var 16×14 och platserna 20×18, under Apples 44 punkter)
+  const mal = [...sl.map((p) => ({ q: p.q, r: p.r, ny: true })), ...Object.keys(S.cells).map((k) => { const [q, r] = k.split(',').map(Number); return { q, r }; })];
+  hit(H.combX - 12, H.combY - 12, COMB_W + 24, COMB_H + 24, (tp) => {
+    let best = null, bd = 1e9;
+    for (const m of mal) { const p = cellCenter(m.q, m.r), d = Math.hypot(tp.x - p.x, tp.y - p.y); if (d < bd) { bd = d; best = m; } }
+    if (!best || bd > 22) return;
+    play('klick'); sel = { q: best.q, r: best.r };
+    if (best.ny) { G.show('build', { q: best.q, r: best.r }); if (G.guide === 1) G.guideNext(2); } else G.show('cell', { q: best.q, r: best.r });
+  }, { quiet: true });
   if (sel && G.modal) { const r = cellRect(sel.q, sel.r); if (Math.floor(G.t * 3) % 2) blit(c, selSprite(), r.x - 1, r.y - 1); }
   // bin som kryper på kakan (de som är hemma, högst 10)
   const show = Math.min(10, home());
@@ -144,9 +156,34 @@ export function drawHive(c, dt) {
   // bin ut genom flustret
   if (out() > 0 && Math.random() < dt * Math.min(3, out() / 4)) spawnBee(H.ent.x, H.ent.y, V.W + 10, H.ent.y - 30 - Math.random() * 40, 1.3);
   drawFx(c, dt);
+  nextStep(c);
   meter(c);
   meadowBar(c);
   tabs(c);
+}
+// ---------- nästa steg: en vaxplatta i den tomma barken under kakan (rapporten 18 dec, u3) ----------
+function sendNow() { const hm = home(), n = sendAll(); if (n) { play('bi_ut'); say1(L(['{0} bees flew out.', '{0} bin flög ut.'], n), 'good'); G.st8('skicka_alla'); } else say1(hm ? L(['No meadow is blooming with room right now.', 'Ingen äng blommar med plats just nu.']) : L(['All bees are already out.', 'Alla bin är redan ute.'])); }
+export function nextHint() {
+  if (G.guide) return null;
+  if (canWinter() && goalFrac() >= 1) return { icon: 'snow', s: L(['Winter is waiting – tap Winter', 'Vintern väntar – tryck på Vinter']), fn: () => G.show('winter', {}) };
+  if (caps().honey < winterNeed() && slots().length) return { icon: 'honey', s: L(['The stores can\'t hold the goal – build a honey store', 'Förrådet rymmer inte målet – bygg ett honungsförråd']), fn: () => G.show('build', { k: 'HO' }) };
+  const hm = home();
+  if (hm >= 5 && sendRoom() > 0) return { icon: 'meadow', s: L(['{0} bees are home – send them out', '{0} bin är hemma – skicka ut dem'], hm), fn: sendNow };
+  if (S.res.wax >= nextCost() && slots().length) return { icon: 'build', s: L(['You have wax for a new cell – build', 'Du har vax till en ny cell – bygg']), fn: () => G.show('build', {}) };
+  return null;
+}
+function nextStep(c) {
+  const h = nextHint(); if (!h) return;
+  const top = H.combY + COMB_H + 16, bot = H.meterY - 4;
+  if (bot - top < 20) return;
+  const lines = wrap(h.s, V.cw - 44), lh = Math.max(20, lines.length * LINE + 6), w = Math.min(V.cw - 8, Math.max(...lines.map((l) => textW(l))) + 32);
+  if (bot - top < lh + 2) return;
+  const x = Math.round(V.W / 2 - w / 2), y = Math.round(bot - lh - Math.max(0, (bot - top - lh) / 2 - 2)), bob = Math.round(Math.sin(G.t * 2.5));
+  const d = hit(x, y - 4, w, lh + 8, h.fn);
+  panel(c, x, y + bob + (d ? 1 : 0), w, lh, 'wax');
+  icon(c, h.icon, x + 4, y + bob + Math.round(lh / 2) - 9 + (d ? 1 : 0));
+  const ty = y + bob + Math.round((lh - lines.length * LINE) / 2) + 1 + (d ? 1 : 0);
+  lines.forEach((l, i) => text(c, l, x + 23, ty + i * LINE, { color: PAL.bk5 }));
 }
 function meter(c) {
   const x = V.cx + 4, w = V.cw - 8, y = H.meterY, need = winterNeed(), f = goalFrac(), cap = caps().honey;
@@ -320,15 +357,24 @@ const M = {};
 export function drawModal(c) { (M[G.modal] || (() => G.close()))(c, G.mdata || {}); }
 
 // --- bygga: välj celltyp (q, r = vald plats, annars närmast drottningen) ---
+// vad en ny cell ger, med spelarens egna siffror (rapporten 18 dec, u4): [ikon, nu, efter]
+function buildGain(k) {
+  const C = CELLS[k], cap = C.cap, now = caps();
+  if (!cap) return null;
+  const r = Object.keys(cap)[0], key = r === 'bees' ? 'bee' : r;
+  return [key, Math.floor(now[r]), Math.floor(now[r] + cap[r])];
+}
 M.build = (c, d) => {
-  const list = BUILD_ORDER, rowH = 30;
-  const r = modal(c, 230, 40 + list.length * rowH + 12, L(['Build a cell', 'Bygg en cell']), () => { sel = null; G.close(); }, 'wax');
+  const list = BUILD_ORDER, dw = Math.min(230, V.cw - 8) - 16 - 34;
+  const lines = Object.fromEntries(list.map((k) => [k, typeOpen(k) ? wrap(L(CELLS[k].what), dw).slice(0, 3) : ['']]));
+  const rowHs = list.map((k) => Math.max(30, 18 + lines[k].length * LINE));
+  const r = modal(c, 230, 40 + rowHs.reduce((a, b) => a + b, 0) + 12, L(['Build a cell', 'Bygg en cell']), () => { sel = null; G.close(); }, 'wax');
   const cost = nextCost(), can = S.res.wax >= cost, sl = slots();
   icon8(c, 'wax', r.x, r.y + 1); text(c, L(['Cost: {0} wax · you have {1}', 'Kostar {0} vax · du har {1}'], cost, Math.floor(S.res.wax)), r.x + 11, r.y + 1, { color: can ? PAL.bk4 : PAL.r2 });
   if (!sl.length) para(c, L(['No room left this year. The hive can grow wider after the winter.', 'Ingen plats kvar i år. Kupan kan växa ut efter vintern.']), r.x, r.y + 12, r.w, { color: PAL.r2 });
   let y = r.y + 14;
   for (const k of list) {
-    const C = CELLS[k], open = typeOpen(k);
+    const C = CELLS[k], open = typeOpen(k), rowH = rowHs[list.indexOf(k)];
     const dd = hit(r.x, y, r.w, rowH - 3, () => {
       if (!open) { if (C.zone != null) { G.close(); openShop('heath'); } else say1(L(['Opens in year {0}.', 'Öppnas år {0}.'], C.from)); return; }
       if (!sl.length) return;
@@ -337,12 +383,23 @@ M.build = (c, d) => {
       if (build(p.q, p.r, k)) { play('bygg'); sel = null; G.close(); G.st8('bygg_' + k); if (cellCount() === 4) G.st8('forsta_cell'); if (G.guide === 2 && k === 'VA') G.guideNext(3); }
     });
     plate(c, r.x, y, r.w, rowH - 3, open ? { e: PAL.ppEdge, f: PAL.pp1, l: PAL.pp0, m: PAL.pp3 } : { e: PAL.bk5, f: PAL.bk3, l: PAL.bk2, m: PAL.bk4 }, dd);
-    blit(c, cellIcon(k, 1, owns('tree')), r.x + 3, y + 3 + (dd ? 2 : 0));
-    text(c, L(C.name), r.x + 28, y + 3 + (dd ? 2 : 0), { color: open ? PAL.bk5 : PAL.pp3 });
-    const wh = wrap(L(C.what), r.w - 34)[0];
-    text(c, open ? wh + (wrap(L(C.what), r.w - 34).length > 1 ? '…' : '') : (C.zone != null ? L(['Heather Heath', 'Ljungheden']) : L(['Year {0}', 'År {0}'], C.from)), r.x + 28, y + 14 + (dd ? 2 : 0), { color: open ? PAL.tr3 : PAL.pp4 });
+    const o = dd ? 2 : 0;
+    blit(c, cellIcon(k, 1, owns('tree')), r.x + 3, y + Math.round((rowH - 3 - 22) / 2) + o);
+    // namn och antal, och till höger vad bygget ger med spelarens siffror
+    const g = open ? buildGain(k) : null, gs = g ? `${fmt(g[1])}→${fmt(g[2])}` : '';
+    const gw = g ? textW(gs) + 11 : open ? 0 : 20;
+    const nm = L(C.name), cnt = open ? L(['{0} built', '{0} st'], typeCount(k, false)) : '';
+    text(c, fit(nm, r.w - 34 - gw), r.x + 28, y + 3 + o, { color: open ? PAL.bk5 : PAL.pp3 });
+    if (cnt && textW(nm) + textW(cnt) + 8 <= r.w - 34 - gw) text(c, cnt, r.x + 30 + textW(nm) + 4, y + 3 + o, { color: PAL.tr3 });
+    if (g) { icon8(c, g[0], r.x + r.w - gw - 3, y + 3 + o); text(c, gs, r.x + r.w - 4, y + 3 + o, { align: 'r', color: PAL.gr5 }); }
+    // hela beskrivningen på två rader (förr kapad med … efter första raden)
+    if (open) {
+      const ln = wrap(L(C.what), r.w - 34);
+      if (ln.length > 3) ln[2] = fit(ln.slice(2).join(' '), r.w - 34);
+      ln.slice(0, 3).forEach((l, i) => text(c, l, r.x + 28, y + 14 + i * LINE + o, { color: k === 'VA' && i === 0 ? PAL.r2 : PAL.tr3 }));
+    } else text(c, C.zone != null ? L(['Heather Heath', 'Ljungheden']) : L(['Year {0}', 'År {0}'], C.from), r.x + 28, y + 14 + o, { color: PAL.pp4 });
     if (!open) icon(c, 'lock', r.x + r.w - 20, y + 5);
-    else text(c, `${typeCount(k, false)}`, r.x + r.w - 6, y + 8, { align: 'r', color: PAL.tr3 });
+    if (d.k === k && open && Math.floor(G.t * 3) % 2) { rect(c, r.x - 2, y - 2, r.w + 4, 1, PAL.g1); rect(c, r.x - 2, y + rowH - 2, r.w + 4, 1, PAL.g1); rect(c, r.x - 2, y - 2, 1, rowH, PAL.g1); rect(c, r.x + r.w + 1, y - 2, 1, rowH, PAL.g1); }
     if (G.guide === 2 && k === 'VA') guideArrow(c, r.x + r.w / 2, y, L(['The wax workshop makes wax to build with.', 'Vaxverkstaden gör vax att bygga med.']) + ' ' + L(['Tap {0}.', 'Tryck på {0}.'], L(C.name)), { x: r.x, y, w: r.w, h: rowH - 3 });
     y += rowH;
   }
