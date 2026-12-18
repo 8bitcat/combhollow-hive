@@ -86,10 +86,19 @@ export function grantProduct(k) {
   } else {
     kop.n[k] = (kop.n[k] || 0) + 1; persistKop();
     if (k === 'nectar') S.res.honey = Math.max(S.res.honey, caps().honey);
+    if (k === 'bloom') S.bloomUntil = Math.max(Date.now(), S.bloomUntil || 0) + 2 * 3600e3;   // p5: köper man igen förlängs det
   }
+  if (p.skin) S.skin = p.skin;   // p6: det nya vaxet väljs direkt
   persist();
   return true;
 }
+// p5: Blomsterregn – simTid är den simulerade tiden när tiden borta räknas in, så att regnet bara gäller så länge det varade
+let simTid = null;
+const nuTid = () => simTid ?? Date.now();
+export const bloomLeft = () => Math.max(0, ((S.bloomUntil || 0) - Date.now()) / 1000);
+// p6: vaxets färg – bara en färg man äger; Hela trädet ger guld som standard
+export function skinOwned(s) { return s === '' || (s === 'gold' ? owns('tree') : Object.keys(PRODUCTS).some((k) => PRODUCTS[k].skin === s && owns(k))); }
+export const combSkin = () => (S.skin != null && skinOwned(S.skin) ? S.skin : owns('tree') ? 'gold' : '');
 export function revokeProduct(k) { if (kop.own[k]) { delete kop.own[k]; persistKop(); } }
 // startsvärmen: en gång efter första klarade vintern, från tredje sessionen, i 72 timmar
 export const starterOn = () => !owns('starter') && S.starterUntil > Date.now();
@@ -182,7 +191,7 @@ export function dailyFlower(date = today()) {
 }
 export const tripTime = (id) => PATCHES[id].t / (1 + 0.12 * ab('wings')) / (1 + 0.08 * typeCount('KG'));
 export function load(id) {
-  const p = PATCHES[id], dbl = (id === dailyFlower() ? 2 : 1) * (eventNow()?.patch === id ? 2 : 1);
+  const p = PATCHES[id], dbl = (id === dailyFlower() ? 2 : 1) * (eventNow()?.patch === id ? 2 : 1) * (nuTid() < (S.bloomUntil || 0) ? 2 : 1);
   return { n: p.n * (1 + 0.15 * ab('baskets')) * (owns('tree') ? 2 : 1) * dbl * (1 + 0.03 * albumCount()), p: p.p * (1 + 0.3 * ab('pollen')) };
 }
 export const out = () => Object.values(S.assign).reduce((a, b) => a + (b | 0), 0);
@@ -277,7 +286,9 @@ export function catchUp(now = Date.now()) {
   const before = { honey: S.res.honey, pollen: S.res.pollen, wax: S.res.wax, bees: S.bees }, s0 = season();
   let full = false;
   const mul = owns('bigstore') ? 2 : 1;
-  for (let t = 0; t < away; t += 2) step(Math.min(2, away - t), (e) => { if (e.t === 'full') full = true; }, mul);
+  const t0 = now - away * 1000;
+  for (let t = 0; t < away; t += 2) { simTid = t0 + t * 1000; step(Math.min(2, away - t), (e) => { if (e.t === 'full') full = true; }, mul); }
+  simTid = null;
   S.last = now; persist();
   return { away, honey: Math.round(S.res.honey - before.honey), pollen: Math.round(S.res.pollen - before.pollen), wax: Math.round(S.res.wax - before.wax), bees: S.bees - before.bees, full: full || S.res.honey >= caps().honey - 1, season: season() !== s0 };
 }

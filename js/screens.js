@@ -5,8 +5,8 @@ import { text, para, wrap, textW, LINE, fit } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, scrollTo, dot, plate, guard } from './ui.js';
 import { G, say1, queenSays, talking } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
-import { CELLS, BUILD_ORDER, ZONES, PATCHES, SEASONS, DAYS_PER, DAY_S, YEAR_DAYS, LEVELS, ABILITIES, PRODUCTS, ORDER, GIFTS, MORE, CENTER, BUILD_TIME } from './data.js';
-import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, quests, questReady, questClaim, chestClaim, QUESTS, WILD, albumCount, befriend, weekHoney, eventNow, DECOR, decorOpen, decorOn, decorToggle, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
+import { CELLS, BUILD_ORDER, ZONES, PATCHES, SEASONS, DAYS_PER, DAY_S, YEAR_DAYS, LEVELS, ABILITIES, PRODUCTS, ORDER, SKINS, GIFTS, MORE, CENTER, BUILD_TIME } from './data.js';
+import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, quests, questReady, questClaim, chestClaim, QUESTS, WILD, albumCount, befriend, weekHoney, eventNow, bloomLeft, combSkin, skinOwned, DECOR, decorOpen, decorOn, decorToggle, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
 import { HEX, COMB_W, COMB_H, cellXY, combCanvas, cellIcon, slotSprite, selSprite, drawBee, treeCanvas, patchCanvas, drawFlowers, flowerSprite, flowerSpots, snow, leaves, decorSprite } from './art.js';
 import { play, music, ambience, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
 import { buy, restore, priceText } from './shop.js';
@@ -82,8 +82,8 @@ const bees = [];   // bin som kryper på kakan (de som är hemma)
 function combImage() {
   const C = caps(), fill = Math.min(1, S.res.honey / Math.max(1, C.honey)), fr = Math.floor(G.t * 2) % 2;
   const list = Object.entries(S.cells).map(([k, v]) => { const [q, r] = k.split(',').map(Number); return { q, r, k: v.k, lvl: v.lvl, b: Math.min(BUILD_TIME, Math.round(v.b * 4) / 4), fill: Math.round(fill * 6) / 6, brood: S.broodT, frame: fr }; });
-  const sig = list.map((v) => `${v.q}${v.r}${v.k}${v.lvl}${v.b}`).join('') + `|${list[0]?.fill}|${S.broodT > 0.75 ? 1 : 0}|${fr}|${owns('tree')}`;
-  if (sig !== combSig) { combSig = sig; combImg = combCanvas(sig, list, owns('tree')); }
+  const sig = list.map((v) => `${v.q}${v.r}${v.k}${v.lvl}${v.b}`).join('') + `|${list[0]?.fill}|${S.broodT > 0.75 ? 1 : 0}|${fr}|${combSkin()}`;
+  if (sig !== combSig) { combSig = sig; combImg = combCanvas(sig, list, combSkin()); }
   return combImg;
 }
 function hud(c) {
@@ -255,7 +255,11 @@ function meadowBar(c) {
   icon(c, 'meadow', x + 4, y + 2);
   text(c, fit(L(['Meadow: {0} out · {1} home', 'Ängen: {0} ute · {1} hemma'], o, hm), w - 84), x + 22, y + 3, { color: PAL.cream, outline: '#26421e' });
   const next = Object.keys(S.assign).map((id) => tripTime(id) - (S.trips[id] || 0)).sort((a, b) => a - b)[0];
-  text(c, fit(next != null ? L(['Next home in {0}', 'Nästa hem om {0}'], mmss(next)) : L(['Today: {0} ×2', 'I dag: {0} ×2'], L(PATCHES[df].name)), w - 84), x + 22, y + 12, { color: PAL.g1 });
+  // p5: Blomsterregn visar tiden kvar (och växlar med nästa hemkomst var 3:e sekund), med rosa blad som faller över raden
+  const bl = bloomLeft(), visaBl = bl > 0 && (next == null || Math.floor(G.t / 3) % 2 === 0);
+  const blTid = bl >= 3600 ? L(['{0} h {1} min', '{0} h {1} min'], Math.floor(bl / 3600), Math.floor((bl % 3600) / 60)) : mmss(bl);
+  text(c, fit(visaBl ? L(['Flower rain ×2 · {0}', 'Blomsterregn ×2 · {0}'], blTid) : next != null ? L(['Next home in {0}', 'Nästa hem om {0}'], mmss(next)) : L(['Today: {0} ×2', 'I dag: {0} ×2'], L(PATCHES[df].name)), w - 84), x + 22, y + 12, { color: visaBl ? PAL.r0 : PAL.g1 });
+  if (bl > 0) for (let i = 0; i < 7; i++) { const px = x + 6 + ((i * 37 + G.t * 9) % (w - 66)), py = y + ((i * 13 + G.t * 7) % 20); rect(c, Math.round(px), Math.round(py), 2, 1, i % 2 ? PAL.r0 : '#ffd8e4'); }
   button(c, x + w - 54, y, 54, 22, L(['Send', 'Skicka']), () => { const n = sendAll(); if (n) { play('bi_ut'); say1(L(['{0} bees flew out.', '{0} bin flög ut.'], n), 'good'); G.st8('skicka_alla'); } else say1(hm ? L(['No meadow is blooming with room right now.', 'Ingen äng blommar med plats just nu.']) : L(['All bees are already out.', 'Alla bin är redan ute.'])); }, { kind: hm ? 'honey' : 'dark', dot: hm > 0 && S.days.length > 0 });
 }
 // svärmbin som väntar: frågar servern högst var 5:e minut, och bara om spelaren har vänner (rapporten 18 dec, u6)
@@ -569,7 +573,7 @@ M.build = (c, d) => {
     });
     plate(c, r.x, y, r.w, rowH - 3, open ? { e: PAL.ppEdge, f: PAL.pp1, l: PAL.pp0, m: PAL.pp3 } : { e: PAL.bk5, f: PAL.bk3, l: PAL.bk2, m: PAL.bk4 }, dd);
     const o = dd ? 2 : 0;
-    blit(c, cellIcon(k, 1, owns('tree')), r.x + 3, y + Math.round((rowH - 3 - 22) / 2) + o);
+    blit(c, cellIcon(k, 1, combSkin()), r.x + 3, y + Math.round((rowH - 3 - 22) / 2) + o);
     // namn och antal, och till höger vad bygget ger med spelarens siffror
     const g = open ? buildGain(k) : null, gs = g ? `${fmt(g[1])}→${fmt(g[2])}` : '';
     const gw = g ? textW(gs) + 11 : open ? 0 : 20;
@@ -594,7 +598,7 @@ M.cell = (c, d) => {
   const cell = cellAt(d.q, d.r); if (!cell) { G.close(); return; }
   const C = CELLS[cell.k];
   const r = modal(c, 220, cell.k === 'DR' ? 200 : 160, L(C.name), () => { sel = null; G.close(); }, 'paper');
-  blit(c, cellIcon(cell.k, cell.lvl, owns('tree')), r.x, r.y);
+  blit(c, cellIcon(cell.k, cell.lvl, combSkin()), r.x, r.y);
   let y = r.y;
   text(c, cell.b < BUILD_TIME ? L(['Being built …', 'Byggs …']) : L(['Level {0}/3', 'Nivå {0}/3'], cell.lvl), r.x + 26, y + 2, { color: PAL.tr3 });
   y += para(c, L(C.what), r.x + 26, y + 13, r.w - 26, { color: PAL.bk4 }) * LINE + 16;
@@ -922,7 +926,7 @@ M.settings = (c) => {
 };
 // --- s5: kupans utseende – dekor som låses upp med åren och kan slås av och på ---
 M.decor = (c) => {
-  const r = modal(c, 232, 300, L(['Hive decor', 'Kupans utseende']), () => { G.modal = 'settings'; }, 'paper');
+  const r = modal(c, 232, 384, L(['Hive decor', 'Kupans utseende']), () => { G.modal = 'settings'; }, 'paper');
   let y = r.y;
   para(c, L(['New decor for the hive unlocks every year. Tap to turn it on or off.', 'Ny dekor till kupan låses upp varje år. Tryck för att slå på eller av.']), r.x, y, r.w, { color: PAL.tr3 }); y += 26;
   for (const [k, d] of Object.entries(DECOR)) {
@@ -935,6 +939,19 @@ M.decor = (c) => {
     if (open) button(c, r.x + r.w - 48, y + 16, 44, 22, on ? L(['On', 'På']) : L(['Off', 'Av']), () => { decorToggle(k); play('klick'); }, { kind: on ? 'leaf' : 'wood' });
     y += 58;
   }
+  // p6: vaxets färg – vanligt, guld (Hela trädet) och de tre köpen; ett tryck väljer, eller köper det man inte har
+  text(c, L(['Wax colour', 'Vaxets färg']), r.x, y + 2, { color: PAL.bk5 }); y += 14;
+  const val = SKINS.filter((sk) => sk !== 'gold' || owns('tree')), sw = Math.floor((r.w - (val.length - 1) * 4) / val.length), nu = combSkin();
+  const skinNamn = (sk) => (sk === '' ? L(['Plain', 'Vanligt']) : sk === 'gold' ? L(['Gold', 'Guld']) : L(PRODUCTS[Object.keys(PRODUCTS).find((pk) => PRODUCTS[pk].skin === sk)].name));
+  val.forEach((sk, i) => {
+    const sx = r.x + i * (sw + 4), k = Object.keys(PRODUCTS).find((pk) => PRODUCTS[pk].skin === sk), har = skinOwned(sk);
+    panel(c, sx, y, sw, 44, sk === nu ? 'honey' : 'wood');
+    blit(c, cellIcon('HO', 1, sk), sx + Math.round(sw / 2) - 11, y + 4);
+    if (!har) text(c, fit(priceText(k), sw - 4), sx + sw / 2, y + 30, { align: 'c', color: PAL.g1 });
+    else if (sk === nu) rect(c, sx + sw / 2 - 6, y + 34, 12, 2, PAL.gr3);
+    hit(sx, y, sw, 44, () => { play('klick'); if (har) { S.skin = sk; persist(); G.st8('vax_' + (sk || 'vanligt')); } else kopNu(k, () => tack(k)); });
+  });
+  text(c, fit(L(['Chosen: {0}', 'Vald: {0}'], skinNamn(nu)), r.w), r.x + r.w / 2, y + 49, { align: 'c', color: PAL.tr3 });
 };
 // --- «Fler spel» (appar.8bitcat.io via flerspel8.js; reserv utan nät) ---
 const moreReserv = () => MORE.filter((g) => !g.bara || g.bara === LANG).map((g) => ({ id: g.id, namn: g[LANG] || g.en || g.sv, ikon: `img/more/${g.id}.jpg`, url: `https://apps.apple.com/app/id${g.id}?pt=129555837&ct=combhollow-flerspel&mt=8` }));

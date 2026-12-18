@@ -27,6 +27,22 @@
   "tree": [
    "Koko puu",
    "Kaikki niityt, kaksoismesi, 20 mehiläistä"
+  ],
+  "bloom": [
+   "Kukkasade",
+   "Tuplasti mettä 2 tuntia, myös poissa"
+  ],
+  "rosewax": [
+   "Ruusuvaha",
+   "Vaaleanpunainen kenno pesääsi"
+  ],
+  "heatherwax": [
+   "Tumma kanerva",
+   "Syvän violetti kenno pesääsi"
+  ],
+  "moonwax": [
+   "Kuuvaha",
+   "Hohtava hopeakenno pesääsi"
   ]
  },
  "gc": {},

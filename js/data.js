@@ -101,8 +101,14 @@ export const PRODUCTS = {
   bigstore: { once: true, usd: '$4.99', icon: 'jar', popular: true, name: ['Great honey store', 'Stort honungsförråd'], what: ['Doubles the size of all your stores and what the bees collect while you are away. For good.', 'Fördubblar alla förråd och det bina samlar medan du är borta. För alltid.'] },
   heath: { once: true, usd: '$9.99', icon: 'key', name: ['Key to the Heather Heath', 'Ljunghedens nyckel'], what: ['Opens the Heather Heath and its heather honey vault right away.', 'Öppnar Ljungheden och dess ljunghonungsvalv direkt.'] },
   tree: { once: true, usd: '$19.99', icon: 'crown', best: true, name: ['The whole tree', 'Hela trädet'], what: ['Every meadow, double nectar for good, a hive of golden wax and 20 extra bees.', 'Alla ängar, dubbel nektar för alltid, en kupa i gyllene vax och 20 extra bin.'] },
+  // rapporten 18 dec: p5 Blomsterregn (förbrukningsköp) och p6 vaxets färger (engångsköp, väljs i Kupans utseende)
+  bloom: { usd: '$0.99', icon: 'flower', name: ['Flower rain', 'Blomsterregn'], what: ['Double nectar from every meadow for 2 hours, even while you are away.', 'Dubbel nektar från alla ängar i 2 timmar, även medan du är borta.'] },
+  rosewax: { once: true, skin: 'rose', usd: '$0.99', icon: 'wax', name: ['Rose wax', 'Rosenvax'], what: ['A soft pink comb. Choose it under Hive decor.', 'En mjukt rosa vaxkaka. Välj den i Kupans utseende.'] },
+  heatherwax: { once: true, skin: 'heather', usd: '$0.99', icon: 'wax', name: ['Dark heather wax', 'Mörk ljung'], what: ['A deep purple comb. Choose it under Hive decor.', 'En djupt lila vaxkaka. Välj den i Kupans utseende.'] },
+  moonwax: { once: true, skin: 'moon', usd: '$1.99', icon: 'wax', name: ['Moon wax', 'Månvax'], what: ['A pale silver comb that shimmers. Choose it under Hive decor.', 'En blek silverkaka som skimrar. Välj den i Kupans utseende.'] },
 };
-export const ORDER = ['tree', 'bigstore', 'heath', 'starter', 'nectar'];
+export const ORDER = ['tree', 'bigstore', 'heath', 'starter', 'bloom', 'nectar'];
+export const SKINS = ['', 'gold', 'rose', 'heather', 'moon'];   // '' = vanligt vax, gold = Hela trädet
 
 // ---------- dagens gåva: sju kort, ett per dag man spelar ----------
 export const GIFTS = [

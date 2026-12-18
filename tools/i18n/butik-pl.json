@@ -27,6 +27,22 @@
   "tree": [
    "Całe drzewo",
    "Wszystkie łąki, podwójny nektar, 20 pszczół"
+  ],
+  "bloom": [
+   "Deszcz kwiatów",
+   "Podwójny nektar przez 2 godz., też poza"
+  ],
+  "rosewax": [
+   "Wosk różany",
+   "Delikatnie różowy plaster do ula"
+  ],
+  "heatherwax": [
+   "Ciemny wrzos",
+   "Głęboko fioletowy plaster do ula"
+  ],
+  "moonwax": [
+   "Wosk księżycowy",
+   "Lśniący srebrny plaster do ula"
   ]
  },
  "gc": {},

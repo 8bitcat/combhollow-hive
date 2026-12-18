@@ -27,6 +27,22 @@
   "tree": [
    "El árbol entero",
    "Todos los prados, néctar x2, 20 abejas"
+  ],
+  "bloom": [
+   "Lluvia de flores",
+   "Doble néctar 2 horas, aunque no estés"
+  ],
+  "rosewax": [
+   "Cera rosa",
+   "Un panal rosa suave para tu colmena"
+  ],
+  "heatherwax": [
+   "Cera de brezo",
+   "Un panal morado intenso para tu colmena"
+  ],
+  "moonwax": [
+   "Cera lunar",
+   "Un panal plateado que brilla"
   ]
  },
  "gc": {},

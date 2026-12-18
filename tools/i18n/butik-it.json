@@ -27,6 +27,22 @@
   "tree": [
    "L'intero albero",
    "Tutti i prati, nettare doppio, 20 api"
+  ],
+  "bloom": [
+   "Pioggia di fiori",
+   "Nettare doppio per 2 ore, anche via"
+  ],
+  "rosewax": [
+   "Cera rosa",
+   "Un favo rosa tenue per il tuo alveare"
+  ],
+  "heatherwax": [
+   "Cera di erica",
+   "Un favo viola intenso per il tuo alveare"
+  ],
+  "moonwax": [
+   "Cera lunare",
+   "Un favo argento che luccica"
   ]
  },
  "gc": {},

@@ -27,6 +27,22 @@
   "tree": [
    "Koca ağaç",
    "Tüm çayırlar, çift nektar, 20 arı"
+  ],
+  "bloom": [
+   "Çiçek yağmuru",
+   "2 saat iki kat nektar, sen yokken de"
+  ],
+  "rosewax": [
+   "Gül balmumu",
+   "Kovanın için yumuşak pembe bir petek"
+  ],
+  "heatherwax": [
+   "Koyu funda",
+   "Kovanın için koyu mor bir petek"
+  ],
+  "moonwax": [
+   "Ay balmumu",
+   "Parıldayan gümüş bir petek"
   ]
  },
  "gc": {},

@@ -27,6 +27,22 @@
   "tree": [
    "Tout l'arbre",
    "Prairies, nectar double, 20 abeilles"
+  ],
+  "bloom": [
+   "Pluie de fleurs",
+   "Double nectar 2 h, même en ton absence"
+  ],
+  "rosewax": [
+   "Cire rose",
+   "Un rayon rose tendre pour ta ruche"
+  ],
+  "heatherwax": [
+   "Cire de bruyère",
+   "Un rayon violet profond pour ta ruche"
+  ],
+  "moonwax": [
+   "Cire de lune",
+   "Un rayon argenté chatoyant"
   ]
  },
  "gc": {},

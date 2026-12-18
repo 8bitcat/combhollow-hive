@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6847474246';   // Combhollow Hive
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/storebilder.mjs iap)
-const REVIEW = 'Open the shop with the Shop tab (third of the four tabs at the bottom of the hive screen). A drop of nectar (consumable): fills the honey stores right away; it is also offered in autumn when the honey is close to the winter goal. Starter swarm: +5 worker bees for good, a free wax workshop and 300 honey; offered once after the first won winter for 72 hours. Great honey store: doubles every store and what the bees collect while the app is closed. Key to the Heather Heath: opens the fourth meadow zone (Meadow tab, zone tab Heath) and the heather honey vault cell in the Build list right away instead of in year 4. The whole tree: all meadow zones, double nectar on every flight, a golden comb and 20 extra bees. All but the nectar are one-time purchases. No ads, no loot boxes. Restore purchases is in the shop and in the settings.';
+const REVIEW = 'Open the shop with the Shop tab (third of the four tabs at the bottom of the hive screen). A drop of nectar (consumable): fills the honey stores right away; it is also offered in autumn when the honey is close to the winter goal. Starter swarm: +5 worker bees for good, a free wax workshop and 300 honey; offered once after the first won winter for 72 hours. Great honey store: doubles every store and what the bees collect while the app is closed. Key to the Heather Heath: opens the fourth meadow zone (Meadow tab, zone tab Heath) and the heather honey vault cell in the Build list right away instead of in year 4. The whole tree: all meadow zones, double nectar on every flight, a golden comb and 20 extra bees. Flower rain (consumable, 1.1): double nectar from every meadow for 2 hours, also while the app is closed; the meadow bar on the hive screen shows the time left. Rose wax, Dark heather wax and Moon wax (one-time, 1.1): colours for the honeycomb, bought and chosen in Settings (gear, top right) > Hive decor > Wax colour. All but the nectar and the flower rain are one-time purchases. No ads, no loot boxes. Restore purchases is in the shop and in the settings.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -61,6 +61,15 @@ const PRODUKTER = [
     'en-US': ['Key to the Heather Heath', 'Opens the heath and its honey vault now'], sv: ['Ljunghedens nyckel', 'Öppnar Ljungheden och dess valv direkt'] } },
   { sku: PFX + 'tree', typ: 'NON_CONSUMABLE', usd: 19.99, loc: {
     'en-US': ['The whole tree', 'All meadows, double nectar, 20 bees'], sv: ['Hela trädet', 'Alla ängar, dubbel nektar, 20 bin'] } },
+  // 1.1 (rapporten 18 dec): p5 Blomsterregn och p6 vaxets färger
+  { sku: PFX + 'bloom', typ: 'CONSUMABLE', usd: 0.99, loc: {
+    'en-US': ['Flower rain', 'Double nectar for 2 hours, even away'], sv: ['Blomsterregn', 'Dubbel nektar i 2 timmar, även borta'] } },
+  { sku: PFX + 'rosewax', typ: 'NON_CONSUMABLE', usd: 0.99, loc: {
+    'en-US': ['Rose wax', 'A soft pink honeycomb for your hive'], sv: ['Rosenvax', 'En mjukt rosa vaxkaka till kupan'] } },
+  { sku: PFX + 'heatherwax', typ: 'NON_CONSUMABLE', usd: 0.99, loc: {
+    'en-US': ['Dark heather wax', 'A deep purple honeycomb for your hive'], sv: ['Mörk ljung', 'En djupt lila vaxkaka till kupan'] } },
+  { sku: PFX + 'moonwax', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Moon wax', 'A shimmering silver honeycomb'], sv: ['Månvax', 'En skimrande silverkaka till kupan'] } },
 ];
 // 1.2: köpens namn och text på de övriga 13 språken ur tools/i18n/butik-<id>.json
 {

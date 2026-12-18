@@ -27,6 +27,22 @@
   "tree": [
    "Seluruh pohon",
    "Semua padang, nektar ganda, 20 lebah"
+  ],
+  "bloom": [
+   "Hujan bunga",
+   "Nektar ganda 2 jam, meski kamu pergi"
+  ],
+  "rosewax": [
+   "Lilin mawar",
+   "Sarang merah muda lembut untukmu"
+  ],
+  "heatherwax": [
+   "Lilin heather",
+   "Sarang ungu tua untuk sarangmu"
+  ],
+  "moonwax": [
+   "Lilin bulan",
+   "Sarang perak yang berkilau"
   ]
  },
  "gc": {},

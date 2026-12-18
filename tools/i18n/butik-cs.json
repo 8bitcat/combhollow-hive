@@ -27,6 +27,22 @@
   "tree": [
    "Celý strom",
    "Všechny louky, dvojitý nektar, 20 včel"
+  ],
+  "bloom": [
+   "Květinový déšť",
+   "Dvojnásobek nektaru 2 hodiny, i mimo hru"
+  ],
+  "rosewax": [
+   "Růžový vosk",
+   "Jemně růžová plástev pro tvůj úl"
+  ],
+  "heatherwax": [
+   "Tmavý vřes",
+   "Sytě fialová plástev pro tvůj úl"
+  ],
+  "moonwax": [
+   "Měsíční vosk",
+   "Třpytivá stříbrná plástev pro úl"
   ]
  },
  "gc": {},

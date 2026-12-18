@@ -27,6 +27,22 @@
   "tree": [
    "Der ganze Baum",
    "Alle Wiesen, doppelter Nektar, 20 Bienen"
+  ],
+  "bloom": [
+   "Blumenregen",
+   "2 Std. doppelter Nektar, auch abwesend"
+  ],
+  "rosewax": [
+   "Rosenwachs",
+   "Eine zartrosa Wabe für deinen Stock"
+  ],
+  "heatherwax": [
+   "Dunkles Heidewachs",
+   "Eine tiefviolette Wabe für deinen Stock"
+  ],
+  "moonwax": [
+   "Mondwachs",
+   "Eine schimmernde Silberwabe"
   ]
  },
  "gc": {},

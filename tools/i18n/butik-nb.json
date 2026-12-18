@@ -27,6 +27,22 @@
   "tree": [
    "Hele treet",
    "Alle enger, dobbel nektar, 20 bier"
+  ],
+  "bloom": [
+   "Blomsterregn",
+   "Dobbel nektar i 2 timer, også borte"
+  ],
+  "rosewax": [
+   "Rosevoks",
+   "En myk rosa vokskake til kuben"
+  ],
+  "heatherwax": [
+   "Mørk lyng",
+   "En dyp lilla vokskake til kuben"
+  ],
+  "moonwax": [
+   "Månevoks",
+   "En skimrende sølvkake til kuben"
   ]
  },
  "gc": {},

@@ -27,6 +27,22 @@
   "tree": [
    "De hele boom",
    "Alle weiden, dubbele nectar, 20 bijen"
+  ],
+  "bloom": [
+   "Bloemenregen",
+   "2 uur dubbel nectar, ook als je weg bent"
+  ],
+  "rosewax": [
+   "Rozenwas",
+   "Een zachtroze raat voor je kast"
+  ],
+  "heatherwax": [
+   "Donkere heidewas",
+   "Een dieppaarse raat voor je kast"
+  ],
+  "moonwax": [
+   "Maanwas",
+   "Een glinsterende zilveren raat"
   ]
  },
  "gc": {},

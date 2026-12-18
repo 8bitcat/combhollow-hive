@@ -20,10 +20,17 @@ function inHex(x, y, ox, oy, inset = 0) {
 function eachHex(ox, oy, inset, fn) { for (let y = oy; y < oy + 18; y++) for (let x = ox; x < ox + 20; x++) if (inHex(x, y, ox, oy, inset)) fn(x, y); }
 
 // ---------- en cell ----------
+const SKIN_PAL = {
+  gold: [c('g0'), c('g2'), c('g3'), c('g4')],
+  rose: [0xffe8e4, 0xf6c0bc, 0xe2949a, 0xb4646e],
+  heather: [c('l0'), c('l1'), c('l2'), c('l3')],
+  moon: [0xf4f8ff, 0xd4e2f0, 0xa8bcd4, 0x7088a8],
+};
 // v: { k, lvl, b (byggtid), fill (0–1 honung), brood (0–1), frame (0/1), gold }
 function drawCell(P, ox, oy, v) {
   const gold = v.gold;
-  const W = gold ? [c('g0'), c('g2'), c('g3'), c('g4')] : [c('cream'), c('g1'), c('g2'), c('g4')];
+  // vaxets färg (p6): gold = Hela trädet, rose/heather/moon = köpen; true räknas som guld (äldre anrop)
+  const W = SKIN_PAL[gold === true ? 'gold' : gold] || [c('cream'), c('g1'), c('g2'), c('g4')];
   const done = v.b >= BUILD_TIME, prog = Math.min(1, v.b / BUILD_TIME);
   // väggen: ljus uppe till vänster, mörk nere till höger
   eachHex(ox, oy, 0, (x, y) => {
