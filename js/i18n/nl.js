@@ -242,4 +242,7 @@ export default {
   "Fill the stores: {0}": "Vullen: {0}",
   "New name": "Nieuwe naam",
   "Add friend": "Vriend toevoegen",
+  "Spring is here": "De lente is er",
+  "Summer is here": "De zomer is er",
+  "Autumn is here": "De herfst is er",
 };

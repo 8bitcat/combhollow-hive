@@ -242,4 +242,7 @@ export default {
   "Fill the stores: {0}": "Remplir : {0}",
   "New name": "Nouveau nom",
   "Add friend": "Ajouter l'ami",
+  "Spring is here": "Le printemps est là",
+  "Summer is here": "L'été est là",
+  "Autumn is here": "L'automne est là",
 };

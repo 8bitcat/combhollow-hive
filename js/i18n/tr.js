@@ -242,4 +242,7 @@ export default {
   "Fill the stores: {0}": "Depoyu doldur: {0}",
   "New name": "Yeni ad",
   "Add friend": "Arkadaş ekle",
+  "Spring is here": "Bahar geldi",
+  "Summer is here": "Yaz geldi",
+  "Autumn is here": "Sonbahar geldi",
 };

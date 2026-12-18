@@ -7,7 +7,7 @@ import { L } from './i18n.js';
 import { S, isNew, persist, markDay, step, catchUp, season, giftReady, maybeStarter, starterOn, winterNeed, caps, owns, level, streakNow, nick, hiveCode } from './state.js';
 import { QUEEN_LINES, LEVELS, ZONES, CELLS, BUILD_ORDER } from './data.js';
 import * as ST from './state.js';
-import { drawHive, drawMeadow, drawModal, drawGuide, onEvent, goHive, goMeadow, valjZon, productName, miljoNu } from './screens.js';
+import { drawHive, drawMeadow, drawModal, drawGuide, drawBanner, onEvent, goHive, goMeadow, valjZon, productName, miljoNu } from './screens.js';
 import { unlock, music, ambience, miljo, miljoBin } from './sound.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
@@ -43,7 +43,8 @@ G.guideRestart = () => { G.go('hive'); G.guide = 1; };
 const efterLapp = () => { const m = G.wiltMsg; G.wiltMsg = null; if (m) say1(m); setTimeout(maybeNectar, m ? 3000 : 400); };
 G.onSeason = (s) => {
   music(musicFor());
-  if (!document.hidden && G.screen !== 'none') queenSays([QUEEN_LINES[s][S.year % 2]], efterLapp); else efterLapp();
+  // a5: först banderollen «Hösten är här» (1,6 s), sedan drottningen
+  if (!document.hidden && G.screen !== 'none') { G.banner = { s, t: G.t }; setTimeout(() => queenSays([QUEEN_LINES[s][S.year % 2]], efterLapp), 1600); } else efterLapp();
 };
 G.onWinter = (r) => {
   if (r.ok) {
@@ -128,6 +129,7 @@ function frame(now) {
   if (!ready) { rect(ctx, 0, 0, V.W, V.H, PAL.bk4); text(ctx, 'COMBHOLLOW HIVE', V.W / 2, V.H / 2, { align: 'c', color: PAL.g2 }); }
   else {
     if (G.screen === 'meadow') drawMeadow(ctx, dt); else drawHive(ctx, dt);
+    drawBanner(ctx);
     if (G.modal) drawModal(ctx);
     drawGuide(ctx, talking());
     drawTalk(ctx);

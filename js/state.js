@@ -148,7 +148,8 @@ function connected() {
   while (st.length) { const p = st.pop(); for (const n of nb(p.q, p.r)) { const kk = key(n.q, n.r); if (S.cells[kk] && !seen.has(kk)) { seen.add(kk); st.push(n); } } }
   return seen.size === all.length;
 }
-export function level() { let i = 0; const n = cellCount(); LEVELS.forEach((l, j) => { if (n >= l.cells) i = j; }); return i; }
+// kupans nivå räknar bara färdiga celler, så att rutan för ny nivå kommer när cellen är klar (rapporten 18 dec, a3)
+export function level() { let i = 0; const n = Object.values(S.cells).filter((c) => c.b >= BUILD_TIME).length - 1; LEVELS.forEach((l, j) => { if (n >= l.cells) i = j; }); return i; }
 
 // ---------- förråd och takt ----------
 const ab = (k) => S.abil[k] | 0;
@@ -253,7 +254,7 @@ export function step(dt, ev = null, mul = 1) {
     if (S.waxT >= 1 && S.res.honey >= WAX_COST) { S.waxT -= 1; S.res.honey -= WAX_COST; S.res.wax += 1; ev?.({ t: 'wax' }); }
   }
   // celler som byggs ut
-  for (const c of Object.values(S.cells)) if (c.b < BUILD_TIME) { c.b += dt; if (c.b >= BUILD_TIME) { c.b = BUILD_TIME; ev?.({ t: 'built', k: c.k }); } }
+  for (const [ck, c] of Object.entries(S.cells)) if (c.b < BUILD_TIME) { c.b += dt; if (c.b >= BUILD_TIME) { c.b = BUILD_TIME; const [q, r] = ck.split(',').map(Number); ev?.({ t: 'built', k: c.k, q, r }); } }
   S.last = Date.now();
 }
 // tiden borta: högst 8 timmar (Stort honungsförråd: dubbelt så mycket samlat). → vad som hände

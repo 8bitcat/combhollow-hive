@@ -242,4 +242,7 @@ export default {
   "Fill the stores: {0}": "Täytä varasto: {0}",
   "New name": "Uusi nimi",
   "Add friend": "Lisää ystävä",
+  "Spring is here": "Kevät on täällä",
+  "Summer is here": "Kesä on täällä",
+  "Autumn is here": "Syksy on täällä",
 };

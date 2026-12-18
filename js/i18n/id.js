@@ -242,4 +242,7 @@ export default {
   "Fill the stores: {0}": "Isi gudang: {0}",
   "New name": "Nama baru",
   "Add friend": "Tambah teman",
+  "Spring is here": "Musim semi tiba",
+  "Summer is here": "Musim panas tiba",
+  "Autumn is here": "Musim gugur tiba",
 };

@@ -7,7 +7,7 @@ import { G, say1, queenSays, talking } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { CELLS, BUILD_ORDER, ZONES, PATCHES, SEASONS, DAYS_PER, DAY_S, YEAR_DAYS, LEVELS, ABILITIES, PRODUCTS, ORDER, GIFTS, MORE, CENTER, BUILD_TIME } from './data.js';
 import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
-import { HEX, COMB_W, COMB_H, cellXY, combCanvas, cellIcon, slotSprite, selSprite, drawBee, treeCanvas, patchCanvas, drawFlowers, flowerSprite, snow, leaves } from './art.js';
+import { HEX, COMB_W, COMB_H, cellXY, combCanvas, cellIcon, slotSprite, selSprite, drawBee, treeCanvas, patchCanvas, drawFlowers, flowerSprite, flowerSpots, snow, leaves } from './art.js';
 import { play, music, ambience, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
 import { buy, restore, priceText } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
@@ -28,10 +28,14 @@ export function spawnText(x, y, s, col = PAL.g1) { fx.push({ k: 'txt', x, y, s, 
 function spawnBee(x0, y0, x1, y1, life = 1.4) { fx.push({ k: 'bee', x0, y0, x1, y1, t: 0, life, wob: Math.random() * 6 }); }
 function drawFx(c, dt) {
   for (let i = fx.length - 1; i >= 0; i--) {
-    const f = fx[i]; f.t += dt; if (f.t >= f.life) { fx.splice(i, 1); continue; }
+    const f = fx[i]; f.t += dt; if (f.t >= f.life) { if (f.k === 'drop') G.bump = G.t; fx.splice(i, 1); continue; }
+    if (f.t < 0) continue;
     const u = f.t / f.life;
+    if (f.k === 'drop') { const T = H.honeyAt || { x: 20, y: 20 }, e = u * u, x = Math.round(f.x0 + (T.x - f.x0) * e + Math.sin(u * Math.PI) * 14), y = Math.round(f.y0 + (T.y - f.y0) * e - Math.sin(u * Math.PI) * 10); rect(c, x - 1, y - 1, 4, 4, PAL.tr3); rect(c, x, y, 2, 2, PAL.g3); rect(c, x, y, 1, 1, PAL.g1); continue; }
     if (f.k === 'txt') text(c, f.s, f.x, f.y - u * 18, { align: 'c', color: f.col, outline: PAL.bk5 });
     else if (f.k === 'bee') { const x = f.x0 + (f.x1 - f.x0) * u + Math.sin(u * 9 + f.wob) * 3, y = f.y0 + (f.y1 - f.y0) * u + Math.cos(u * 7 + f.wob) * 3; drawBee(c, x, y, G.t + f.wob, f.x1 < f.x0); }
+    else if (f.k === 'glint') { const gx = Math.round(f.x - 6 + u * 30); for (let yy = 0; yy < 18; yy++) { const xx = gx + Math.floor((18 - yy) / 3); if (xx >= f.x + 2 && xx < f.x + 18 && yy > 1 && yy < 17) { rect(c, xx, f.y + yy, 2, 1, PAL.cream); } } }
+    else if (f.k === 'flake') { const d = u * 16, x = Math.round(f.x + Math.cos(f.a) * d), y = Math.round(f.y + Math.sin(f.a) * d + u * u * 14); rect(c, x, y, 2, 1, u < 0.5 ? PAL.g1 : PAL.g2); }
     else if (f.k === 'spark') { const a = 1 - u; rect(c, f.x + Math.cos(f.a) * u * 10, f.y + Math.sin(f.a) * u * 10, 2, 2, a > 0.5 ? PAL.cream : PAL.g2); }
   }
 }
@@ -58,11 +62,13 @@ export function onEvent(e) {
   if (e.t === 'trip') {
     const n = Math.min(4, Math.max(1, Math.round(e.a / 3)));
     for (let i = 0; i < n; i++) spawnBee(V.W + 8 + i * 6, H.ent.y + 30 - i * 5, H.ent.x, H.ent.y, 1.1 + i * 0.15);
-    if (G.screen === 'hive' && e.honey >= 1) setTimeout(() => { spawnText(H.ent.x, H.ent.y - 10, `+${Math.round(e.honey)}`); play('dropp', 0.5); }, 1100);
+    // a1: honungen flyger som droppar upp till honungsräknaren, som studsar när de kommer fram
+    if (G.screen === 'hive' && e.honey >= 1) setTimeout(() => { spawnText(H.ent.x, H.ent.y - 10, `+${Math.round(e.honey)}`); play('dropp', 0.5); if (H.honeyAt) for (let i = 0; i < Math.min(5, 2 + Math.floor(e.honey / 15)); i++) fx.push({ k: 'drop', x0: H.ent.x + i * 2 - 4, y0: H.ent.y - 8, t: -i * 0.07, life: 0.75 }); }, 1100);
     else if (G.screen === 'hive' && e.honey < 1 && e.pollen < 1) setTimeout(() => spawnText(H.ent.x, H.ent.y - 10, L(['Full!', 'Fullt!']), PAL.r0), 1100);
   }
   if (e.t === 'bee') { const b = Object.entries(S.cells).find(([, v]) => v.k === 'BA'); if (b) { const [q, r] = b[0].split(',').map(Number), p = cellCenter(q, r); spawnText(p.x, p.y - 6, L(['+1 bee', '+1 bi']), PAL.cream); sparks(p.x, p.y); } play('nytt_bi', 0.6); }
-  if (e.t === 'built') { play('bygg'); G.combDirty = true; }
+  // a3: ett glansband sveper över cellen och små vaxflagor flyger när den är klar
+  if (e.t === 'built') { play('bygg'); G.combDirty = true; if (e.q != null && G.screen === 'hive') { const r = cellRect(e.q, e.r); fx.push({ k: 'glint', x: r.x, y: r.y, t: 0, life: 0.45 }); for (let i = 0; i < 7; i++) fx.push({ k: 'flake', x: r.x + 10, y: r.y + 9, a: -Math.PI / 2 + (i - 3) * 0.45, t: 0, life: 0.7 }); } }
   if (e.t === 'full') { say1(L(['The honey stores are full! Build more stores.', 'Honungsförrådet är fullt! Bygg fler förråd.']), 'info'); play('fullt'); }
   // lappen om ängen väntar tills drottningen har pratat klart (m4, main.js onSeason)
   if (e.t === 'wilt') G.wiltMsg = e.moved > 0 && e.to ? L(['{0} have finished blooming – the bees flew on to {1}.', '{0} har blommat ut – bina flög vidare till {1}.'], L(PATCHES[e.id].name), L(PATCHES[e.to].name)) : L(['{0} have finished blooming – {1} bees came home.', '{0} har blommat ut – {1} bin kom hem.'], L(PATCHES[e.id].name), e.n);
@@ -95,8 +101,9 @@ function hud(c) {
     const bw = ws[i] - 3;
     rect(c, xx, cy - 1, bw, 12, PAL.tr3); icon8(c, k, xx + 1, cy);
     const full = v >= cap - 0.5;
-    const s = fits ? both[i] : fmt(v);
-    text(c, s, xx + 11, cy + 1, { color: full ? PAL.r0 : PAL.cream });
+    const s = fits ? both[i] : fmt(v), hop = k === 'honey' && G.t - (G.bump ?? -9) < 0.16 ? -1 : 0;
+    if (k === 'honey') H.honeyAt = { x: xx + 4, y: cy + 3 };
+    text(c, s, xx + 11, cy + 1 + hop, { color: full ? PAL.r0 : hop ? PAL.g1 : PAL.cream });
     const f = Math.max(0, Math.min(1, v / Math.max(1, cap)));
     rect(c, xx + 1, cy + 9, Math.round((bw - 2) * f), 1, full ? PAL.r0 : PAL.g2);
     // p3: honungsräknaren öppnar butiken (ett litet «+» i hörnet), tryckytan täcker hela räknaren
@@ -252,6 +259,22 @@ function tabs(c) {
 export function goMeadow() { G.go('meadow'); play('blomma'); ambience('amb_ang'); G.st8('angen'); if (G.guide === 3) G.guideNext(4); }
 export function openShop(mark = null, pitch = null) { G.show('shop', { mark, pitch }); G.st8('butik_oppnad'); }
 
+// ---------- a5: banderollen när årstiden byts (glider in, står still, glider ut) ----------
+export function drawBanner(c) {
+  const b = G.banner; if (!b) return;
+  const age = G.t - b.t; if (age > 2.4) { G.banner = null; return; }
+  const msg = L([['Spring is here', 'Våren är här'], ['Summer is here', 'Sommaren är här'], ['Autumn is here', 'Hösten är här']][b.s] || ['', '']), w = textW(msg) + 44, h = 22;
+  const inn = Math.min(1, age / 0.3), ut = Math.max(0, (age - 2.0) / 0.4), e = (v) => v * v * (3 - 2 * v);
+  const x = Math.round(V.W / 2 - w / 2 + (1 - e(inn)) * -(V.W / 2 + w) + e(ut) * (V.W / 2 + w)), y = Math.round(V.top + 92);
+  // löv, kronblad eller solgnistor som faller runt bandet
+  const col = [[PAL.r1, PAL.cream], [PAL.g1, PAL.g2], [PAL.r1, PAL.g3]][b.s] || [PAL.cream, PAL.cream];
+  for (let i = 0; i < 14; i++) { const lx = Math.round(V.W / 2 - w / 2 - 10 + ((i * 37) % (w + 20)) + Math.sin(age * 3 + i) * 4), ly = Math.round(y - 14 + ((i * 19 + age * 26) % 50)); rect(c, lx, ly, 2, 2, col[i % 2]); }
+  panel(c, x, y, w, h, 'wood');
+  rect(c, x - 4, y + 4, 4, 14, PAL.tr3); rect(c, x + w, y + 4, 4, 14, PAL.tr3);
+  icon(c, seasonIcon(b.s), x + 5, y + 3);
+  text(c, msg, x + 24, y + 7, { color: PAL.cream, outline: PAL.tr4 });
+}
+
 // ---------- guidens pil och pratbubbla ----------
 // Grundregel 1c: skärmens kod anmäler stegets mål (t = knappens yta) med guideArrow; drawGuide ritar sedan, ovanpå allt,
 // nedtoningen runt målet, en pulserande ram, pratbubblan och «Hoppa över», och släpper bara igenom tryck på målet och
@@ -351,7 +374,16 @@ function patchCard(c, p, x, y, w, h, open, s) {
   blit(c, patchCanvas(p.id, p.flower, iw, ih, !bloom, s), ix, iy);
   c.save(); c.beginPath(); c.rect(ix, iy, iw, ih); c.clip();
   drawFlowers(c, p.id, p.flower, ix, iy, iw, ih, !bloom, G.t);
-  for (let i = 0; i < Math.min(6, a); i++) drawBee(c, ix + 12 + ((i * 37 + G.t * 14 * (i % 2 ? 1 : -1)) % (iw - 24) + iw - 24) % (iw - 24), iy + 6 + (i * 13) % Math.max(4, ih - 12) + Math.sin(G.t * 3 + i) * 2, G.t + i, i % 2 === 0);
+  // a6: bina flyger från blomma till blomma och sitter still en stund på varje (förr gled de i sidled)
+  if (bloom) {
+    const sp = flowerSpots(p.id, ix, iy, iw, ih);
+    for (let i = 0; i < Math.min(6, a); i++) {
+      const ph = G.t / 2.6 + i * 0.41, seg = Math.floor(ph), u = ph - seg;
+      const A0 = sp[(seg * 5 + i * 3) % sp.length], B0 = sp[((seg + 1) * 5 + i * 3) % sp.length];
+      if (u < 0.6) drawBee(c, A0.x, A0.y - 3, 0.3 + i, B0.x < A0.x);   // sitter: vingarna stilla
+      else { const v = (u - 0.6) / 0.4, e = v * v * (3 - 2 * v); drawBee(c, Math.round(A0.x + (B0.x - A0.x) * e), Math.round(A0.y - 3 + (B0.y - A0.y) * e - Math.sin(v * Math.PI) * 6), G.t * 2 + i, B0.x < A0.x); }
+    }
+  }
   c.restore();
   if (!open) { rect(c, ix, iy, iw, ih, 'rgba(42,28,30,0.45)'); return; }
   // rad under bilden
@@ -460,11 +492,36 @@ M.goal = (c) => {
   para(c, L(['A missed winter is never the end: you wake to a smaller spring and try again.', 'En missad vinter är aldrig slutet: du vaknar till en mindre vår och försöker igen.']), r.x, y + 4, r.w, { color: PAL.pp4 });
 };
 // --- vintern ---
+// a4: snötyngda granar, en storm som tätnar efter trycket och sedan (om kupan klarade sig) vårsol och snösmältning
+const SKY = ['#9cb4cc', '#a9c3d6', '#b6d2e0', '#c4e0ea', '#d2eef2'];
+function spruce(c, x, y, h, snowy) {
+  const g = ['#2f4a34', '#3c5e3f', '#4f7a4c'];
+  rect(c, x - 1, y + h - 4, 3, 5, PAL.bk3);
+  for (let i = 0; i < 4; i++) {
+    const ty = y + i * Math.round(h / 5), w = 4 + i * 3;
+    rect(c, x - w, ty + 3, w * 2 + 1, 4, g[0]); rect(c, x - w + 1, ty + 3, w, 3, g[1]); rect(c, x - w + 2, ty + 3, 2, 1, g[2]);
+    if (snowy) { rect(c, x - w + 1, ty + 2, w * 2 - 1, 2, PAL.snow); rect(c, x - w + 2, ty + 2, w - 1, 1, PAL.cream); }
+  }
+  rect(c, x, y, 1, 3, g[0]);
+  if (snowy) rect(c, x, y - 1, 1, 2, PAL.snow);
+}
+function winterScene(c, x, y, w, h, d) {
+  const since = d.res ? G.t - (d.t0 || 0) : -1;
+  const spring = d.res?.ok && since > 0.9 ? Math.min(4, Math.floor((since - 0.9) / 0.15)) : 0;   // 0–4 steg mot våren
+  rect(c, x, y, w, h, SKY[spring]);
+  if (spring >= 2) { rect(c, x + w - 26, y + 6, 12, 12, PAL.g1); rect(c, x + w - 24, y + 8, 8, 8, PAL.cream); }   // vårsolen
+  const ground = Math.max(4, 14 - spring * 3);
+  rect(c, x, y + h - ground, w, ground, PAL.snow);
+  if (spring) rect(c, x, y + h - ground - 2, w, 2, spring >= 3 ? PAL.gr1 : '#d8e4ec');
+  for (let i = 0; i < 6; i++) spruce(c, x + 14 + i * Math.floor((w - 28) / 5), y + 20 + (i % 2) * 6, 34 - (i % 2) * 6, spring < 3);
+  if (spring >= 4) for (let i = 0; i < 7; i++) rect(c, x + 8 + i * 27, y + h - ground - 3, 2, 2, i % 2 ? PAL.r1 : PAL.g1);   // knoppar
+  // stormen: tätare och snabbare den första sekunden efter trycket
+  const storm = since >= 0 && since < 0.9 ? 90 : d.res?.ok ? Math.max(0, 30 - spring * 10) : 40;
+  if (storm) snow(c, x, y, w, h, G.t * (since >= 0 && since < 0.9 ? 2.2 : 1), storm);
+}
 M.winter = (c, d) => {
   const r = modal(c, 228, 200, L(['Winter', 'Vintern']), d.res ? null : G.close, 'snow');
-  rect(c, r.x, r.y, r.w, 70, '#9cb4cc'); rect(c, r.x, r.y + 56, r.w, 14, PAL.snow);
-  for (let i = 0; i < 6; i++) { const tx = r.x + 10 + i * 36; rect(c, tx + 6, r.y + 30, 4, 28, PAL.bk2); rect(c, tx, r.y + 22, 16, 12, '#e8eef8'); rect(c, tx + 2, r.y + 16, 12, 8, '#ffffff'); }
-  snow(c, r.x, r.y, r.w, 70, G.t, 30);
+  winterScene(c, r.x, r.y, r.w, 70, d);
   const need = winterNeed();
   let y = r.y + 76;
   if (!d.res) {

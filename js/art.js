@@ -190,6 +190,12 @@ export function patchCanvas(id, kind, w, h, wilt, s) {
     for (let i = 0; i < w * h / 40; i++) { const x = Math.floor(A.hash(i, 1, w) * w), y = 2 + Math.floor(A.hash(i, 2, h) * (h - 3)); P.px(x, y, G[3]); P.px(x + 1, y - 1, G[2]); }
   }, false);
 }
+// blommornas huvuden (samma platser som drawFlowers ritar dem): bina landar där (rapporten 18 dec, a6)
+export function flowerSpots(id, x, y, w, h) {
+  const n = Math.max(6, Math.floor(w / 9)), out = [];
+  for (let i = 0; i < n; i++) out.push({ x: x + 2 + Math.floor(A.hash(i, 3, id.length) * (w - 12)) + 4, y: y + 3 + Math.floor(A.hash(i, 4, id.length * 3) * (h - 18)) + 1 });
+  return out;
+}
 export function drawFlowers(cx, id, kind, x, y, w, h, wilt, t) {
   const n = Math.max(6, Math.floor(w / 9));
   for (let i = 0; i < n; i++) {

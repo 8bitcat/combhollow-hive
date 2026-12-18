@@ -242,4 +242,7 @@ export default {
   "Fill the stores: {0}": "Fyld lageret: {0}",
   "New name": "Nyt navn",
   "Add friend": "Tilføj ven",
+  "Spring is here": "Foråret er her",
+  "Summer is here": "Sommeren er her",
+  "Autumn is here": "Efteråret er her",
 };

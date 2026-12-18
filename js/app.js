@@ -2,7 +2,7 @@
 // Modulerna pratar med varandra genom G i stället för att importera varandra.
 import { V, PAL, rect, panel } from './gfx.js';
 import { text, para, wrap, textW, LINE } from './font.js';
-import { hit, block } from './ui.js';
+import { hit, block, popModal } from './ui.js';
 import { L } from './i18n.js';
 import { play } from './sound.js';
 import { drawBee } from './art.js';
@@ -12,8 +12,8 @@ export const G = {
   go(screen, data = null) { G.screen = screen; G.data = data; G.modal = null; G.onScreen?.(screen); },
   // rutor som ska visas efter varandra (belöning, erbjudande …): nästa visas när den förra stängs
   // data är alltid ett objekt: rutor som minns något (vinterns resultat) sparar det i d mellan bildrutorna.
-  show(modal, data = null) { data = data || {}; if (G.modal) G.queue.push([modal, data]); else { G.modal = modal; G.mdata = data; play('oppna'); } },
-  close() { G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; play('oppna'); } else play('stang', 0.6); },
+  show(modal, data = null) { data = data || {}; if (G.modal) G.queue.push([modal, data]); else { G.modal = modal; G.mdata = data; popModal(); play('oppna'); } },
+  close() { G.modal = null; G.mdata = null; const n = G.queue.shift(); if (n) { G.modal = n[0]; G.mdata = n[1]; popModal(); play('oppna'); } else play('stang', 0.6); },
   st8(h) { try { window.stats8?.h(h); } catch { /* ingen statistik */ } },
 };
 

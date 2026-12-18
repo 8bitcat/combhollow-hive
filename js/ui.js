@@ -113,12 +113,16 @@ export function iconButton(c, x, y, name, fn, o = {}) {
   if (o.badge != null) { const tw = textW(String(o.badge)); rect(c, x + s - tw - 3, y + s - 10, tw + 4, 10, PAL.ink); text(c, String(o.badge), x + s - tw - 1, y + s - 9, { color: PAL.g1 }); }
 }
 // slöja + ruta. → { x, y, w, h } för innehållet. Rubriken står på ett träband.
+// a2: en ny ruta glider upp de första 0,18 s och slöjan tonas in (hela bildpunkter, ingen skalning som suddar pixlarna)
+let popAt = -1e9;
+export function popModal() { popAt = performance.now(); }
 export function modal(c, w, h, title, onClose, kind = 'paper') {
-  rect(c, 0, 0, V.W, V.H, PAL.veil);
+  const u = Math.min(1, (performance.now() - popAt) / 180), off = Math.round((1 - u) * (1 - u) * 10) - (u > 0.6 && u < 1 ? 1 : 0);
+  c.save(); c.globalAlpha = Math.min(1, 0.35 + u * 0.65); rect(c, 0, 0, V.W, V.H, PAL.veil); c.restore();
   block();
   hit(0, 0, V.W, V.H, onClose || null, { quiet: true });
   w = Math.min(w, V.cw - 8); h = Math.min(h, V.H - V.top - V.bot - 20);
-  const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 6 + (V.H - V.top - V.bot - h) / 2);
+  const x = Math.round((V.W - w) / 2), y = Math.round(V.top + 6 + (V.H - V.top - V.bot - h) / 2) + off;
   hit(x, y, w, h, null, { quiet: true });
   panel(c, x, y, w, h, kind);
   if (title) {

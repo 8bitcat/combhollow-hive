@@ -242,4 +242,7 @@ export default {
   "Fill the stores: {0}": "Doplnit: {0}",
   "New name": "Nové jméno",
   "Add friend": "Přidat přítele",
+  "Spring is here": "Je tu jaro",
+  "Summer is here": "Je tu léto",
+  "Autumn is here": "Je tu podzim",
 };
