@@ -227,15 +227,19 @@ export function step(dt, ev = null, mul = 1) {
     }
     ev?.({ t: 'season', s: s1 });
   }
+  // s2: sommarregnet håller bina hemma en stund, och efteråt ger nästa tur dubbel nektar
+  let regn = false;
+  if (S.rain > 0) { S.rain = Math.max(0, S.rain - dt); regn = true; if (!S.rain) S.afterRain = 1; }
   // flygturerna
-  for (const id of Object.keys(S.assign)) {
+  if (!regn) for (const id of Object.keys(S.assign)) {
     const a = S.assign[id] | 0; if (!a) continue;
     const T = tripTime(id);
     S.trips[id] = (S.trips[id] || 0) + dt;
     while (S.trips[id] >= T) {
       S.trips[id] -= T;
       const l = load(id), wasFull = S.res.honey >= C.honey;
-      const h = Math.max(0, Math.min(a * l.n * mul, C.honey - S.res.honey)), p = Math.max(0, Math.min(a * l.p * mul, C.pollen - S.res.pollen));
+      const ar = S.afterRain ? 2 : 1; if (S.afterRain) S.afterRain = 0;
+      const h = Math.max(0, Math.min(a * l.n * mul * ar, C.honey - S.res.honey)), p = Math.max(0, Math.min(a * l.p * mul, C.pollen - S.res.pollen));
       S.res.honey += h; S.res.pollen += p; S.total.honey += h; questAdd('honey', h); questAdd('pollen', p);
       ev?.({ t: 'trip', id, honey: h, pollen: p, a });
       if (!wasFull && S.res.honey >= C.honey) ev?.({ t: 'full' });

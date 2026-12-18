@@ -258,7 +258,59 @@ function tabs(c) {
   if (G.guide === 3 && G.guideWait > G.t) guideArrow(c, V.W / 2, H.combY + 4, L(['Look – the bees are building your wax workshop!', 'Titta – bina bygger din vaxverkstad!']), null);
   else if (G.guide === 3) guideArrow(c, x0 + w * 1.5, y, L(['The bees need flowers. Tap Meadow.', 'Bina behöver blommor. Tryck på Ängen.']), { x: x0 + w, y, w: w - 2, h: 30 });
 }
-export function goMeadow() { G.go('meadow'); play('blomma'); ambience('amb_ang'); G.st8('angen'); if (G.guide === 3) G.guideNext(4); }
+export function goMeadow() { G.go('meadow'); play('blomma'); ambience('amb_ang'); G.st8('angen'); if (G.guide === 3) G.guideNext(4); else maybeEvent(); }
+// ---------- s2: händelser på ängen (högst en per besök, minst 3 minuter mellan, aldrig under guiden) ----------
+let mev = null, mevT = -1e9;
+export function maybeEvent(force) {
+  if (G.guide || !S.seen.guide || (!force && (G.t - mevT < 180 || Math.random() > 0.6))) return;
+  const s = season(), dag = new Date().toDateString(), val = [];
+  if (s >= 1) val.push('wasps');
+  if (s === 1 && !(S.rain > 0)) val.push('rain');
+  if (s <= 1 && S.seen.svarmDag !== dag) val.push('swarm');
+  const k = force || val[Math.floor(Math.random() * val.length)]; if (!k) return;
+  mevT = G.t;
+  if (k === 'wasps') mev = { k, t: G.t, w: [0, 1, 2].map((i) => ({ i, gone: false, ph: Math.random() * 6 })) };
+  if (k === 'rain') { S.rain = 30; persist(); mev = { k, t: G.t }; say1(L(['Summer rain! The bees wait inside – afterwards the flowers give double nectar.', 'Sommarregn! Bina väntar inne – efteråt ger blommorna dubbel nektar.'])); }
+  if (k === 'swarm') { S.seen.svarmDag = dag; persist(); mev = { k, t: G.t }; }
+  G.st8('handelse_' + k);
+}
+function drawWasp(c, x, y, t) {
+  x = Math.round(x); y = Math.round(y);
+  // smal, randig och större än bina (12×9), med vingar som slår och en gadd
+  const f = Math.floor(t * 20) % 2;
+  shadow(c, x, y + 9, 5, 1, 0.25);
+  rect(c, x - 2, y - 5 - f, 4, 3, PAL.cream); rect(c, x + 1, y - 6 + f, 4, 3, '#e8eef8');
+  rect(c, x - 7, y - 2, 4, 5, PAL.bk5); rect(c, x - 6, y - 1, 2, 3, PAL.g2);   // huvud
+  rect(c, x - 3, y - 1, 3, 3, PAL.bk5);                                         // midja
+  rect(c, x, y - 2, 7, 6, PAL.bk5); rect(c, x + 1, y - 1, 5, 4, PAL.g2); rect(c, x + 2, y - 1, 1, 4, PAL.bk5); rect(c, x + 4, y - 1, 1, 4, PAL.bk5);
+  rect(c, x + 7, y + 1, 2, 1, PAL.bk5);
+}
+function drawEvent(c, x0, y0, w, h) {
+  const e = mev; if (!e) return;
+  const age = G.t - e.t;
+  if (e.k === 'wasps') {
+    let left = 0;
+    for (const v of e.w) {
+      if (v.gone) continue; left++;
+      const x = x0 + w / 2 + Math.sin(G.t * 1.7 + v.ph) * (w / 2 - 24), y = y0 + 30 + v.i * 34 + Math.cos(G.t * 2.3 + v.ph) * 12;
+      drawWasp(c, x, y, G.t + v.i);
+      hit(x - 14, y - 14, 28, 28, () => { v.gone = true; const g = 15 + 10 * S.year; S.res.honey = Math.min(caps().honey, S.res.honey + g); spawnText(x, y - 6, `+${g}`); play('klick'); sparks(x, y, 6); });
+    }
+    if (left && age < 2.5) bubble(c, V.W / 2, y0 + 20, L(['Wasps! Tap them to chase them away.', 'Getingar! Tryck på dem för att jaga bort dem.']));
+    if (!left) { say1(L(['The wasps are gone – the bees thank you!', 'Getingarna är borta – bina tackar dig!']), 'good'); G.st8('getingar_borta'); mev = null; }
+    else if (age > 20) mev = null;   // de flyger själva till slut, utan att ta något
+  } else if (e.k === 'rain') {
+    if (!(S.rain > 0)) { mev = null; return; }
+    for (let i = 0; i < 90; i++) { const rx = Math.round((i * 53 + G.t * 90) % V.W), ry = Math.round(y0 + ((i * 97 + G.t * 220) % h)); rect(c, rx, ry, 1, 5, '#dcecfa'); }
+    text(c, L(['Rain: {0} s', 'Regn: {0} s'], Math.ceil(S.rain)), V.W / 2, y0 + 4, { align: 'c', color: PAL.cream, outline: PAL.bk5 });
+  } else if (e.k === 'swarm') {
+    const cx = V.W / 2 + Math.sin(G.t * 0.7) * 30, cy = y0 + h / 2 + Math.cos(G.t * 0.9) * 20;
+    for (let i = 0; i < 9; i++) drawBee(c, cx + Math.cos(G.t * 3 + i * 0.7) * (8 + (i % 3) * 5), cy + Math.sin(G.t * 3.4 + i) * (6 + (i % 2) * 4), G.t + i, i % 2 === 0);
+    hit(cx - 24, cy - 22, 48, 44, () => { S.bees += 3; persist(); play('gava'); say1(L(['A wild swarm moved in: +3 bees!', 'En vild svärm flyttade in: +3 bin!']), 'good'); sparks(cx, cy, 12); G.st8('svarm_inflyttad'); mev = null; });
+    if (age < 12) bubble(c, cx, cy - 18, L(['A swarm wants to move in – tap it!', 'En svärm vill flytta in – tryck på den!']));
+    if (age > 25) mev = null;
+  }
+}
 export function openShop(mark = null, pitch = null) { G.show('shop', { mark, pitch }); G.st8('butik_oppnad'); }
 
 // ---------- a5: banderollen när årstiden byts (glider in, står still, glider ut) ----------
@@ -362,6 +414,7 @@ export function drawMeadow(c, dt) {
     para(c, L(['Opens in year {0} – get through a winter to reach it.', 'Öppnas år {0} – klara en vinter för att nå dit.'], z.year), x + 40, by + 8, w - 64, { color: PAL.bk4 });
     if (z.key) button(c, x + 20, by + 48, w - 40, 22, `${productName('heath')} · ${priceText('heath')}`, () => openShop('heath', L(['The heath blooms in autumn, when everything else has faded.', 'Ljungen blommar på hösten, när allt annat har blommat ut.'])), { kind: 'honey', icon: 'key' });
   }
+  drawEvent(c, x, V.top + 60, w, V.H - V.bot - V.top - 60);
   drawFx(c, dt);
 }
 // litet hänglås (7×8) som märke i flikens hörn
