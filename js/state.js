@@ -1,6 +1,6 @@
 // Combhollow Hive – sparläget (combhollow.save), köpen (combhollow.kop, för sig så att inget i spelet kan ta bort ett köp)
 // och simuleringen: flygturer, barnkammare, vaxverkstad, kalendern, tiden borta och vintern.
-import { CELLS, CENTER, GRID_W, GRID_H, REACH, buildCost, upgradeCost, BROOD_COST, WAX_COST, BUILD_TIME, ZONES, PATCHES, DAYS_PER, DAY_S, YEAR_DAYS, winterGoal, LEVELS, ABILITIES, PRODUCTS, GIFTS, NICK_A, NICK_B } from './data.js';
+import { CELLS, CENTER, GRID_W, GRID_H, REACH, buildCost, upgradeCost, BROOD_COST, WAX_COST, BUILD_TIME, ZONES, PATCHES, DAYS_PER, DAY_S, YEAR_DAYS, daysFor, winterGoal, LEVELS, ABILITIES, PRODUCTS, GIFTS, NICK_A, NICK_B } from './data.js';
 
 const KEY = 'combhollow.save', KOP_KEY = 'combhollow.kop';
 const key = (q, r) => `${q},${r}`;
@@ -161,9 +161,11 @@ export function caps() {
   return c;
 }
 export const zoneOpen = (id) => { const z = ZONES.find((x) => x.id === id); return !!z && (S.year >= z.year || owns('tree') || (z.key && owns(z.key))); };
-export const season = () => Math.max(0, Math.min(2, Math.floor(S.yt / (DAYS_PER * DAY_S))));
-export const dayOfSeason = () => Math.min(DAYS_PER, Math.floor((S.yt % (DAYS_PER * DAY_S)) / DAY_S) + 1);
-export const yearEnd = () => S.yt >= YEAR_DAYS * DAY_S - 0.01;
+export const daysPer = () => daysFor(S.year);
+export const yearLen = () => daysPer() * 3 * DAY_S;
+export const season = () => Math.max(0, Math.min(2, Math.floor(S.yt / (daysPer() * DAY_S))));
+export const dayOfSeason = () => Math.min(daysPer(), Math.floor((S.yt % (daysPer() * DAY_S)) / DAY_S) + 1);
+export const yearEnd = () => S.yt >= yearLen() - 0.01;
 export const blooming = (p) => PATCHES[p].bloom.includes(season());
 // dagens blomma: samma för alla, byts varje kalenderdag, ger dubbel nektar
 export function dailyFlower(date = today()) {
@@ -207,11 +209,19 @@ export function step(dt, ev = null, mul = 1) {
   const C = caps();
   // kalendern stannar på höstens sista dag
   const s0 = season();
-  S.yt = Math.min(YEAR_DAYS * DAY_S - 0.001, S.yt + dt);
+  S.yt = Math.min(yearLen() - 0.001, S.yt + dt);
   const s1 = season();
   if (s1 !== s0) {
     // blommor som slutat blomma: bina kommer hem
-    for (const id of Object.keys(S.assign)) if (!blooming(id)) { const n = S.assign[id]; delete S.assign[id]; delete S.trips[id]; ev?.({ t: 'wilt', id, n }); }
+    // m3: bina flyger vidare själva till de ängar som blommar (bäst först), i stället för att bli hemma
+    const ut = [];
+    for (const id of Object.keys(S.assign)) if (!blooming(id)) { ut.push([id, S.assign[id] | 0]); delete S.assign[id]; delete S.trips[id]; }
+    if (ut.length) {
+      const n = ut.reduce((a, x) => a + x[1], 0), list = Object.keys(PATCHES).filter((id) => zoneOpen(PATCHES[id].zone) && blooming(id)).sort((a, b) => load(b).n / tripTime(b) - load(a).n / tripTime(a));
+      let kvar = n, to = null;
+      for (const id of list) { if (kvar <= 0) break; const m = assign(id, kvar); if (m > 0 && !to) to = id; kvar -= m; }
+      ev?.({ t: 'wilt', id: ut[0][0], n, moved: n - kvar, to });
+    }
     ev?.({ t: 'season', s: s1 });
   }
   // flygturerna

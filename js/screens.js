@@ -3,10 +3,10 @@
 import { V, PAL, rect, panel, icon, icon8, blit, shadow } from './gfx.js';
 import { text, para, wrap, textW, LINE, fit } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, scrollTo, dot, plate, guard } from './ui.js';
-import { G, say1, queenSays } from './app.js';
+import { G, say1, queenSays, talking } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { CELLS, BUILD_ORDER, ZONES, PATCHES, SEASONS, DAYS_PER, DAY_S, YEAR_DAYS, LEVELS, ABILITIES, PRODUCTS, ORDER, GIFTS, MORE, CENTER, BUILD_TIME } from './data.js';
-import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
+import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
 import { HEX, COMB_W, COMB_H, cellXY, combCanvas, cellIcon, slotSprite, selSprite, drawBee, treeCanvas, patchCanvas, drawFlowers, flowerSprite, snow, leaves } from './art.js';
 import { play, music, ambience, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
 import { buy, restore, priceText } from './shop.js';
@@ -64,7 +64,8 @@ export function onEvent(e) {
   if (e.t === 'bee') { const b = Object.entries(S.cells).find(([, v]) => v.k === 'BA'); if (b) { const [q, r] = b[0].split(',').map(Number), p = cellCenter(q, r); spawnText(p.x, p.y - 6, L(['+1 bee', '+1 bi']), PAL.cream); sparks(p.x, p.y); } play('nytt_bi', 0.6); }
   if (e.t === 'built') { play('bygg'); G.combDirty = true; }
   if (e.t === 'full') { say1(L(['The honey stores are full! Build more stores.', 'Honungsförrådet är fullt! Bygg fler förråd.']), 'info'); play('fullt'); }
-  if (e.t === 'wilt') say1(L(['{0} have finished blooming – {1} bees came home.', '{0} har blommat ut – {1} bin kom hem.'], L(PATCHES[e.id].name), e.n));
+  // lappen om ängen väntar tills drottningen har pratat klart (m4, main.js onSeason)
+  if (e.t === 'wilt') G.wiltMsg = e.moved > 0 && e.to ? L(['{0} have finished blooming – the bees flew on to {1}.', '{0} har blommat ut – bina flög vidare till {1}.'], L(PATCHES[e.id].name), L(PATCHES[e.to].name)) : L(['{0} have finished blooming – {1} bees came home.', '{0} har blommat ut – {1} bin kom hem.'], L(PATCHES[e.id].name), e.n);
   if (e.t === 'season') { play('sasong'); G.onSeason?.(e.s); }
 }
 
@@ -106,7 +107,7 @@ function hud(c) {
 }
 function seasonBar(c) {
   // tunn kalender under HUD: tolv dagar, årstidernas färger, en markör
-  const x = V.cx + 8, w = V.cw - 16, y = H.hudY + H.hudH + 3, f = S.yt / (YEAR_DAYS * DAY_S);
+  const x = V.cx + 8, w = V.cw - 16, y = H.hudY + H.hudH + 3, f = S.yt / yearLen();
   const cols = [PAL.gr1, PAL.g3, PAL.r1];
   for (let i = 0; i < 3; i++) rect(c, x + Math.round(i * w / 3), y, Math.round(w / 3) - 1, 4, cols[i]);
   rect(c, x, y + 4, w, 1, PAL.bk5);
@@ -164,7 +165,7 @@ export function drawHive(c, dt) {
 // ---------- nästa steg: en vaxplatta i den tomma barken under kakan (rapporten 18 dec, u3) ----------
 function sendNow() { const hm = home(), n = sendAll(); if (n) { play('bi_ut'); say1(L(['{0} bees flew out.', '{0} bin flög ut.'], n), 'good'); G.st8('skicka_alla'); } else say1(hm ? L(['No meadow is blooming with room right now.', 'Ingen äng blommar med plats just nu.']) : L(['All bees are already out.', 'Alla bin är redan ute.'])); }
 export function nextHint() {
-  if (G.guide) return null;
+  if (G.guide || talking()) return null;
   if (canWinter() && goalFrac() >= 1) return { icon: 'snow', s: L(['Winter is waiting – tap Winter', 'Vintern väntar – tryck på Vinter']), fn: () => G.show('winter', {}) };
   if (caps().honey < winterNeed() && slots().length) return { icon: 'honey', s: L(['The stores can\'t hold the goal – build a honey store', 'Förrådet rymmer inte målet – bygg ett honungsförråd']), fn: () => G.show('build', { k: 'HO' }) };
   const hm = home();
@@ -225,14 +226,26 @@ function tabs(c) {
     ['friends', L(['Friends', 'Vänner']), () => G.show('friends'), svarmVantar()],
   ];
   T.forEach(([ic, lab, fn, dt], i) => {
-    const x = x0 + i * w, d = hit(x, y, w - 2, 30, fn);
+    const x = x0 + i * w, d = hit(x, y, w - 2, 30, () => { if (G.nyhet?.tab === ic) G.nyhet = null; fn(); });
     plate(c, x, y, w - 2, 30, { e: PAL.bk5, f: i === 1 ? PAL.gr3 : PAL.tr1, l: i === 1 ? PAL.gr1 : PAL.tr0, m: i === 1 ? PAL.gr5 : PAL.tr3 }, d);
     icon(c, ic === 'build' ? 'build' : ic, x + Math.round((w - 2 - 16) / 2), y + 2 + (d ? 2 : 0));
     text(c, lab, x + Math.round((w - 2) / 2), y + 19 + (d ? 2 : 0), { align: 'c', color: PAL.cream, outline: i === 1 ? '#26421e' : PAL.tr4 });
     if (dt) dot(c, x + w - 9, y - 2);
   });
   if (G.guide === 1 || G.guide === 2) guideArrow(c, x0 + w / 2, y, L(['Build a wax workshop: tap Build.', 'Bygg en vaxverkstad: tryck på Bygg.']), { x: x0, y, w: w - 2, h: 30 });
-  if (G.guide === 3) guideArrow(c, x0 + w * 1.5, y, L(['The bees need flowers. Tap Meadow.', 'Bina behöver blommor. Tryck på Ängen.']), { x: x0 + w, y, w: w - 2, h: 30 });
+  // m5: pilen till det som är nytt i år (en gång, högst 25 s, inte under guiden)
+  const ny = G.nyhet;
+  if (ny && (G.guide || G.t - ny.t > 25)) { if (!G.guide) G.nyhet = null; }
+  else if (ny && !G.modal) {
+    const i = T.findIndex((t) => t[0] === ny.tab), x = x0 + i * w;
+    if (i >= 0) {
+      bubble(c, x + Math.round((w - 2) / 2), y, ny.msg);
+      if (Math.floor(G.t * 3) % 2) { rect(c, x - 2, y - 2, w + 2, 1, PAL.g1); rect(c, x - 2, y + 31, w + 2, 1, PAL.g1); rect(c, x - 2, y - 2, 1, 34, PAL.g1); rect(c, x + w - 1, y - 2, 1, 34, PAL.g1); }
+    }
+  }
+  // m1: medan vaxverkstaden byggs (4 s) tonas inget ner, så att spelaren ser cellen växa fram
+  if (G.guide === 3 && G.guideWait > G.t) guideArrow(c, V.W / 2, H.combY + 4, L(['Look – the bees are building your wax workshop!', 'Titta – bina bygger din vaxverkstad!']), null);
+  else if (G.guide === 3) guideArrow(c, x0 + w * 1.5, y, L(['The bees need flowers. Tap Meadow.', 'Bina behöver blommor. Tryck på Ängen.']), { x: x0 + w, y, w: w - 2, h: 30 });
 }
 export function goMeadow() { G.go('meadow'); play('blomma'); ambience('amb_ang'); G.st8('angen'); if (G.guide === 3) G.guideNext(4); }
 export function openShop(mark = null, pitch = null) { G.show('shop', { mark, pitch }); G.st8('butik_oppnad'); }
@@ -386,7 +399,7 @@ M.build = (c, d) => {
       if (!sl.length) return;
       if (!can) { say1(L(['Not enough wax. Wax workshops make wax from honey.', 'Inte tillräckligt med vax. Vaxverkstäder gör vax av honung.']), 'bad'); return; }
       const p = d.q != null ? { q: d.q, r: d.r } : sl.sort((a, b) => dist(a, CENTER) - dist(b, CENTER))[0];
-      if (build(p.q, p.r, k)) { play('bygg'); sel = null; G.close(); G.st8('bygg_' + k); if (cellCount() === 4) G.st8('forsta_cell'); if (G.guide === 2 && k === 'VA') G.guideNext(3); }
+      if (build(p.q, p.r, k)) { play('bygg'); sel = null; G.close(); G.st8('bygg_' + k); if (cellCount() === 4) G.st8('forsta_cell'); if (G.guide === 2 && k === 'VA') { G.guideWait = G.t + BUILD_TIME + 0.4; G.guideNext(3); } }
     });
     plate(c, r.x, y, r.w, rowH - 3, open ? { e: PAL.ppEdge, f: PAL.pp1, l: PAL.pp0, m: PAL.pp3 } : { e: PAL.bk5, f: PAL.bk3, l: PAL.bk2, m: PAL.bk4 }, dd);
     const o = dd ? 2 : 0;
@@ -437,7 +450,7 @@ M.cell = (c, d) => {
 // --- vintermålet förklarat ---
 M.goal = (c) => {
   const r = modal(c, 220, 170, L(['The winter goal', 'Vintermålet']), G.close, 'paper');
-  const need = winterNeed(), cap = caps().honey, daysLeft = Math.ceil((YEAR_DAYS * DAY_S - S.yt) / DAY_S);
+  const need = winterNeed(), cap = caps().honey, daysLeft = Math.ceil((yearLen() - S.yt) / DAY_S);
   let y = r.y;
   y += para(c, L(['When autumn ends, the colony eats {0} honey to get through the winter. Fill the stores and build more honey stores if they are too small.', 'När hösten tar slut äter samhället {0} honung för att klara vintern. Fyll förrådet och bygg fler honungsförråd om det är för litet.'], fmt(need)), r.x, y, r.w, { color: PAL.bk4 }) * LINE + 6;
   text(c, L(['Stores hold: {0}', 'Förrådet rymmer: {0}'], fmt(cap)), r.x, y, { color: cap < need ? PAL.r2 : PAL.tr3 }); y += 12;

@@ -60,9 +60,11 @@ export const PATCHES = Object.fromEntries(ZONES.flatMap((z) => z.patches.map((p)
 // Kalendern stannar på höstens sista dag tills spelaren går in i vintern, så ingenting går förlorat när man är borta.
 export const DAYS_PER = 4, DAY_S = 90;
 export const YEAR_DAYS = DAYS_PER * 3;
+// år 1 har 2 dagar per årstid, så att första vintern kommer efter 6–9 minuter i stället för 18 (rapporten 18 dec, m2)
+export const daysFor = (year) => (year <= 1 ? 2 : DAYS_PER);
 // vinterns honungsmål per år
 export function winterGoal(year) {
-  const base = [0, 450, 1100, 1900, 3200, 5200, 8000];
+  const base = [0, 300, 1100, 1900, 3200, 5200, 8000];   // år 1: 450 → 300 med det kortare året (m2)
   return year < base.length ? base[year] : Math.round(base[base.length - 1] * Math.pow(1.4, year - base.length + 1) / 100) * 100;
 }
 // kupans nivå (stadsnivån) efter antal byggda celler

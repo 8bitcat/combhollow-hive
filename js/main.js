@@ -5,7 +5,7 @@ import { initInput, begin, end } from './ui.js';
 import { G, drawToast, drawTalk, say1, queenSays, talking } from './app.js';
 import { L } from './i18n.js';
 import { S, isNew, persist, markDay, step, catchUp, season, giftReady, maybeStarter, starterOn, winterNeed, caps, owns, level, streakNow, nick, hiveCode } from './state.js';
-import { QUEEN_LINES, LEVELS, ZONES } from './data.js';
+import { QUEEN_LINES, LEVELS, ZONES, CELLS, BUILD_ORDER } from './data.js';
 import * as ST from './state.js';
 import { drawHive, drawMeadow, drawModal, drawGuide, onEvent, goHive, goMeadow, valjZon, productName, miljoNu } from './screens.js';
 import { unlock, music, ambience, miljo, miljoBin } from './sound.js';
@@ -39,7 +39,12 @@ G.guideSkip = () => { G.guide = 0; S.guide = 0; S.seen.guide = 1; persist(); G.s
 G.guideRestart = () => { G.go('hive'); G.guide = 1; };
 
 // ---------- årstider och vinter ----------
-G.onSeason = (s) => { if (!document.hidden && G.screen !== 'none') queenSays([QUEEN_LINES[s][S.year % 2]]); music(musicFor()); maybeNectar(); };
+// m4: en sak i taget när årstiden byts – drottningen, sedan lappen om ängen, sist ett erbjudande
+const efterLapp = () => { const m = G.wiltMsg; G.wiltMsg = null; if (m) say1(m); setTimeout(maybeNectar, m ? 3000 : 400); };
+G.onSeason = (s) => {
+  music(musicFor());
+  if (!document.hidden && G.screen !== 'none') queenSays([QUEEN_LINES[s][S.year % 2]], efterLapp); else efterLapp();
+};
 G.onWinter = (r) => {
   if (r.ok) {
     music('vinter'); G.st8('vinter_klar_' + r.year);
@@ -48,10 +53,22 @@ G.onWinter = (r) => {
     vanner.rapportera({ dag: new Date().toISOString().slice(0, 10), rang: rang(), streak: streakNow(), kupa: hiveCode() });
   } else G.st8('vinter_miss');
 };
+// m5: vid ett nytt år säger drottningen vad som öppnats (ny äng, ny cell), och en pil pekar dit en gång
+function nyttIAr() {
+  if (S.seen.nyhet === S.year) return null;
+  const celler = BUILD_ORDER.filter((k) => CELLS[k].from === S.year && ST.typeOpen(k)), angar = ZONES.filter((z) => z.year === S.year && ST.zoneOpen(z.id));
+  if (!celler.length && !angar.length) return null;
+  S.seen.nyhet = S.year; persist();
+  const namn = [...angar.map((z) => L(z.name)), ...celler.map((k) => L(CELLS[k].name))];
+  return { rad: L(['New this year: {0}!', 'Nytt i år: {0}!'], namn.join(', ')), tab: angar.length ? 'meadow' : 'build', msg: angar.length ? L(['New meadow: {0}', 'Ny äng: {0}'], L(angar[0].name)) : L(['New cell to build: {0}', 'Ny cell att bygga: {0}'], L(CELLS[celler[0]].name)) };
+}
 G.onSpring = () => {
   music(musicFor());
-  queenSays([QUEEN_LINES[0][S.year % 2]]);
-  if (maybeStarter()) G.show('starter');
+  const ny = nyttIAr();
+  queenSays(ny ? [QUEEN_LINES[0][S.year % 2], ny.rad] : [QUEEN_LINES[0][S.year % 2]], () => {
+    if (ny) G.nyhet = { tab: ny.tab, msg: ny.msg, t: G.t };
+    if (maybeStarter()) G.show('starter');   // m4: erbjudandet efter drottningen
+  });
 };
 const rang = () => S.year * 100 + level();   // talet blir text på läsarens språk (screens.js rangText)
 // en droppe nektar: en gång per år, på hösten, när förrådet rymmer målet och honungen nästan räcker
