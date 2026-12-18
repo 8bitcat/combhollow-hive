@@ -29,3 +29,6 @@
 - 2026-12-17 sprak-prov, kop-prov, dela-prov och utan-nat är kvar från Hollowmere-mallen (väntar på __hm/__qm) och har aldrig fungerat här. `npm test` (tools/prov.mjs) kör nu de prov som fungerar: i18n, butikstexter, miljöljudet, ljudet med status 0, utan nät och guiden (status 0).
 - 2026-12-17 AI-ljudet (gpu:44) släpps som 1.0.4 i stället för 1.0.3.
 
+
+## 18 dec
+- 2026-12-18 Apprapporten (tornet, Carls klick) är klar: https://kingensdator.taildec823.ts.net/rapport/combhollow-hive/. Det viktigaste fyndet: knappen «Gå in i vintern» visar aldrig resultatet, eftersom `G.show('winter')` saknar data och resultatet tappas varje bildruta. Ett tryck till ger en missad vinter (−9 bin, honungen 0), och gåvan och Startsvärmen nås aldrig. Rapporten har 30 förslag, och 25 av dem kan gå som självuppdatering. Enligt Carls 17 dec («genomför allt den kommer fram till») byggs alla 30 utan att vänta på kryss, och vinterrättningen (u1) kommer först.
