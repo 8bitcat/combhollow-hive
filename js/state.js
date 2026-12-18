@@ -126,6 +126,7 @@ export function build(q, r, k) {
   if (S.res.wax < cost) return false;
   S.res.wax -= cost; S.built++;
   S.cells[key(q, r)] = { k, lvl: 1, b: 0 };
+  questAdd('build', 1);
   persist();
   return true;
 }
@@ -134,7 +135,7 @@ export const upCost = (c) => upgradeCost(c.lvl, S.built);
 export function upgrade(q, r) {
   const c = cellAt(q, r); if (!c || c.lvl >= 3 || c.b < BUILD_TIME) return false;
   const cost = upCost(c); if (S.res.wax < cost) return false;
-  S.res.wax -= cost; c.lvl++; persist(); return true;
+  S.res.wax -= cost; c.lvl++; questAdd('upgrade', 1); persist(); return true;
 }
 export function demolish(q, r) {
   const c = cellAt(q, r); if (!c || CELLS[c.k].fixed) return false;
@@ -186,6 +187,7 @@ export function assign(id, d) {
   const cur = S.assign[id] | 0, n = Math.max(0, Math.min(p.slots, cur + d, cur + home()));
   if (n === cur) return 0;
   if (cur === 0 && n > 0) S.trips[id] = 0;
+  if (n > cur) questAdd('send', n - cur);
   S.assign[id] = n; if (!n) { delete S.assign[id]; delete S.trips[id]; }
   persist(); return n - cur;
 }
@@ -234,7 +236,7 @@ export function step(dt, ev = null, mul = 1) {
       S.trips[id] -= T;
       const l = load(id), wasFull = S.res.honey >= C.honey;
       const h = Math.max(0, Math.min(a * l.n * mul, C.honey - S.res.honey)), p = Math.max(0, Math.min(a * l.p * mul, C.pollen - S.res.pollen));
-      S.res.honey += h; S.res.pollen += p; S.total.honey += h;
+      S.res.honey += h; S.res.pollen += p; S.total.honey += h; questAdd('honey', h); questAdd('pollen', p);
       ev?.({ t: 'trip', id, honey: h, pollen: p, a });
       if (!wasFull && S.res.honey >= C.honey) ev?.({ t: 'full' });
     }
@@ -244,7 +246,7 @@ export function step(dt, ev = null, mul = 1) {
   if (brood > 0 && S.bees < C.bees) {
     S.broodT = Math.min(1, S.broodT + dt * brood * (1 + 0.25 * ab('brood')) / CELLS.BA.brood);
     if (S.broodT >= 1 && S.res.pollen >= BROOD_COST.pollen && S.res.honey >= BROOD_COST.honey) {
-      S.broodT -= 1; S.res.pollen -= BROOD_COST.pollen; S.res.honey -= BROOD_COST.honey; S.bees++; S.total.bees++; ev?.({ t: 'bee' });
+      S.broodT -= 1; S.res.pollen -= BROOD_COST.pollen; S.res.honey -= BROOD_COST.honey; S.bees++; S.total.bees++; questAdd('brood', 1); ev?.({ t: 'bee' });
     }
   }
   // vaxverkstäderna
@@ -301,3 +303,42 @@ export function chooseAbility(k) { if (!S.abilChoice?.includes(k)) return false;
 
 // kupan som kort text till servern (kompisarna ritar den): "q r typ nivå;…"
 export const hiveCode = () => Object.entries(S.cells).filter(([, c]) => c.b >= BUILD_TIME).map(([k, c]) => `${k.replace(',', '')}${c.k}${c.lvl}`).join('');
+
+// ---------- dagliga uppdrag (rapporten 18 dec, s1): tre små uppdrag om dagen och en kista när alla tre är hämtade ----------
+export const QUESTS = {
+  send: { goal: (y) => 20 + 10 * y, name: ['Send {0} bees to the meadow', 'Skicka {0} bin till ängen'], icon: 'meadow', rew: { wax: 1 } },
+  build: { goal: () => 2, name: ['Build {0} cells', 'Bygg {0} celler'], icon: 'build', rew: { pollen: 1 } },
+  honey: { goal: (y) => 150 + 150 * y, name: ['Collect {0} honey', 'Samla {0} honung'], icon: 'honey', rew: { wax: 1 } },
+  pollen: { goal: (y) => 40 + 30 * y, name: ['Collect {0} pollen', 'Samla {0} pollen'], icon: 'pollen', rew: { honey: 1 } },
+  brood: { goal: () => 3, name: ['Raise {0} new bees', 'Föd fram {0} nya bin'], icon: 'bee', rew: { wax: 1 } },
+  upgrade: { goal: () => 1, name: ['Strengthen {0} cell', 'Förstärk {0} cell'], icon: 'up', rew: { pollen: 1 } },
+};
+const qReward = (k) => { const y = S.year, r = QUESTS[k].rew; return r.wax ? { wax: 20 + 12 * y } : r.pollen ? { pollen: 25 + 15 * y } : { honey: 80 + 60 * y }; };
+export function quests() {
+  const t = today();
+  if (S.quests?.day !== t) {
+    let h = 11; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const pool = Object.keys(QUESTS).filter((k) => k !== 'upgrade' || S.built >= 6), pick = [];
+    while (pick.length < 3 && pool.length) { const i = h % pool.length; pick.push(pool.splice(i, 1)[0]); h = (h * 1103515245 + 12345) >>> 0; }
+    S.quests = { day: t, list: pick.map((k) => ({ k, goal: QUESTS[k].goal(S.year), n: 0, got: false, rew: qReward(k) })), chest: false };
+  }
+  return S.quests;
+}
+export function questAdd(kind, n) {
+  if (!S.quests || S.quests.day !== today()) quests();
+  if (!(n > 0)) return;
+  for (const q of S.quests.list) if (q.k === kind && !q.got) q.n = Math.min(q.goal, q.n + n);
+}
+export const questReady = () => { const Q = quests(); return Q.list.some((q) => !q.got && q.n >= q.goal) || (!Q.chest && Q.list.every((q) => q.got)); };
+export function questClaim(i) {
+  const q = quests().list[i]; if (!q || q.got || q.n < q.goal) return null;
+  q.got = true; const C = caps();
+  for (const [k, v] of Object.entries(q.rew)) S.res[k] = Math.min(C[k] ?? 1e9, S.res[k] + v);
+  persist(); return q.rew;
+}
+export function chestClaim() {
+  const Q = quests(); if (Q.chest || !Q.list.every((q) => q.got)) return null;
+  Q.chest = true; const C = caps(), wax = 30 + 15 * S.year;
+  S.bees += 1; S.res.wax = Math.min(C.wax, S.res.wax + wax);
+  persist(); return { bees: 1, wax };
+}

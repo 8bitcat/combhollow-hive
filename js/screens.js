@@ -6,7 +6,7 @@ import { hit, button, iconButton, modal, scroll, endScroll, scrollTo, dot, plate
 import { G, say1, queenSays, talking } from './app.js';
 import { L, LANG, LANGS, langName, setLang } from './i18n.js';
 import { CELLS, BUILD_ORDER, ZONES, PATCHES, SEASONS, DAYS_PER, DAY_S, YEAR_DAYS, LEVELS, ABILITIES, PRODUCTS, ORDER, GIFTS, MORE, CENTER, BUILD_TIME } from './data.js';
-import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
+import { S, persist, caps, season, dayOfSeason, yearEnd, slots, cellAt, build, upgrade, upCost, demolish, nextCost, typeOpen, typeCount, level, cellCount, zoneOpen, blooming, dailyFlower, tripTime, load, out, home, assign, sendAll, winterNeed, goalFrac, canWinter, winter, chooseAbility, sendRoom, yearLen, quests, questReady, questClaim, chestClaim, QUESTS, owns, starterOn, giftReady, takeGift, streakNow, nick, rollNick, dist, hiveCode } from './state.js';
 import { HEX, COMB_W, COMB_H, cellXY, combCanvas, cellIcon, slotSprite, selSprite, drawBee, treeCanvas, patchCanvas, drawFlowers, flowerSprite, flowerSpots, snow, leaves } from './art.js';
 import { play, music, ambience, musicOn, soundOn, envOn, setMusic, setSfx, setEnv } from './sound.js';
 import { buy, restore, priceText } from './shop.js';
@@ -89,7 +89,7 @@ function hud(c) {
   const C = caps(), s = season(), x = V.cx + 2, w = V.cw - 4, y = H.hudY;
   panel(c, x, y, w, H.hudH, 'wood');
   icon(c, seasonIcon(s), x + 5, y + 3);
-  text(c, fit(`${L(SEASONS[s])} · ${L(['day {0}', 'dag {0}'], dayOfSeason())}`, w - 72), x + 23, y + 5, { color: PAL.cream, outline: PAL.tr4 });
+  text(c, fit(`${L(SEASONS[s])} · ${L(['day {0}', 'dag {0}'], dayOfSeason())}`, w - 94), x + 23, y + 5, { color: PAL.cream, outline: PAL.tr4 });
   // räknare över hela bredden (rapporten 18 dec, u2): värde/tak när det får plats, annars värdet; en stapel visar hur fullt
   const cy = y + 20, cols = [['honey', S.res.honey, C.honey], ['pollen', S.res.pollen, C.pollen], ['wax', S.res.wax, C.wax], ['bee', S.bees, C.bees]];
   // bredden följer texten: får alla «värde/tak» plats delas resten lika, annars lika breda med bara värdet
@@ -111,6 +111,8 @@ function hud(c) {
     xx += ws[i];
   });
   // gåva och inställningar uppe i årstidsraden, så att alla fyra räknare syns (tryckytan är 22×22 = 44 punkter)
+  // s1: dagens uppdrag (boken), med prick när något kan hämtas
+  if (!G.guide) iconButton(c, x + w - 64, y + 2, 'book', () => { G.show('quests'); G.st8('uppdrag_oppnad'); }, { size: 16, kind: questReady() ? 'honey' : 'wood', dot: questReady() });
   iconButton(c, x + w - 42, y + 2, 'gift', () => G.show('gift'), { size: 16, kind: giftReady() ? 'honey' : 'wood', dot: giftReady() });
   iconButton(c, x + w - 20, y + 2, 'gear', () => G.show('settings'), { size: 16 });
 }
@@ -652,6 +654,26 @@ M.shop = (c, d) => {
   y = r.y + boxH + 4;
   button(c, r.x, y, r.w, 22, L(['Restore purchases', 'Återställ köp']), async () => { const n = await restore(); say1(n === 'web' ? L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.']) : n === 'error' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : n > 0 ? L(['Purchases restored.', 'Köpen är återställda.']) : L(['Nothing to restore.', 'Inget att återställa.'])); }, { kind: 'paper' });
   para(c, L(['No ads, no loot boxes. Every season can be won for free. Purchases follow your Apple account.', 'Inga annonser, inga slumplådor. Varje säsong går att klara gratis. Köpen följer ditt Apple-konto.']), r.x, y + 26, r.w, { color: PAL.pp4 });
+};
+// --- s1: dagens uppdrag ---
+M.quests = (c) => {
+  const Q = quests(), r = modal(c, 228, 232, L(['Today\'s tasks', 'Dagens uppdrag']), G.close, 'paper');
+  let y = r.y;
+  y += para(c, L(['Three new tasks every day. Finish all three for the chest.', 'Tre nya uppdrag varje dag. Klara alla tre för kistan.']), r.x, y, r.w, { color: PAL.tr3 }) * LINE + 4;
+  Q.list.forEach((q, i) => {
+    const D = QUESTS[q.k], done = q.n >= q.goal;
+    panel(c, r.x, y, r.w - 2, 40, q.got ? 'paper' : 'wood');
+    icon(c, D.icon, r.x + 4, y + 4);
+    text(c, fit(L(D.name, fmt(q.goal)), r.w - 30), r.x + 23, y + 5, { color: q.got ? PAL.tr3 : PAL.cream, outline: q.got ? null : PAL.tr4 });
+    const bw = r.w - 98; rect(c, r.x + 23, y + 18, bw, 6, PAL.bk4); rect(c, r.x + 24, y + 19, Math.round((bw - 2) * q.n / q.goal), 4, done ? PAL.gr1 : PAL.g3);
+    text(c, `${fmt(q.n)}/${fmt(q.goal)}`, r.x + 23, y + 27, { color: q.got ? PAL.tr3 : PAL.g1 });
+    const [rk, rv] = Object.entries(q.rew)[0];
+    if (q.got) text(c, L(['✓ Done', '✓ Klart']), r.x + r.w - 8, y + 22, { align: 'r', color: PAL.gr5 });
+    else button(c, r.x + r.w - 70, y + 15, 64, 22, `+${fmt(rv)}`, () => { if (questClaim(i)) { play('gava'); say1(L(['Task done!', 'Uppdraget klart!']), 'good'); G.st8('uppdrag_' + q.k); } }, { kind: done ? 'leaf' : 'dark', disabled: !done, icon: rk === 'wax' ? 'wax' : rk });
+    y += 44;
+  });
+  const all = Q.list.every((q) => q.got);
+  button(c, r.x, r.y + r.h - 24, r.w, 22, Q.chest ? L(['Chest opened – new tasks tomorrow', 'Kistan öppnad – nya uppdrag i morgon']) : L(['Open the chest: +1 bee and wax', 'Öppna kistan: +1 bi och vax']), () => { const g = chestClaim(); if (g) { play('kop'); say1(L(['+1 bee and +{0} wax', '+1 bi och +{0} vax'], g.wax), 'good'); G.st8('uppdrag_kista'); } }, { kind: Q.chest ? 'dark' : all ? 'honey' : 'dark', disabled: Q.chest || !all, icon: 'jar' });
 };
 // --- vänner: kod, knappsats, lista med kupor och svärmbin ---
 const fr = { t: -99, list: null, code: '' };
